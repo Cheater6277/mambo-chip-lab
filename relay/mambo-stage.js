@@ -10,7 +10,10 @@ const moves=[
   ['cheer','欢呼','M6 12q2-4 4 0m4 0q2-4 4 0M9 15q3 6 6 0Z'],
   ['work','盯紧工位','M6 9l4 1m8-1-4 1M8 11v1m8-1v1M10 16h4']
 ];
-const cues={mambo:'mambo',yay:'cheer',laugh:'smug',wow:'wink',duang:'honey',dou:'oops',aminos:'oops'};
+const cues={mambo:'mambo',yay:'cheer',laugh:'smug',wow:'wink',duang:'honey',dou:'oops',aminos:'reference'};
+const poseVoice={...Object.fromEntries(Object.entries(cues).map(([k,v])=>[v,k])),work:'duang'};
+// Lead with the wind-up. Times are in the animation's 4 s loop, not audio offsets.
+const startPose={mambo:.05,cheer:.025,smug:.51,wink:.32,honey:0,oops:.04,reference:0,work:.05};
 const roster=['曼波','小芯','薄荷','麦穗','紫苏','桃乐'];
 const specialties=['舞台领舞','工艺操作','视觉对位','引线键合','模塑包封','成品测试'];
 function theater(){
@@ -34,47 +37,31 @@ function theater(){
       <div class="mRoster">${roster.map((name,i)=>`<button data-fit="${i}" aria-pressed="${i===0}" style="--badge:${['#9964b4','#2473ed','#009d83','#e88715','#7545d1','#df4676'][i]}"><i>${['♪','★','◆','⬢','✦','✿'][i]}</i>${name}</button>`).join('')}</div>
       <div class="mRow"><strong>表情与动作</strong><small>拖动旋转 · 点她试试</small></div>
       <div class="mMoves">${moves.map(([id,name,m])=>`<button data-pose="${id}" aria-pressed="${id==='smug'}"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="${m}"/></svg>${name}</button>`).join('')}</div>
-      <div class="mRow"><strong>声音排练</strong><small id="voiceSource"></small></div>
-      <div class="mAudition"></div>
-      <div class="mImport"><button data-ctl="load">导入 MP3</button><button data-ctl="resetAudio" hidden>恢复</button><input type="file" hidden multiple accept="audio/mpeg,.mp3"><button data-ctl="files" aria-expanded="false">文件名</button><small>仅本页 · 不上传</small></div>
-      <div class="mFiles" hidden>可多选，单段 0.08 至 6 秒，最多 1 MiB。<br>${Object.values(MAMBO_BANK.files).join('　')}</div>
-      <div class="mStatus" role="status">点音效试听，动作和口型跟着走</div>
+      <div class="mRow"><strong>声音排练</strong><small>已内置 ${lines.length} 段 · ${MAMBO_BANK.source}</small></div>
+      <div class="mAudition">${lines.map(k=>lips(k,score.label(k))).join('')}</div>
+      <div class="mSoundLine"><span aria-hidden="true" class="mBars"></span><div class="mStatus" role="status"></div></div>
     </div>
   </section>`;
   const el=sel=>host.querySelector(sel),all=sel=>host.querySelectorAll(sel);
   const box=el('.nightSky'),canvas=el('canvas'),slider=el('input[type=range]'),out=el('output'),shadow=el('.mShade'),fx=el('.mFX'),info=el('.mStatus');
   const ctl=k=>el('[data-ctl="'+k+'"]');
-  const input=el('input[type=file]');
-  let audition=k=>score.speak(k,1,true).catch(()=>info.textContent='请再次点击试听');
-  function soundboard(){
-    el('#voiceSource').textContent=MAMBO_BANK.source;
-    el('.mAudition').innerHTML=lines.map(k=>lips(k,score.label(k))).join('');
-    all('[data-voice]').forEach(b=>{
-      const k=b.dataset.voice;
-      b.title=MAMBO_BANK.files[k]+' · '+MAMBO_BANK.lengths[k].toFixed(2)+' s';
-      b.onclick=()=>audition(k);
-    });
-    ctl('resetAudio').hidden=!MAMBO_BANK.source.startsWith('本地音效');
+  const bars=el('.mBars');
+  function cueWave(k){
+    const levels=MAMBO_BANK.levels[k];
+    bars.innerHTML=Array.from({length:30},(_,i)=>{
+      const level=levels[Math.floor(i*levels.length/30)];
+      return `<i style="--i:${i};height:${Math.round(3+level*.18)}px"></i>`;
+    }).join('');
+    bars.style.setProperty('--heard','0');
   }
-  soundboard();
-  ctl('load').title=Object.values(MAMBO_BANK.files).join(' / ');
-  ctl('files').onclick=()=>{
-    const help=el('.mFiles');
-    help.hidden=!help.hidden;ctl('files').setAttribute('aria-expanded',String(!help.hidden));
-    if(!help.hidden)help.scrollIntoView({block:'nearest'});
-  };
-  ctl('load').onclick=()=>input.click();
-  input.onchange=async()=>{
-    if(!input.files.length)return;
-    ctl('load').disabled=ctl('resetAudio').disabled=true;
-    info.textContent='正在读取口型节拍…';
-    try{
-      const {total}=await score.importAudio(input.files);
-      soundboard();info.textContent='已替换 '+total+' / 7 段，点上方按钮试听';
-    }catch(e){info.textContent=e.message}
-    finally{input.value='';ctl('load').disabled=ctl('resetAudio').disabled=false}
-  };
-  ctl('resetAudio').onclick=()=>{score.resetAudio();soundboard();info.textContent='已恢复内置声音'};
+  const hint=score.enabled?'点动作，听她接话':'已静音 · 仍可点音效试听';
+  info.textContent=hint;cueWave('laugh');
+  let audition=k=>score.speak(k,1,true).catch(()=>info.textContent='请再次点击试听');
+  all('[data-voice]').forEach(b=>{
+    const k=b.dataset.voice;
+    b.title=MAMBO_BANK.files[k]+' · '+MAMBO_BANK.lengths[k].toFixed(2)+' s';
+    b.onclick=()=>audition(k);
+  });
   let renderer;
   try{renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true})}
   catch(err){box.innerHTML='<p>请开启浏览器的硬件加速以查看立体模型。</p>';all('[data-pose],[data-fit],[data-ctl=dispatch]').forEach(b=>b.disabled=true);clean=()=>score.stop();return}
@@ -97,7 +84,7 @@ function theater(){
   freeze(still);
   function pauseVoice(){
     ticket++;score.stop();voiceKey='';wasPlaying=false;
-    pressed('voice','');info.textContent='';
+    pressed('voice','');info.textContent=hint;bars.style.setProperty('--heard','0');
   }
   function choose(id,phase=0){
     pauseVoice();
@@ -109,26 +96,33 @@ function theater(){
     motion=id;time=phase;freeze(false);
     pressed('pose',id);
   }
-  function say(k){
-    choose(cues[k],.12);
+  function perform(id){
+    if(score.enabled)say(poseVoice[id],id);
+    else choose(id,startPose[id]);
+  }
+  function say(k,id=cues[k]){
+    choose(id,startPose[id]);
     const seq=++ticket;
-    voiceKey=k;pressed('voice',k);
+    voiceKey=k;pressed('voice',k);cueWave(k);
     info.textContent=score.label(k)+'  ·  '+MAMBO_BANK.lengths[k].toFixed(2)+' s';
-    score.speak(k,1,true).catch(()=>{if(seq===ticket){pauseVoice();info.textContent='播放失败，请再点击一次'}});
+    score.speak(k,1,true).then(()=>{if(seq===ticket)wasPlaying=true}).catch(()=>{if(seq===ticket){pauseVoice();info.textContent='播放失败，请再点击一次'}});
   }
   function draw(now){
     const dt=last?Math.min(.095,(now-last)/1000):0;
     last=now;frame=requestAnimationFrame(draw);
     if(document.hidden)return;
     if(turning)yaw+=dt*.77;
-    if(!still)time=(time+dt)%4;
+    if(!still&&!voiceKey)time=(time+dt)%4;
     zoom+=(target-zoom)*(1-Math.exp(-dt*10));
     const spoken=window.mamboSpeech?.();
-    if(spoken&&voiceKey){wasPlaying=true;time=(spoken.time+.12)%4}
-    else if(wasPlaying){
-      pauseVoice();
-      if(!moves.some(([m])=>m===motion))choose('smug',0);
-    }
+    if(spoken&&voiceKey){
+      wasPlaying=true;
+      const progress=Math.min(1,spoken.time/spoken.duration);
+      // Drive the pose and waveform from the audio playhead. A slow first
+      // frame or late decode cannot advance the character ahead of her voice.
+      time=(startPose[motion]+spoken.time)%4;
+      bars.style.setProperty('--heard',Math.round(progress*30));
+    }else if(wasPlaying)pauseVoice();
     actor.root.rotation.y=yaw;
     actor.pose(time,motion,1,spoken);
     if(cut){
@@ -149,7 +143,8 @@ function theater(){
     el('.mPlatform').style.transform=`translate(-50%,${zoom*230}%)`;
     slider.value=time;out.textContent=time.toFixed(1)+' s';
     const first=motion==='smug'&&time>.53&&time<1.47,second=motion==='wink'&&time>.49&&time<1.96;
-    const mark=motion==='honey'?['哈','吉','米～','♫'][Math.floor((time%2)*2)]:motion==='mambo'?(time%1<.38?'曼波！':'♪'):motion==='oops'&&time%1.8<.79?'!?':first?'哼哼':second?'✦':motion==='cheer'&&time%1.53<.66?'♪':'';
+    const mark=spoken&&voiceKey?score.label(voiceKey):motion==='honey'?['哈','吉','米～','♫'][Math.floor((time%2)*2)]:motion==='mambo'?(time%1<.38?'曼波！':'♪'):motion==='oops'&&time%1.8<.79?'!?':first?'哼哼':second?'✦':motion==='cheer'&&time%1.53<.66?'♪':'';
+    fx.classList.toggle('longLine',mark.length>=5);
     const visible=mark&&!target&&Math.cos(yaw)>.68?mark:'';
     if(fx.textContent!==visible){fx.textContent=visible;fx.classList.toggle('isShown',!!visible)}
     renderer.render(scene,cam);
@@ -161,7 +156,7 @@ function theater(){
   ctl('turn').onclick=()=>spin(!turning);
   ctl('freeze').onclick=()=>{pauseVoice();freeze(!still)};
   slider.oninput=()=>{cut=null;pauseVoice();freeze(true);time=+slider.value};
-  all('[data-pose]').forEach(button=>button.onclick=()=>choose(button.dataset.pose));
+  all('[data-pose]').forEach(button=>button.onclick=()=>perform(button.dataset.pose));
   audition=say;
   function selectCast(index){
     suit=index;
@@ -184,7 +179,7 @@ function theater(){
   function poke(){
     const n=moves.findIndex(([m])=>m===motion);
     const id=moves[(n+1)%moves.length][0];
-    choose(id,.09);score.fx(id==='oops'?'oops':'pop');
+    perform(id);
   }
   canvas.onpointerdown=e=>{if(!e.isPrimary)return;canvas.setPointerCapture(e.pointerId);spin(false);press=[e.clientX,e.clientY,yaw]};
   canvas.onpointermove=e=>{if(press&&e.isPrimary)yaw=press[2]+(e.clientX-press[0])*5.5/w};

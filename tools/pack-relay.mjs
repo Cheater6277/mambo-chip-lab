@@ -1,13 +1,12 @@
 // Run with "node tools/pack-relay.mjs" from the project root.
 // No network, build dependencies or browser runtime needed to produce the distributable.
-import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { Script } from 'node:vm';
 import { extname } from 'node:path';
 import assert from 'node:assert/strict';
 
 const entry = new URL('../relay/index.html', import.meta.url);
 const published = process.argv.includes('--public');
-const audio = !published && existsSync(new URL('voice-local.js',entry));
 const output = new URL(published?'../dist/index.html':'../小芯接力站.html', import.meta.url);
 const readSource=file=>readFileSync(file,'utf8').replace(/\r\n?/g,'\n');
 const license = readSource(new URL('vendor/LICENSE-three.txt', entry)).trim();
@@ -64,7 +63,6 @@ function embedScript(path) {
 assert(license.includes('MIT License') && !license.includes('-->'),'Invalid Three.js license');
 const html=markup
   .replace(/<meta\s+charset="utf-8">/i,meta=>meta+'\n<meta name="release-channel" content="'+(published?'public':'local')+'">\n<!--\n'+license+'\n-->')
-  .replace('<script src="scores.js">',tag=>audio?'<script src="voice-local.js"></script>\n'+tag:tag)
   .replace(/<link\s+rel="stylesheet"\s+href="([^"]+)"\s*\/?>/gi,(_,path)=>embedStyle(path))
   .replace(/(<link\s+rel="icon"\s+href="|<img\b[^>]*?\bsrc=")([^"]+)"/gi,
     (_,prefix,path)=>prefix+embedImage(path,entry)+'"')
@@ -82,7 +80,7 @@ for(const path of ['logo.svg','xiaoxin.png','happy.png']){
   assert(embedded && html.includes(embedded),'Missing embedded image: '+path);
 }
 assert(!/data:audio\/wav;base64,[a-z0-9+/]{30}/i.test(html),'Unexpected recording');
-assert.equal((html.match(/data:audio\/mpeg;base64,[a-z0-9+/]{30}/gi)??[]).length,audio?7:0,'Unexpected MP3 count');
+assert.equal((html.match(/data:audio\/mpeg;base64,[a-z0-9+/]{30}/gi)??[]).length,7,'Expected seven bundled MamboAudio recordings');
 if(published){
   assert(!/voice-local\.js|[A-Z]:[\\/]Users[\\/]|[A-Z]:[\\/]Tool[\\/]/i.test(html),'Local-only resource in public release');
   mkdirSync(new URL('.',output),{recursive:true});
@@ -90,4 +88,4 @@ if(published){
 }
 assert(!/(?:mambo|bond)-voice\/\w+\.wav|voice\/reference\.mp3|试听样本/.test(html),'Check speech assets before release');
 writeFileSync(output,html,'utf8');
-console.log((published?'dist/index.html':'小芯接力站.html')+' · '+Buffer.byteLength(html)+' bytes · '+scripts.length+' scripts parsed · '+styleFiles.length+' styles · '+images.size+' images · '+(audio?'7 MP3':'synth')+' · MIT license included');
+console.log((published?'dist/index.html':'小芯接力站.html')+' · '+Buffer.byteLength(html)+' bytes · '+scripts.length+' scripts parsed · '+styleFiles.length+' styles · '+images.size+' images · 7 MP3 · MIT license included');

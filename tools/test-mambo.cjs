@@ -5,23 +5,16 @@ const read=k=>fs.readFileSync(path.join(__dirname,'..',k));
 makeModel();
 require('../relay/cast.js');
 const V=global.THREE;
-const bank=new Function(String(read('relay/voice-data.js'))+'\nreturn MAMBO_BANK;')();
+const bank=new Function(String(read('relay/voice-data.js'))+'\n'+String(read('relay/voice-pack.js'))+'\nreturn MAMBO_BANK;')();
 const publicFile=String(read('dist/index.html'));
-const local=fs.existsSync(path.join(__dirname,'../relay/voice-local.js'));
 assert.equal(bank.keys.length,7);
-assert.equal(bank.source,'芯片拟声');
-assert(!/data:audio\/(?:wav|mpeg);base64,[a-z0-9+/]{30}/i.test(publicFile));
-if(local){
-  const pack=new Function(String(read('relay/voice-data.js'))+'\n'+String(read('relay/voice-local.js'))+'\nreturn MAMBO_BANK;')();
-  const oneFile=String(read('小芯接力站.html'));
-  assert.equal(pack.source,'MamboAudio');
-  for(const id of pack.keys){
-    assert(oneFile.includes(pack.urls[id]));
-    assert(!publicFile.includes(pack.urls[id]));
-    assert(Math.abs(pack.levels[id].length/pack.fps-pack.lengths[id])<.035);
-  }
+assert.equal(bank.source,'MamboAudio');
+assert(!/data:audio\/wav;base64,[a-z0-9+/]{30}|导入 MP3|input type="file"/i.test(publicFile));
+for(const id of bank.keys){
+  assert(publicFile.includes(bank.urls[id]));
+  assert(Math.abs(bank.levels[id].length/bank.fps-bank.lengths[id])<.035);
 }
-console.log('PASS  Public synth and local MP3 builds isolated');
+console.log('PASS  All seven MP3s in public build, no manual import');
 const root=new V.Group(),sets=[window.makeMambo(root),...Array.from({length:6},(_,i)=>window.makeCrew(root,i,true)),window.makeCrew(root,1)];
 function state(model){
   const h=crypto.createHash('sha256');
@@ -40,6 +33,14 @@ function state(model){
   assert(painted&&count>5);
   return h.digest('hex');
 }
+for(const face of ['blink','idle','glance','oops','smug','worried','wink']){
+  const states=new Set();
+  for(const mouth of ['rest','small','vowel','open']){
+    sets[0].expression(face+'/'+mouth);states.add(state(sets[0]));
+  }
+  assert.equal(states.size,4,'mouth overridden by '+face);
+}
+console.log('PASS  Four mouth shapes remain independent from gaze, blinking and expression');
 for(const [i,a] of sets.entries()){
   a.pose(0,'reference');const normal=state(a);
   a.pose(.92,'smug');const smirk=state(a);

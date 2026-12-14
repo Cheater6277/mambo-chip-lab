@@ -29,18 +29,12 @@ class AudioContext {
   createBuffer(_,n){return {getChannelData:()=>new Float32Array(n)}}
   createBufferSource(){return source()}
   createBiquadFilter(){return {frequency:param(),Q:{},connect(){}}}
-  async decodeAudioData(bytes){
-    if(!new Uint8Array(bytes)[0])throw Error('bad audio');
-    const samples=new Float32Array(6000);
-    for(let i=1200;i<4800;i++)samples[i]=.18*Math.sin(i);
-    return {sampleRate:12000,length:samples.length,duration:.5,numberOfChannels:1,getChannelData:()=>samples};
-  }
   async suspend(){this.state='suspended'}
   async resume(){this.state='running'}
 }
 const win={AudioContext};
 const make=new Function('window','document','Audio','AudioContext','setTimeout','clearTimeout',
-  read('voice-data')+'\n'+read('scores')+'\nreturn {score:makeScore(),bank:MAMBO_BANK};');
+  read('voice-data')+'\n'+read('voice-pack')+'\n'+read('scores')+'\nreturn {score:makeScore(),bank:MAMBO_BANK};');
 const {score,bank}=make(win,doc,Audio,AudioContext,schedule,fn=>timers.delete(fn));
 const signatures=new Set();
 score.unlock();
@@ -90,46 +84,19 @@ function checkBank(bank,type){
       assert.equal(bank[prop][cue],bank[prop][clip]);
   }
 }
-checkBank(bank,'wav');
-assert.equal(bank.source,'芯片拟声');
-const privateFile=path.join(__dirname,'../relay/voice-local.js');
-if(fs.existsSync(privateFile)){
-  const local=new Function(read('voice-data')+'\n'+read('voice-local')+'\nreturn MAMBO_BANK;')();
-  assert.equal(local.source,'MamboAudio');
-  checkBank(local,'mpeg');
-  console.log('PASS  Local layer has seven distinct MP3s and synchronized envelopes');
-}
-console.log('PASS  Seven original sound motifs without prerecorded media');
-async function checkImport(){
-  doc.hidden=false;
-  const first=bank.urls.mambo;
-  const fake=(name,value=1)=>({name,size:1,arrayBuffer:async()=>Uint8Array.of(value).buffer});
-  const a=fake(bank.files.mambo),b=fake(bank.files.yay.toUpperCase());
-  await assert.rejects(score.importAudio([fake('unknown.mp3')]),/匹配/);
-  await assert.rejects(score.importAudio([a,a]),/重复/);
-  await assert.rejects(score.importAudio([{...a,size:1048577}]),/1 MiB/);
-  await assert.rejects(score.importAudio([a,fake(bank.files.yay,0)]),/无法读取/);
-  assert.equal(bank.urls.mambo,first);
-  const pending=score.importAudio([a]);
-  score.resetAudio();
-  await assert.rejects(pending,/取消/);
-  assert.deepEqual(await score.importAudio([a]),{count:1,total:1});
-  assert.deepEqual(await score.importAudio([b]),{count:1,total:2});
-  assert.equal(bank.urls.go,bank.urls.mambo);
-  assert(bank.starts.go>.03&&bank.lengths.go<.5);
-  assert.equal(score.label('go'),'曼波！');
-  assert.equal(score.label('test'),'欧耶！');
-  score.speak('go',1,true);
-  assert.equal(speaking.currentTime,bank.starts.go);
+checkBank(bank,'mpeg');
+assert.equal(bank.source,'MamboAudio');
+doc.hidden=false;
+for(const key of bank.keys){
+  score.speak(key,1,true);
+  assert.equal(speaking.currentTime,bank.starts[key]);
   assert.equal(win.mamboSpeech().time,0);
-  speaking.currentTime+=.1;
-  assert(win.mamboSpeech().level>.8);
-  speaking.currentTime+=.8;
+  const row=bank.levels[key],peak=row.indexOf(Math.max(...row));
+  speaking.currentTime=bank.starts[key]+peak/bank.fps;
+  assert.equal(win.mamboSpeech().mouth,'open',key);
+  assert.equal(win.mamboSpeech().clip,key);
+  speaking.currentTime=bank.starts[key]+bank.lengths[key]+.01;
   assert.equal(win.mamboSpeech(),null);
-  score.resetAudio();
-  assert.equal(speaking,null);
-  assert.equal(bank.urls.go,first);
-  assert.equal(bank.source,'芯片拟声');
-  console.log('PASS  Local import, file matching, failure rollback, reset, onset trim and mouth motion');
+  score.stop();
 }
-checkImport().catch(error=>{console.error(error);process.exitCode=1});
+console.log('PASS  Seven built-in MP3s, trimmed onset, peak mouth opening and exact speech cutoff');

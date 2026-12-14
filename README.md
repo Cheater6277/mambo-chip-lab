@@ -55,11 +55,11 @@
 
 点右上角「曼波剧场」，试试 **曼波摇摆** 的收拳和展臂，或让麦穗踏着 **哈吉米步** 拉长最后一拍。点角色会换动作，可以暂停、旋转，拖动时间轴看嘴型。选好带班人再点「去固晶」，她就会换上无尘服到机台旁。报警时，演出让位给现场观察。
 
-演出节奏参考 B 站的[曼波全身舞](https://www.bilibili.com/video/BV1X84y197B2/)、[东海帝王蜂蜜歌](https://www.bilibili.com/video/BV1hK4y1d7vn/)和[排序演示](https://www.bilibili.com/video/BV1AbWb6JE8w/)，交互灵感来自[排序小剧场](https://sort.umasort.top/?algo=free&n=6&a=3.6.2.5.4.1)。角色用三维几何、关节和动态表情绘制。仓库没有打包这些视频或它们的音轨。
+演出节奏参考 B 站的[曼波全身舞](https://www.bilibili.com/video/BV1X84y197B2/)、[东海帝王蜂蜜歌](https://www.bilibili.com/video/BV1hK4y1d7vn/)和[排序演示](https://www.bilibili.com/video/BV1AbWb6JE8w/)，交互灵感来自[排序小剧场](https://sort.umasort.top/?algo=free&n=6&a=3.6.2.5.4.1)。角色用三维几何、关节和动态表情绘制。
 
-### 带自己的音包来排练
+### 听声辨工序
 
-公开版用七段原创电子提示音。点击「曼波剧场 → 导入 MP3」，可一次选择一段或多段有权使用的本地声音。按下表命名，每段 0.08 至 6 秒，最大 1 MiB。文件在浏览器中解码，按音量包络驱动口型，不上传，刷新即恢复。
+在线版和离线版都内置七段曼波 MP3，点击播放就能听。试试在固晶站对比正常贴装和真空泄漏。贴装成功时听到「曼波欧耶」，泄漏时听到「我嘞个豆」，再看真空曲线，找到吸嘴没能抓稳芯片的时刻。角色的嘴型跟着录音音量变化，设备动作另有拟音。
 
 | 文件名 | 出场示例 |
 | --- | --- |
@@ -72,16 +72,18 @@
 | 曼波啊米诺斯.mp3 | 吸嘴不匹配、电磁阀异常 |
 
 <details>
-<summary>把自有音包做成个人离线版</summary>
+<summary>维护者如何更新内置录音</summary>
 
-安装 Node.js 和 FFmpeg 后，从项目根目录执行，替换引号中的音包路径。
+确认拥有录音的使用和分发权限后，将七段 MP3 按上表命名并放入同一目录。安装 Node.js 和 FFmpeg，在项目根目录执行下列命令，将引号中的示例路径替换为素材目录。
 
 ```sh
 node tools/build-speech.cjs "/path/to/MamboAudio"
+node tools/pack-relay.mjs --public
+node deploy/check.mjs
 node tools/pack-relay.mjs
 ```
 
-打开生成的 `小芯接力站.html`。它和 `relay/voice-local.js` 包含录音，均由 Git 忽略。下方的公开构建命令不会装入个人音包。
+第一条命令生成 [内置声库](relay/voice-pack.js)，包含 MP3 数据和驱动口型的音量信息。带 `--public` 时输出 `dist/index.html`，不带参数时输出 `小芯接力站.html`。两种构建使用同一份声库。常规构建直接读取仓库中的声库，无需 FFmpeg 或原始 MP3 文件。
 </details>
 
 ## 部署与开发

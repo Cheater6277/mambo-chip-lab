@@ -31,54 +31,9 @@ function makeScore(){
   };
   const label=key=>MAMBO_BANK.labels[key]||speech[key];
   const clips=new Map();
-  let selection=0;
-  function refreshClips(){
-    stop();
-    clips.clear();
-    for(const key of MAMBO_BANK.keys){
-      const clip=new Audio(MAMBO_BANK.urls[key]);
-      clip.preload='auto';clips.set(key,clip);
-    }
-  }
-  refreshClips();
-  function resetAudio(){
-    selection++;
-    MAMBO_BANK.reset();
-    refreshClips();
-  }
-  // Read only the selected short MP3s. A failed import preserves the prior
-  // pack, and a newer selection or reset cancels an outstanding decode.
-  async function importAudio(files){
-    const revision=++selection,batch=new Map(),names=MAMBO_BANK.files;
-    for(const file of Array.from(files||[])){
-      const key=MAMBO_BANK.keys.find(k=>names[k].toLowerCase()===file.name.toLowerCase());
-      if(!key)continue;
-      if(batch.has(key))throw Error('重复的文件 · '+names[key]);
-      if(file.size>1024*1024)throw Error('文件超过 1 MiB · '+names[key]);
-      batch.set(key,file);
-    }
-    if(!batch.size)throw Error('没有匹配的 MP3，请核对文件名');
-    if(!window.AudioContext)throw Error('当前浏览器不支持本地音频解码');
-    ac??=new AudioContext();
-    const tracks={};
-    for(const [key,file] of batch){
-      let bytes,buffer;
-      try{
-        bytes=await file.arrayBuffer();
-        buffer=await ac.decodeAudioData(bytes.slice(0));
-      }catch{throw Error('无法读取音频 · '+names[key])}
-      if(revision!==selection)throw Error('已取消导入');
-      if(buffer.duration>6)throw Error('请使用 6 秒内的短音效 · '+names[key]);
-      const mono=new Float32Array(buffer.length);
-      for(let i=0;i<buffer.numberOfChannels;i++){
-        const channel=buffer.getChannelData(i);
-        for(let j=0;j<mono.length;j++)mono[j]+=channel[j]/buffer.numberOfChannels;
-      }
-      tracks[key]=MAMBO_BANK.recording(new Uint8Array(bytes),mono,buffer.sampleRate);
-    }
-    const total=MAMBO_BANK.extend(tracks);
-    refreshClips();
-    return {count:batch.size,total};
+  for(const key of MAMBO_BANK.keys){
+    const clip=new Audio(MAMBO_BANK.urls[key]);
+    clip.preload='auto';clips.set(key,clip);
   }
   function unlock(){
     if(!enabled||!window.AudioContext)return;
@@ -190,5 +145,5 @@ function makeScore(){
   document.addEventListener('pointerdown',unlock,{passive:true});
   document.addEventListener('keydown',unlock);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
-  return {fx,cross,speak,fault,wrong,correct,unlock,silence,stop,speech,label,importAudio,resetAudio,toggle(){enabled=!enabled;if(enabled){unlock();speak('haji')}else silence();return enabled}};
+  return {fx,cross,speak,fault,wrong,correct,unlock,silence,stop,speech,label,get enabled(){return enabled},toggle(){enabled=!enabled;if(enabled){unlock();speak('haji')}else silence();return enabled}};
 }

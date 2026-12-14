@@ -112,7 +112,7 @@ for(const setup of cfgs){
 }
 console.log('PASS  804 operator poses across bare die, capacitor, optical die and VR feed');
 const read=k=>fs.readFileSync(path.join(__dirname,'../relay',k+'.js'),'utf8');
-const bank=new Function(read('voice-data')+'\nreturn MAMBO_BANK;')();
+const bank=new Function(read('voice-data')+'\n'+read('voice-pack')+'\nreturn MAMBO_BANK;')();
 class Sound{constructor(s){this.url=s;this.paused=true}pause(){this.paused=true}play(){this.paused=false;return Promise.resolve()}}
 const doc={addEventListener(){},getElementById(){return {classList:{remove(){},add(){}}}}};
 const score=new Function('MAMBO_BANK','Audio','document',read('scores')+'\nreturn makeScore()')(bank,Sound,doc);

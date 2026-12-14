@@ -10,6 +10,32 @@ const dist = new URL('../dist/', import.meta.url);
 const prefix = '/mambo-chip-lab/';
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 
+function checkVoicePack(html) {
+  const ids = ['mambo', 'yay', 'laugh', 'wow', 'duang', 'dou', 'aminos'];
+  // Inspect the embedded JSON as data. Never execute a script from the build.
+  const packs = [...html.matchAll(/\bMAMBO_BANK\.install\(\s*(\{[\s\S]*?\})\s*\);/g)];
+  assert.equal(packs.length, 1, '应内置且仅内置一个曼波声库');
+  const clips = JSON.parse(packs[0][1]);
+  assert.deepEqual(Object.keys(clips).sort(), ids.slice().sort(), '曼波声库的七个声音标识不完整');
+  // The bank's startsWith check uses a literal MP3 prefix without any audio.
+  assert.equal((html.match(/data:audio\/(?!mpeg;base64,["'\x60])/gi) || []).length,
+    ids.length, '应恰好内嵌七段音频');
+  const digests = new Set();
+  for (const id of ids) {
+    const match = /^data:audio\/mpeg;base64,([A-Za-z0-9+/]+={0,2})$/.exec(clips[id]?.url);
+    assert(match, id + ' 必须为内嵌 MP3');
+    const bytes = Buffer.from(match[1], 'base64');
+    assert(bytes.length > 128 && bytes.toString('base64') === match[1], id + ' 的音频数据不完整');
+    // Skip the optional ID3v2 tag, whose size uses seven bits per byte.
+    const offset = bytes.toString('ascii', 0, 3) === 'ID3'
+      ? 10 + bytes.subarray(6, 10).reduce((size, part) => size * 128 + part, 0) : 0;
+    assert(bytes[offset] === 0xff && (bytes[offset + 1] & 0xe6) === 0xe2,
+      id + ' 缺少 MP3 帧头');
+    digests.add(hash(bytes));
+  }
+  assert.equal(digests.size, ids.length, '七段 MP3 中存在重复的音频数据');
+}
+
 function readPublicPage() {
   assert(lstatSync(new URL('../dist', import.meta.url), {throwIfNoEntry: false})?.isDirectory(),
     '未找到独立的 dist 目录，请先运行 node tools/pack-relay.mjs --public');
@@ -25,10 +51,11 @@ function readPublicPage() {
   // Guard against accidentally deploying the local single-file build.
   assert(/<meta\s+name=["']release-channel["']\s+content=["']public["']/i.test(html),
     '缺少公开版标记，请重新生成公开构建');
-  // The synthesizer constructs data URLs at runtime, so the bare prefix is valid.
-  assert(!/data:audio\/[\w.+-]+(?:;[^,]{0,60})?,[a-z0-9+/]{30}|(?:mambo-voice|bond-voice|voice)\/[\w.-]+\.(?:mp3|wav)|voice-local\.js/i.test(html),
-    '页面仍引用录音文件，请核对公开版的配音来源');
-  assert(!/file:\/\/\/|[A-Z]:[\\/](?:Users|Tool|Codexproj)[\\/]/i.test(html), '发现本地绝对路径');
+  checkVoicePack(html);
+  assert(!/voice-local\.js|["'\x60][^"'\x60<>\s]{0,512}[\\/][^"'\x60<>\s\\/]+\.(?:mp3|wav|ogg|m4a|flac)\b/i.test(html),
+    '声库含有外部音频路径或旧版引用');
+  assert(!/file:\/\/|(?:^|[^a-z0-9_.-])[a-z]:[\\/]|["'\x60](?:\\\\[a-z0-9_.-]+\\|\/(?:Users|home|mnt|tmp)\/)/i.test(html),
+    '发现本地绝对路径');
   assert(html.includes('MIT License') && html.includes('THREE'), '缺少 Three.js 或许可证声明');
   assert(html.includes('hashchange') && html.includes('bonding'), '缺少工位路由');
   const body = html.replace(/<script>[^]*?<\/script>/gi, '');
@@ -74,6 +101,7 @@ async function run() {
   assert(!extra.length && (!mode || mode === '--serve' || (mode === '--url' && value)),
     '用法 node deploy/check.mjs [--serve [端口] | --url 完整网址]');
   const bytes = readPublicPage(), digest = hash(bytes);
+  console.log('通过 · 七段独立的内嵌 MP3');
   console.log('公开构建', bytes.length, 'bytes · SHA-256', digest);
   if (mode === '--url') {
     const url = new URL(value);

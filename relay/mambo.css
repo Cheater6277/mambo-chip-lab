@@ -26,7 +26,7 @@
 .mFoot output{width:37px;white-space:nowrap}
 .mFoot input{appearance:auto;flex:1;min-width:42px;width:40%;height:4px;accent-color:#ffd392}
 .nightSky button:hover:enabled,.nightSky button[aria-pressed="true"]{background:white;color:#5233af}
-.mFX{position:absolute;top:26%;right:8%;transform:rotate(11deg);font-size:clamp(19px,2.4vw,33px);font-weight:900;font-style:italic;color:#ffe58c;text-shadow:-2px 2px 0 #944282,2px -2px 0 #944282,1px 4px 3px #5c327277;pointer-events:none}
+.mFX{position:absolute;top:26%;right:5%;transform:rotate(11deg);font-size:clamp(19px,2.4vw,33px);font-weight:900;font-style:italic;color:#ffe58c;text-shadow:-2px 2px 0 #944282,2px -2px 0 #944282,1px 4px 3px #5c327277;pointer-events:none}
 .mFX.isShown{animation:tease .33s cubic-bezier(.19,1.43,.48,1)}
 @keyframes tease{from{scale:.28;translate:-22px 13px}to{scale:1;translate:0}}
 .mChoices{display:flex;padding:clamp(18px,3vw,34px);flex-direction:column;justify-content:center;position:relative;gap:14px}
@@ -107,7 +107,7 @@
 @media(max-height:746px) and (min-width:758px){.nightSky{min-height:455px}}
 .costume{padding:7px 13px;gap:8px;pointer-events:none}.costume span{color:#e6e0ff;font-size:12px}
 .mChoices{padding:20px 22px 24px;gap:11px;min-width:0}
-.mRoster,.mImport{display:flex;align-items:center;gap:5px}
+.mRoster{display:flex;align-items:center;gap:5px}
 .mChoices .mRoster button{min-width:0;flex:1;flex-direction:column;gap:1px;font-size:13px;font-weight:700;min-height:55px;padding:2px 0}
 .mRoster i{font-style:normal;font-size:18px;color:var(--badge)}
 .mRoster button[aria-pressed=true]{border-color:var(--badge);color:var(--badge);background:color-mix(in srgb,var(--badge) 8%,white)}
@@ -118,12 +118,15 @@
 .mMoves button .ico{width:20px;height:20px}
 .mAudition button{font-size:12px;min-height:36px;white-space:nowrap;padding:0 2px}
 .mAudition button:last-child{grid-column:span 2}
-.mImport button{min-height:30px;padding:2px 10px;font-size:12px;border-color:#ded6f9;color:#6147bf}
-.mImport small{margin-left:auto}
-.mFiles{font-size:12px;line-height:1.75;color:#5a5278;padding:8px 12px;border-radius:10px;background:#eeeaff;overflow-wrap:anywhere}
-.mStatus{position:static;line-height:1.45;min-height:18px}
+.mSoundLine{display:flex;align-items:center;justify-content:center;gap:12px;padding:7px 8px;margin-top:1px;background:#eeeafd;border-radius:12px}
+.mBars{position:relative;display:flex;gap:2px;align-items:center;height:24px}
+.mBars i{display:block;width:3px;border-radius:2px;background:#bdb5e4;background:color-mix(in srgb,#6942ca calc(clamp(0,var(--heard) - var(--i),1) * 100%),#bdb5e4)}
+.mFX.longLine{font-size:clamp(15px,1.7vw,24px);right:3%;top:23%}
+@media(max-width:480px){.mFX.longLine{font-size:14px;right:2%;top:25%}}
+.mStatus{position:static;line-height:1.45;min-height:18px;flex:1;font-variant-numeric:tabular-nums}
+@media(max-width:410px){.mBars{gap:1px}.mBars i{width:2px}.mSoundLine{gap:5px}}
 @media(min-width:758px){.showRoom{grid-template-columns:minmax(0,1.25fr) minmax(395px,1fr)}}
 @media(max-width:950px),(max-height:730px){.mChoices{padding:12px 14px;gap:8px}.mChoices .mRoster button{min-height:46px}.mMoves button{min-height:50px}}
-@media(max-width:757px){.nightSky{height:clamp(246px,42dvh,380px)}.mChoices{padding:10px;gap:7px}.mMoves button,.mChoices .mRoster button{font-size:12px}.mRow strong{font-size:14px}.mRow small,.mImport small{font-size:11px}.mMoves button .ico{width:16px;height:16px}.mAudition button{font-size:11px}}
-@media(max-width:385px){.mAudition{grid-template-columns:repeat(3,minmax(0,1fr))}.mAudition button:last-child{grid-column:span 3}.mImport small{font-size:10px}}
+@media(max-width:757px){.nightSky{height:clamp(246px,42dvh,380px)}.mChoices{padding:10px;gap:7px}.mMoves button,.mChoices .mRoster button{font-size:12px}.mRow strong{font-size:14px}.mRow small{font-size:11px}.mMoves button .ico{width:16px;height:16px}.mAudition button{font-size:11px}}
+@media(max-width:385px){.mAudition{grid-template-columns:repeat(3,minmax(0,1fr))}.mAudition button:last-child{grid-column:span 3}}
 @media(max-height:500px) and (orientation:landscape){.nightSky{height:76dvh;min-height:215px}.showRoom{display:grid;grid-template-columns:44% 56%}.mChoices{max-height:76dvh;overflow-y:auto;justify-content:flex-start}.mChoices>*{flex-shrink:0}}

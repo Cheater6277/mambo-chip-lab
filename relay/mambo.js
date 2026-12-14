@@ -120,9 +120,16 @@ function portrait(T,low,suit){
       else if(search)path('M638 339L667 345',null,'#783b3e',3.5);
       else {oval(652,344,10,8,'#873842');oval(653,348,6,3,'#ff9a99')}
     }
-    else if(mouth==='rest'||blink||face==='idle')path('M636 338Q651 350 673 342',null,'#8e4f49',2.9);
-    else if(mouth==='small'||glance)path('M634 336Q649 351 657 337Q670 348 681 333',null,'#77363c',3.4);
-    else if(mouth==='vowel'||oops){oval(654,344,14,17,'#813b42');oval(654,351,10,7,'#fc9190')}
+    // Keep the eye expression independent of the phonation. A glance or
+    // blink must not close the mouth while a loud syllable is playing.
+    else if(mouth==='rest'||(!mouth&&(blink||face==='idle')))path('M636 338Q651 350 673 342',null,'#8e4f49',2.9);
+    else if(mouth==='small'){oval(654,343,9,6,'#80373e');oval(655,346,6,2,'#ff9c97')}
+    else if(!mouth&&glance)path('M634 336Q649 351 657 337Q670 348 681 333',null,'#77363c',3.4);
+    else if(mouth==='vowel'||(!mouth&&oops)){oval(654,344,14,17,'#813b42');oval(654,351,10,7,'#fc9190')}
+    else if(mouth==='open'&&!grin&&!squint){
+      path('M626 330Q652 339 680 328C684 374 625 374 626 330Z','#883247','#692235',2.5);
+      path('M634 351Q655 337 674 350Q656 372 634 351Z','#ff8e90');
+    }
     else if(grin){
       path('M630 335Q648 345 657 334Q673 341 688 327Q686 352 660 355Q640 356 630 335Z','#812b43','#682637',2.5);
       path('M644 348Q663 339 677 346Q662 359 644 348Z','#ff8689');
