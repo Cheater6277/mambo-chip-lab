@@ -431,11 +431,12 @@ function frameLoop(now){
   if(!$('panel').open&&document.visibilityState==='visible'){
     if(playing){
       const manual=bonding()&&handsOn,prior=t,goal=manual?BondCues.nextGate(t):home()&&race?correct*6:data.duration;
-      const next=Math.min(goal,t+Math.min(.2,Math.max(0,(now-last)/1000))*Number($('speed').value));
+      const speed=Number($('speed').value);
+      const next=Math.min(goal,t+Math.min(.2,Math.max(0,(now-last)/1000))*speed);
       const stopAt=manual&&next===goal&&goal<data.duration;
       if(stopAt)playing=false;
       setTime(next,stopAt);
-      if(!alarm)score.cross(stationId,prior,t,home()?step:data.number-1,f,now<quietUntil);
+      if(!alarm)score.cross(stationId,prior,t,home()?step:data.number-1,f,now<quietUntil,speed);
     }
     if(bonding()&&!drawStation(now)){last=now;requestAnimationFrame(frameLoop);return}
     world?.draw(t,f,now,director?.monitor);

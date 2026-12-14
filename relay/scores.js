@@ -191,10 +191,18 @@ function makeScore(){
     encap:[[2.16,'focus'],[5.18,'pop'],[10.34,'move'],[13.52,'coat']],
     test:[[4.13,'click'],[6.6,'focus'],[8.48,'focus'],[10.6,'click'],[13.21,'test']]
   };
-  function cross(id,a,b,index,frame,quiet=false){
-    for(const [t,k,person] of events[id]||[])if(t>a&&t<=b){
+  function cross(id,a,b,index,frame,quiet=false,speed=1){
+    const track=events[id]||[];
+    for(const [t,k,person] of track)if(t>a&&t<=b){
       if(!speech[k])fx(k);
-      else if(!quiet)speak(k==='dot'&&frame?.star?'trace':k,person??index);
+      else if(!quiet){
+        const key=k==='dot'&&frame?.star?'trace':k;
+        // Voices play at natural speed. Leave space for the next line or
+        // machine alarm instead of cutting a word in half, even at 2×.
+        const nextLine=track.find(([at,cue])=>at>t&&speech[cue]);
+        const limit=Math.min(frame?.alarmAt??Infinity,nextLine?.[0]??Infinity);
+        if(b+(MAMBO_BANK.lengths[key]+.035)*speed<=limit)speak(key,person??index);
+      }
     }
   }
   document.addEventListener('pointerdown',unlock,{passive:true});

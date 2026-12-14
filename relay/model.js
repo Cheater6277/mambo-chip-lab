@@ -147,7 +147,7 @@
       glue2:(c.fault==='glue'?.28:1)*ease(27.67,28.08),
       spread:ease(41.58,42.1),scan:gate(29.18,29.31,29.65,29.75)+gate(20.66,20.77,21.46,21.7)+gate(22.96,23.1,23.8,24.2)+gate(5.48,5.7,9.6,9.8),
       count:Math.min(9,Math.max(0,Math.floor((s-5.65)*2.75)+1)),cure:ease(45.7,49.85),
-      alarm:err&&s>=err.at?err:null,step:Math.min(9,Math.floor(s/5)),picked:s>=33&&s<42.65,positionOK:s>=24,contact:s>=42.1};
+      alarmAt:err?.at,alarm:err&&s>=err.at?err:null,step:Math.min(9,Math.floor(s/5)),picked:s>=33&&s<42.65,positionOK:s>=24,contact:s>=42.1};
   }
   root.BondModel={defaults,lesson,issue,frame,names,tips,tools,P,slots,calibrate,rays,footprint,traceAt};
 })(globalThis);

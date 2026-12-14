@@ -100,3 +100,18 @@ for(const key of bank.keys){
   score.stop();
 }
 console.log('PASS  Seven built-in MP3s, trimmed onset, peak mouth opening and exact speech cutoff');
+function cueAt(t,config={},speed=1){
+  score.stop();
+  const frame=BondModel.frame({...BondModel.defaults(),...config},t+.01);
+  score.cross('bonding',t-.01,t+.01,1,frame,false,speed);
+  return win.mamboSpeech()?.key;
+}
+assert.equal(cueAt(9.01),'trill');
+assert.equal(cueAt(9.01,{fault:'cal'}),undefined);
+assert.equal(cueAt(30.17,{tip:'edge'}),undefined);
+assert.equal(cueAt(30.17,{fault:'vac'},2),'pick');
+assert.equal(cueAt(24.21),'check');
+assert.equal(cueAt(24.21,{},2),undefined);
+assert.equal(cueAt(25.15,{pattern:'star'},2),'trace');
+score.stop();
+console.log('PASS  Voice scheduling respects impending alarms, playback speed and the next cue');
