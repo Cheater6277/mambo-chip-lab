@@ -1,0 +1,57 @@
+.isBond .talk{left:16px;bottom:12px;width:min(82%,772px);gap:9px;align-items:center}
+#opAction{flex:none;display:flex;pointer-events:auto;align-items:center;justify-content:center;position:relative;z-index:1}
+#opLabel{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:4px 12px;color:white;font-weight:700;font-size:clamp(11px,1.36cqw,15px);line-height:1.38;letter-spacing:.02em;border:2px solid white;border-radius:30px;background:#1d3e72;box-shadow:0 3px 9px #24457a24;transition:transform .16s;white-space:nowrap}
+#opLabel:before{content:"";background:#58deff;width:7px;height:7px;border-radius:50%}
+#opAction:hover #opLabel{transform:translateY(-3px)}
+#opAction[data-tone=wait] #opLabel{background:#1760eb}
+#opAction[data-tone=wait] #opLabel:before{width:0;height:0;border-radius:0;border:5px solid transparent;border-left:7px solid #fff;background:none;margin-right:-4px}
+#opAction[data-tone=hold] #opLabel{background:#b93328}
+#opAction[data-tone=hold] #opLabel:before{background:#ffb858}
+#opAction[data-tone=success] #opLabel{background:#007562}
+#opAction[data-tone=success] #opLabel:before{background:#9cffe0}
+.isBond .speech{margin:0;max-width:550px;padding:8px 13px;font-size:clamp(13px,1.5cqw,15px);background:#ffffffef}
+.isBond .speech:after{display:none}
+.isBond #opLabel{font-size:clamp(12px,1.42cqw,15px);padding:7px 13px}
+.isBond .views{z-index:3}
+.isBond .views button{white-space:nowrap}
+.isBond .studio[data-camera=shell] #toggleTags{display:none}
+.isBond #shout{left:var(--reply-x,50%);top:var(--reply-y,17%);white-space:nowrap;font-size:clamp(19px,2.7cqw,29px)}
+#chapters #handsOn,#chapters #traceDemo{box-shadow:inset 0 0 0 1px #cfdef3;background:#fff;color:#23589e}
+#chapters #handsOn[aria-pressed=true],#chapters #traceDemo[aria-pressed=true]{color:#fff;background:#2666dd;box-shadow:none}
+#chapters #traceDemo:disabled{opacity:.42}
+@container (max-width:740px){
+  .isBond .talk{width:96%;bottom:4px}
+  .isBond .speech{font-size:12px;padding:7px 10px}
+  #chapters{gap:5px}
+  #chapters button{font-size:12px;padding:5px 7px}
+  #opLabel{padding:3px 7px;gap:4px}
+}
+@container (max-width:535px){
+  #chapters #moment{display:none}
+  #chapters{justify-content:space-between;gap:3px}
+  #chapters button{font-size:11px;padding:5px 2px;flex:1;white-space:nowrap}
+  .isBond .talk{bottom:3px;left:2px;width:98%}
+  .isBond .speech{font-size:11px;padding:6px 8px;margin-left:-3px}
+  .isBond #shout{font-size:17px}
+  .isBond .talk{gap:4px}
+  .isBond #opLabel{padding:5px 6px;font-size:10px;gap:3px}
+  .isBond .views{gap:0}
+  .isBond .views button{padding:5px 4px;font-size:10px}
+  .isBond .heading #en{display:none}
+  #opLabel{padding:2px 5px;font-size:10px;gap:3px}
+}
+
+@media(min-width:981px) and (max-height:750px){
+  .isBond .playbar{padding-bottom:9px!important}
+  .isBond .talk{bottom:5px}
+}
+@media(prefers-reduced-motion:no-preference){
+  #opAction[data-tone=wait] #opLabel{animation:confirm 2.1s ease-in-out infinite}
+  @keyframes confirm{50%{box-shadow:0 0 0 5px #2264ff32,0 3px 10px #24457a24}}
+}
+
+#transfer{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:12px;pointer-events:none;background:linear-gradient(110deg,#eaf9ff,#dceaff);font-size:clamp(15px,2.1cqw,22px);color:#21416b;letter-spacing:.05em}
+#transfer b{color:#1c60e2}
+#transfer i{width:5cqw;height:3px;background:#72aaf8;position:relative}
+#transfer i:after{content:"";position:absolute;right:0;top:-3px;border:solid #72aaf8;border-width:3px 3px 0 0;width:6px;height:6px;transform:rotate(45deg)}
+@media(prefers-reduced-motion:reduce){#transfer{display:none}}

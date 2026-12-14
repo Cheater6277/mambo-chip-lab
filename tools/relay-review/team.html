@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<title>曼波剧场 · 值班合影</title>
+<style>body{margin:2%;background:#f6f5ff;font:20px system-ui;color:#393568}canvas{width:100%;display:block;margin:1em 0;border-radius:18px}a{background:#5540aa;color:white;padding:8px 20px;text-decoration:none;border-radius:12px}</style>
+<h1>曼波剧场 · 值班合影</h1>
+<a download="crew.png">下载 crew.png</a>
+<canvas width="1920" height="900"></canvas>
+<script src="../../relay/vendor/three.min.js"></script>
+<script src="../../relay/vendor/RoundedBoxGeometry.js"></script>
+<script src="../../relay/mambo-outfit.js"></script>
+<script src="../../relay/mambo.js"></script>
+<script src="../../relay/cast.js"></script>
+<script>
+const c=document.querySelector('canvas'),g=c.getContext('2d'),v=new THREE.WebGLRenderer({alpha:true,antialias:true});
+v.setSize(640,1060);
+const scene=new THREE.Scene(),cam=new THREE.OrthographicCamera(-.795,.795,1.318,-1.318,.01,24);
+cam.position.set(.025,1.13,7);cam.lookAt(0,1.13,0);
+scene.add(new THREE.HemisphereLight(0xfffcfc,0xffdbef,1.91));
+const lamp=new THREE.DirectionalLight(0xffffff,2.12);lamp.position.set(-3,5,4);scene.add(lamp);
+const ink='#312852',shades=['#7a5bb3','#246aca','#087767','#ba5b14','#7343be','#ca416b'];
+const fill=g.createLinearGradient(0,0,0,900);
+fill.addColorStop(0,'#29275f');fill.addColorStop(.68,'#8476cd');fill.addColorStop(1,'#fec3d4');
+g.fillStyle=fill;g.fillRect(0,0,1920,900);
+function say(txt,x,y,px,color,align='left'){g.fillStyle=color;g.textAlign=align;g.font='bold '+px+'px "Microsoft YaHei",sans-serif';g.fillText(txt,x,y)}
+for(let i=0;i<75;i++)say(i%4?'·':'✦',(i*243+10)%1920,50+(i*137)%760,17+i%7*3,'#fff2dd60');
+say('曼波剧场',65,114,78,'white');say('先摇两拍，再去值班！',425,111,44,'#ffdf98');
+say('小芯接力站    /    06 位队员    ×    08 组动作',1850,103,31,'#eee8ff','right');
+const pose=['smug','work','wink','honey','mambo','cheer'];
+for(let i=0;i<6;i++){
+  const x=180+i*312,actor=i?makeCrew(scene,i-1,true):makeMambo(scene);
+  actor.pose([.93,.4,1,.9,1.27,.38][i],pose[i],1);
+  actor.root.rotation.y=(2.5-i)*.066;
+  g.fillStyle='#382c6155';g.beginPath();g.ellipse(x,665,92,19,0,0,7);g.fill();
+  v.render(scene,cam);g.drawImage(v.domElement,x-165,155,330,546);scene.remove(actor.root);
+  g.beginPath();g.roundRect(x-132,711,264,138,30);g.fillStyle='white';g.fill();
+  say(['曼波','小芯','薄荷','麦穗','紫苏','桃乐'][i],x,769,41,shades[i],'center');
+  say(['欠欠偷笑','盯紧工位','吐舌比耶','哈吉米步','曼波摇摆','举手欢呼'][i],x,818,28,ink,'center');
+}
+document.querySelector('a').href=c.toDataURL();
+</script></html>

@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>小芯接力站 · 芯片封装实验室</title>
+<link rel="icon" href="../assets/logo.svg">
+<link rel="stylesheet" href="lab.css">
+<link rel="stylesheet" href="relay.css">
+<link rel="stylesheet" href="handbook.css">
+<link rel="stylesheet" href="calibration.css">
+<link rel="stylesheet" href="evidence.css">
+<link rel="stylesheet" href="mambo.css">
+<link rel="stylesheet" href="operator.css">
+</head>
+<body>
+<header class="mast">
+ <div class="page">
+  <div class="brand"><img alt="" src="../assets/logo.svg">小芯接力站<span>芯片封装实验室</span></div>
+  <nav aria-label="主导航">
+   <button id="map" aria-current="page" data-i="map">工序地图</button>
+   <button id="lab" data-i="cube">固晶工位</button>
+   <button id="book" data-i="book">术语手册</button>
+  </nav>
+  <div class="right-head"><button id="theaterButton" title="旋转查看模型、试听人物音效"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#8866ca" d="M4 16Q2 11 6 4q6 3 7 7h7q2-6 7-7 2 6 0 12l2 6c-1 9-24 10-26 0Z"/><ellipse cx="16" cy="19.5" rx="9" ry="7.5" fill="#ffe6c6"/><path d="M6 20Q6 9 20 12q-3 5-14 8" fill="#ba7772"/><path d="M12 19v2m8-2v2" stroke="#483042" stroke-width="2.6" stroke-linecap="round"/><path d="M18 23q-2 3-4 0" fill="#e28581"/></svg>曼波剧场</button><button id="sound" aria-label="关闭声音" title="关闭声音" data-i="sound"></button><button id="help" data-i="help" aria-label="操作指南"><span>操作指南</span></button></div>
+ </div>
+</header>
+<main class="page layout">
+ <section class="player" id="player" aria-label="互动工位">
+  <div id="ribbon"><button id="primer" title="打开封装分层图"><strong>封装入门</strong><i data-i="external"></i></button><span id="mc">一颗裸片，五站接力</span><div id="modes"><button id="watch">看接力</button><button id="race">亲手接力</button></div></div>
+  <div class="studio" id="studio">
+   <div class="view-top">
+    <div class="heading">
+     <div><span class="num" id="num">02</span><h1 id="name">固晶</h1><span id="en">Die Bonding</span></div>
+     <button id="equipment" title="设备与工艺说明"><span id="machine">固晶机</span><i data-i="info"></i></button>
+    </div>
+    <div class="views">
+      <button id="cueCam" aria-pressed="true" hidden>协作跟拍</button>
+      <button data-view="work" aria-pressed="true">工作台</button>
+      <button data-view="close" aria-pressed="false">动作跟拍</button>
+      <button data-view="shell" aria-pressed="false">整机外观</button>
+    </div>
+   </div>
+   <div id="viewport">
+    <canvas id="gl" tabindex="0" aria-label="可旋转的设备模型，拖动旋转，滚轮或双指缩放"></canvas>
+    <div id="labels"></div>
+    <div id="noGL" hidden>未能启动三维渲染，请使用支持 WebGL 的浏览器打开。仍可切换工序、查阅地图与手册。</div>
+   </div>
+   <button id="section" hidden type="button" data-term="顶针" title="打开取料原理图解">
+    <span>放大剖面 <b id="phase"></b></span>
+    <svg viewBox="0 0 200 98" fill="none" aria-hidden="true">
+     <g id="lattice" fill="#5a769a">
+      <path d="M12 64h7v20h-7zm28 0h7v20h-7zm28 0h7v20h-7zm28 0h7v20h-7zm28 0h7v20h-7zm28 0h7v20h-7zm28 0h7v20h-7z"/>
+      <path d="M9 92h182" stroke="#90a8cb" stroke-width="5"/>
+      <path id="suction" d="M57 75v13m-4-4 4 4 4-4m24-9v13m-4-4 4 4 4-4m24-9v13m-4-4 4 4 4-4m24-9v13m-4-4 4 4 4-4" stroke="#0d86de" stroke-linecap="round" stroke-width="2.4"/>
+     </g>
+     <g id="eject">
+      <path d="M93 90l7-27 7 27Z" fill="#fbbe45" stroke="#ab7335"/>
+      <rect x="82" y="87" width="36" height="30" rx="3" fill="#425778"/>
+     </g>
+     <path id="membrane" stroke="#399efa" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+     <g id="cutDie">
+      <rect x="55" y="46" width="90" height="15" rx="2" fill="#2c6dee" stroke="#1e4484"/>
+      <rect x="57" y="47" width="86" height="3" rx="1" fill="#72c9fd"/>
+     </g>
+     <g id="cutNozzle" fill="#536783">
+      <path d="M86-52h28V18l7 10H79l7-10Z"/><path d="M100-52V34" stroke="#c0d5ee" stroke-width="7"/>
+      <path id="cutEnd" d="M75 28h50v9H75Z" fill="#1b3156"/>
+      <path id="vacArrow" d="M100 35V12m-4 4 4-4 4 4" stroke="#00c5c7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+     </g>
+    </svg>
+   </button>
+   <div class="camera">
+    <button data-i="tag" id="toggleTags" aria-pressed="true" aria-label="部件标注" title="部件标注"></button>
+    <button data-i="center" id="homeCam" aria-label="重置视角" title="重置视角"></button>
+    <button data-i="full" id="expand" aria-label="放大场景" title="放大场景"></button>
+   </div>
+   <div id="transfer" hidden aria-hidden="true"><b>贴装完成</b><i></i>送往固化工位</div>
+   <div id="shout" aria-live="polite"></div>
+   <div id="gesture" data-i="rotate">拖动旋转 · 滚轮缩放</div>
+   <div class="talk">
+    <button type="button" id="opAction" hidden aria-label="小芯操作台"><span id="opLabel"></span></button>
+    <button class="guide" id="guide" aria-label="向小芯了解本工序" title="查看本工序术语"><img src="../assets/xiaoxin.png" alt=""><img hidden src="../assets/happy.png" alt=""></button>
+    <div class="speech" id="speech"><strong>小芯</strong><span id="message" aria-live="polite"></span><button id="fix" hidden>修正并继续</button></div>
+   </div>
+   <div class="curtain" id="curtain"></div>
+  </div>
+  <div class="playbar">
+   <div id="chapters"><button id="setup">开机标定</button><button id="process">贴装循环</button><button id="handsOn" aria-pressed="false">逐步确认</button><button id="traceDemo" aria-pressed="false">星形划胶</button><button id="moment"></button></div>
+   <div id="steps" aria-label="工艺步骤"></div>
+   <div class="transport">
+    <button class="mainBtn" id="play" data-i="play">开始演示</button>
+    <div class="skip">
+     <button data-i="prev" id="prev" aria-label="上一步" title="上一步"></button>
+     <button data-i="next" id="next" aria-label="下一步" title="下一步"></button>
+     <button data-i="reset" id="reset" aria-label="回到开头" title="回到开头"></button>
+    </div>
+    <div class="range"><input type="range" id="seek" aria-label="演示进度" min="0" max="30" step="0.01" value="0"><output id="time"></output></div>
+    <label class="sel speed"><select id="speed" aria-label="播放速度"><option value="0.5">0.5×</option><option selected value="1">1.0×</option><option value="1.5">1.5×</option><option value="2">2.0×</option></select><i data-i="down"></i></label>
+   </div>
+  </div>
+ </section>
+ <aside class="inspector" aria-label="工序控制">
+  <div id="dispatch">
+    <div id="currentJob"></div><div class="todo" id="jobs"></div>
+    <div id="dispatchNote"></div>
+    <button class="mainBtn" id="visit"></button>
+  </div>
+  <div id="config">
+   <div id="modeBar"><button data-mode="cal">标定</button><button data-mode="recipe">换料</button><button data-mode="faults">排障</button><button data-mode="air">气路</button></div>
+   <div id="calibrate" class="setup">
+    <div class="sideTitle"><h2 data-i="center">标定台</h2><button data-term="nine">九点原理 ↗</button></div>
+    <div class="pair">
+     <label for="pitch">点间距</label><div class="sel"><select id="pitch"><option value="1000">1,000 µm · 标准片</option><option value="960">960 µm · 故意填错</option></select><i data-i="down"></i></div>
+     <label for="board">板面</label><div class="sel"><select id="board"><option value="fr4">刚性 PCB</option><option value="film">柔性板 · 悬空区</option><option value="mirror">高反光 · 支撑区</option></select><i data-i="down"></i></div>
+     <label for="probe">测高</label><div class="sel"><select id="probe"><option value="touch">接触式测高针</option><option value="optic">光学三角测高</option></select><i data-i="down"></i></div>
+    </div>
+    <div id="calLive"></div>
+   </div>
+   <div id="failures" class="setup" hidden><div class="sideTitle"><h2 data-i="pulse">故障实验</h2><button id="clearCase">恢复正常</button></div><div id="scenarios"></div></div>
+   <div id="diagnose" hidden></div>
+   <div id="normal">
+    <div class="sideTitle"><h2 data-i="sliders">来料与工具</h2><button data-i="reset" id="defaults" title="恢复初始工况">复位</button></div>
+    <div class="setting">
+     <div class="cap">供料方式<button data-term="蓝膜盘" id="feedHelp" data-i="info" aria-label="了解供料方式"></button></div>
+     <div class="feed"><button id="blue" aria-pressed="true"><i></i><span>蓝膜盘</span></button><button id="gel" aria-pressed="false"><i></i><span>Gel-Pak VR</span></button></div>
+    </div>
+    <div class="setting pair">
+     <label for="part">物料</label><div class="sel"><select id="part"><option value="die">标准裸片</option><option value="optic">光敏裸片</option><option value="cap">片式电容</option></select><i data-i="down"></i></div>
+     <label for="tip">吸嘴</label><div class="sel"><select id="tip"><option value="flat">平面橡胶吸嘴</option><option value="edge">边缘接触吸嘴</option><option value="small">小口径圆吸嘴</option></select><i data-i="down"></i></div>
+     <div hidden><label for="fault">工况</label><div class="sel"><select id="fault"><option value="ok">正常运行</option><option value="vac">吸嘴漏气</option><option value="release">顶针未升起</option><option value="vision">视觉标记遮挡</option><option value="glue">点胶不足</option><option value="offset">工具偏置填错</option><option value="force">测力值漂移</option><option value="cal">标定点误识别</option></select><i data-i="down"></i></div></div>
+    </div>
+    <button id="toolBay" class="airBtn">看工具库换嘴<i data-i="right"></i></button>
+   </div>
+   <div id="air" hidden>
+    <div class="sideTitle"><h2 data-i="fan">气路与静电</h2><button data-i="back" id="backAir">返回设置</button></div>
+    <div class="air-settings">
+     <div><button data-term="离子风机">离子风机<i data-i="info"></i></button><button class="toggle" id="fan" aria-pressed="true" aria-label="离子风机开关"></button></div>
+     <p id="fanState"></p>
+     <div><button data-term="电磁阀">吸取电磁阀<i data-i="info"></i></button><div class="sel"><select id="valve" aria-label="吸取电磁阀"><option value="auto">自动</option><option value="off">强制关闭</option></select><i data-i="down"></i></div></div>
+     <div><button data-term="流量控制器">流量控制器<i data-i="info"></i></button><output id="flowText"></output></div>
+     <input type="range" id="flow" min="0" max="100" step="5" value="80" aria-label="气路开度">
+     <p>调节吸取支路的通流能力，观察真空建立过程。百分比仅用于教学。</p>
+    </div>
+   </div>
+   <div id="monitor">
+    <div class="sideTitle"><h2 data-i="pulse">设备监测</h2><button id="historyRead" title="回看已到达的测量时刻">测量回看 ↗</button><span id="status"><i></i>就绪</span></div>
+    <div class="readings" id="readings"></div>
+    <button class="airBtn" id="openAir" data-i="fan">气路与静电控制<i data-i="right"></i></button>
+   </div>
+  </div>
+  <div id="lesson" hidden></div>
+  <div class="stationnav"><button id="backStation" data-i="left">上一站</button><button id="allStations" title="打开工序地图"></button><button id="forwardStation">下一站<i data-i="right"></i></button></div>
+ </aside>
+</main>
+<dialog id="panel"><div class="panelHead"><h2 id="panelHeading"></h2><button data-i="close" aria-label="关闭" id="dismiss"></button></div><div id="content"></div></dialog>
+<script src="vendor/three.min.js"></script>
+<script src="vendor/RoundedBoxGeometry.js"></script>
+<script src="model.js"></script>
+<script src="glue-trace.js"></script>
+<script src="bond.js"></script>
+<script src="other-stages.js"></script>
+<script src="world.js"></script>
+<script src="mambo-outfit.js"></script>
+<script src="mambo.js"></script>
+<script src="cast.js"></script>
+<script src="operator.js"></script>
+<script src="floor-set.js"></script>
+<script src="floor-actor.js"></script>
+<script src="floor-direction.js"></script>
+<script src="bond-director.js"></script>
+<script src="campus.js"></script>
+<script src="cabinets.js"></script>
+<script src="bonder-case.js"></script>
+<script src="voice-data.js"></script>
+<script src="scores.js"></script>
+<script src="handbook.js"></script>
+<script src="calibration.js"></script>
+<script src="evidence.js"></script>
+<script src="ui.js"></script>
+<script src="mambo-stage.js"></script>
+</body>
+</html>

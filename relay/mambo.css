@@ -1,0 +1,129 @@
+#theaterButton{gap:4px;font-size:14px;color:#5b43ae;background:#f2eeff;border-radius:12px;padding:6px 11px 6px 7px}
+#theaterButton:hover{background:#e7dffd;color:#4731a0}
+#theaterButton svg{width:24px;height:24px}
+#panel:has(.showRoom){width:min(1020px,95vw);max-height:94dvh;color:#232441}
+.showRoom{display:grid;grid-template-columns:1.28fr minmax(388px,1fr);min-height:480px;background:#fafaff}
+.nightSky{min-height:clamp(490px,68dvh,650px);position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 50% 95%,#ffd5aa 0%,#ffbcd5 18%,transparent 47%),linear-gradient(#283371 2%,#5654b0 37%,#967ace 64%,#f5b5ca 81%,#a381d1 83%,#463883 96%)}
+.nightSky:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(132deg,#fff1 0%,transparent 15%,transparent 26%,#fffcff0a 27%,transparent 48%);pointer-events:none}
+.nightSky:after{content:"";position:absolute;inset:80% -90% -12%;background-image:linear-gradient(#ffe7f644 1px,transparent 1px),linear-gradient(90deg,#ffe7f644 1px,transparent 1px);background-size:68px 46px;transform-origin:50% 0;transform:perspective(105px) rotateX(54deg);pointer-events:none;z-index:-1}
+.skyRings{pointer-events:none;width:77%;aspect-ratio:1;position:absolute;top:46%;left:50%;transform:translate(-50%,-50%);border:1px solid #fae8ff59;border-radius:50%;box-shadow:0 0 40px inset #ffffff2e,0 0 0 12px #ffffff0f,0 0 0 13px #ffffff30,0 0 0 34px #ffe9f409,0 0 0 35px #ffe9f423}
+.starDot{width:var(--z);height:var(--z);position:absolute;background:#fff6ce;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:twinkle 2.9s ease-in-out infinite alternate}
+@keyframes twinkle{from{opacity:.46;scale:.6}to{opacity:1;scale:1.25}}
+.mPlatform,.mShade{position:absolute;left:50%;transform:translateX(-50%);border-radius:50%}
+.mPlatform{height:12%;width:72%;top:82.1%;background:radial-gradient(#fff6e5,#fbdeed 50%,#ecd0ff 72%);box-shadow:0 -2px 4px #ffe3bb,0 0 0 2px #fff3e3,0 4px 0 1px #d79acf,0 6px 0 2px #fff0bd,0 11px 0 4px #7759b0}
+.mPlatform i{position:absolute;inset:8% 3%;border-radius:50%;border:1px solid #bb78b387}
+.mShade{top:86.1%;width:32%;height:4%;background:radial-gradient(closest-side,#64306782,transparent)}
+.nightSky canvas{position:absolute;inset:0;display:block;width:100%;height:100%;cursor:grab;touch-action:none;outline-offset:-4px}
+.nightSky canvas:active{cursor:grabbing}
+.costume,.mLens,.mFoot{display:flex;align-items:center;position:absolute;color:white;font-size:13px;gap:4px}
+.costume{top:14px;left:14px;padding:3px;background:#1519477a;box-shadow:0 0 0 1px #ffffff36;border-radius:25px}
+.costume button,.mFoot button{padding:6px 10px;border-radius:20px}
+.costume button[aria-pressed="true"]{background:white;color:#4b4094;font-weight:700}
+.mLens{top:14px;right:14px;gap:8px}
+.mLens button{border-radius:50%;background:#17205277;width:35px;height:35px;box-shadow:0 0 0 1px #ffffff36}
+.mFoot{bottom:10px;left:50%;transform:translateX(-50%);width:min(93%,390px);background:#241c4bca;gap:8px;border-radius:28px;padding:4px 6px;font-variant-numeric:tabular-nums;backdrop-filter:blur(14px)}
+.mFoot .ico{width:16px;height:16px}
+.mFoot output{width:37px;white-space:nowrap}
+.mFoot input{appearance:auto;flex:1;min-width:42px;width:40%;height:4px;accent-color:#ffd392}
+.nightSky button:hover:enabled,.nightSky button[aria-pressed="true"]{background:white;color:#5233af}
+.mFX{position:absolute;top:26%;right:8%;transform:rotate(11deg);font-size:clamp(19px,2.4vw,33px);font-weight:900;font-style:italic;color:#ffe58c;text-shadow:-2px 2px 0 #944282,2px -2px 0 #944282,1px 4px 3px #5c327277;pointer-events:none}
+.mFX.isShown{animation:tease .33s cubic-bezier(.19,1.43,.48,1)}
+@keyframes tease{from{scale:.28;translate:-22px 13px}to{scale:1;translate:0}}
+.mChoices{display:flex;padding:clamp(18px,3vw,34px);flex-direction:column;justify-content:center;position:relative;gap:14px}
+.mRow{display:flex;justify-content:space-between;align-items:baseline;gap:5px}
+.mRow strong{font-size:17px}
+.mChoices small{color:#696984;font-size:12px}
+.mMoves,.mAudition{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mMoves{margin-bottom:12px}
+.mChoices button{color:#474063;background:white;border:1px solid #deddea;border-radius:12px;box-shadow:0 2px 0 #29207508;font-size:14px;min-height:42px}
+.mChoices button[aria-pressed=true],.mChoices button:hover{background:#eee9ff;color:#5b34b9;border-color:#ad96f9}
+.mMoves button{flex-direction:column;gap:5px;font-weight:600;min-height:68px}
+.mMoves .ico{width:23px;height:23px;stroke-width:1.6;color:#7a60bf}
+.mMoves button[aria-pressed=true] .ico{fill:#fff6d8}
+.mAudition button{font-size:13px;gap:3px}
+.mAudition .ico{width:12px;height:12px;color:#8363d1}
+.mStatus{position:absolute;pointer-events:none;bottom:4px;right:0;left:0;text-align:center;color:#6750bb;font-size:12px;font-weight:600}
+@media(max-width:1180px){.right-head{gap:9px}.mast .brand span{display:none}}
+@media(max-width:925px){
+  .showRoom{grid-template-columns:1fr minmax(340px,43%)}.mChoices{gap:10px;padding:21px 13px}.mMoves{margin-bottom:6px}.mAudition button{font-size:12px}
+  #theaterButton{font-size:13px;padding:5px 8px}.right-head{gap:5px}
+}
+@media(max-width:757px){
+  .showRoom{display:block}
+  .nightSky{height:clamp(326px,48dvh,490px);min-height:0}
+  .costume,.mLens{top:9px;font-size:12px}
+  .costume{left:10px}.mLens{right:10px}
+  .costume button,.mFoot button{padding:5px 8px}
+  .mLens button{height:29px;width:29px}
+  .mLens .ico{width:16px;height:16px}
+  .mFoot{bottom:5px;font-size:12px}.mFoot .ico{width:15px;height:15px}
+  .mChoices{padding:14px 14px 24px;gap:9px}
+  .mMoves button{flex-direction:row;height:39px;min-height:0;font-size:13px}
+  .mMoves .ico{width:18px;height:18px}.mRow strong{font-size:15px}
+  .mAudition,.mMoves{gap:6px}
+  .mAudition button{min-height:34px}
+  .mMoves{margin-bottom:4px}
+  .mRow small{font-size:11px}
+  .mStatus{bottom:5px}
+  nav{gap:11px}nav button{gap:4px}#help{padding-left:7px}
+}
+@media(max-width:380px){
+  .right-head{gap:2px}#theaterButton{padding:3px;font-size:12px}#theaterButton svg{width:20px}
+  .mChoices{padding-inline:8px}.mAudition button[data-voice=trill]{font-size:10px}.mMoves button{font-size:12px}
+}
+
+#jobs .dropHere,.site.dropHere{outline:3px solid var(--site);outline-offset:3px;background:white;color:var(--site)}
+@media(max-width:757px){
+  .nightSky{height:clamp(246px,min(44dvh,max(41dvh,94dvh - 458px)),456px)}
+  .mFoot{bottom:4px}.mChoices{padding-top:11px;gap:7px}
+  .mFX{right:5%}
+  #panel:has(.showRoom) .panelHead{height:49px}
+  #panel:has(.showRoom) #content{max-height:calc(94dvh - 49px)}
+  .showRoom{display:flex;flex-direction:column;min-height:0;max-height:calc(94dvh - 49px)}
+  .nightSky{flex:none}
+  .mChoices{overflow-y:auto;justify-content:flex-start;overscroll-behavior:contain;padding-bottom:4px;scrollbar-width:thin}
+  .mChoices>*{flex:none}
+  .mStatus{position:static;min-height:16px}
+  .mPlatform{top:78%}.mShade{top:82%}
+  .mFoot{transform:translateX(-50%) scale(.93)}
+  .mLens{gap:4px}
+  .costume button{padding:4px 6px}
+  .costume{padding:2px}
+}
+@media(max-width:757px) and (max-height:521px){
+  .nightSky{height:47dvh}
+  .mFoot{transform:translateX(-50%) scale(.82)}
+}
+@media(min-width:501px) and (max-width:757px){
+  .mAudition{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .mMoves{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .mMoves button{flex-direction:column;font-size:12px;height:48px;gap:2px}
+  .mChoices{gap:6px}
+  .mMoves button .ico{width:16px;height:16px}
+  .mAudition button{min-height:31px}
+  .mChoices .mSample{min-height:34px}
+  .mRow strong{font-size:14px}
+}
+@media(max-height:746px) and (min-width:758px){.nightSky{min-height:455px}}
+.costume{padding:7px 13px;gap:8px;pointer-events:none}.costume span{color:#e6e0ff;font-size:12px}
+.mChoices{padding:20px 22px 24px;gap:11px;min-width:0}
+.mRoster,.mImport{display:flex;align-items:center;gap:5px}
+.mChoices .mRoster button{min-width:0;flex:1;flex-direction:column;gap:1px;font-size:13px;font-weight:700;min-height:55px;padding:2px 0}
+.mRoster i{font-style:normal;font-size:18px;color:var(--badge)}
+.mRoster button[aria-pressed=true]{border-color:var(--badge);color:var(--badge);background:color-mix(in srgb,var(--badge) 8%,white)}
+.mChoices button.dispatchCrew{min-height:31px;padding:5px 11px;border:0;border-radius:16px;font-weight:600;font-size:12px;color:white;background:#6242bf}
+.mChoices button.dispatchCrew:hover{background:#462c94}
+.mMoves,.mAudition{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0}
+.mMoves button{min-height:56px;font-size:13px;flex-direction:column;gap:3px;padding:4px 0}
+.mMoves button .ico{width:20px;height:20px}
+.mAudition button{font-size:12px;min-height:36px;white-space:nowrap;padding:0 2px}
+.mAudition button:last-child{grid-column:span 2}
+.mImport button{min-height:30px;padding:2px 10px;font-size:12px;border-color:#ded6f9;color:#6147bf}
+.mImport small{margin-left:auto}
+.mFiles{font-size:12px;line-height:1.75;color:#5a5278;padding:8px 12px;border-radius:10px;background:#eeeaff;overflow-wrap:anywhere}
+.mStatus{position:static;line-height:1.45;min-height:18px}
+@media(min-width:758px){.showRoom{grid-template-columns:minmax(0,1.25fr) minmax(395px,1fr)}}
+@media(max-width:950px),(max-height:730px){.mChoices{padding:12px 14px;gap:8px}.mChoices .mRoster button{min-height:46px}.mMoves button{min-height:50px}}
+@media(max-width:757px){.nightSky{height:clamp(246px,42dvh,380px)}.mChoices{padding:10px;gap:7px}.mMoves button,.mChoices .mRoster button{font-size:12px}.mRow strong{font-size:14px}.mRow small,.mImport small{font-size:11px}.mMoves button .ico{width:16px;height:16px}.mAudition button{font-size:11px}}
+@media(max-width:385px){.mAudition{grid-template-columns:repeat(3,minmax(0,1fr))}.mAudition button:last-child{grid-column:span 3}.mImport small{font-size:10px}}
+@media(max-height:500px) and (orientation:landscape){.nightSky{height:76dvh;min-height:215px}.showRoom{display:grid;grid-template-columns:44% 56%}.mChoices{max-height:76dvh;overflow-y:auto;justify-content:flex-start}.mChoices>*{flex-shrink:0}}

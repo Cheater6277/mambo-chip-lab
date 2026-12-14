@@ -1,0 +1,72 @@
+/* Scoped to machineReport. The enclosing dialog owns scrolling and closing. */
+.mr-sheet{margin:0;padding:20px 23px 23px;background:white;color:#18374f;line-height:1.55;container-type:inline-size}
+.mr-sheet header{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;font-size:13px;line-height:1.5;font-weight:630;color:#47627a;letter-spacing:.12px}
+.mr-sheet header span{font-size:12px;padding:3px 8px;color:#1967a7;background:#e9f4ff;border-radius:6px;font-weight:730;white-space:nowrap}
+.mr-sheet h3{font-size:clamp(17px,4.4cqw,21px);margin:12px 0 14px;line-height:1.43;color:#162f48;font-weight:750;text-wrap:balance}
+.mr-sheet figure{margin:0 0 16px;border-radius:13px;overflow:hidden;border:1px solid #d5e4f1;background:#f5faff}
+.mr-sheet figure svg{display:block;width:100%;height:auto;max-height:227px;background:linear-gradient(#cfe2f14d 1px,transparent 1px),linear-gradient(90deg,#cfe2f14d 1px,transparent 1px);background-size:17px 17px;padding:6px 4px 1px}
+.mr-sheet figcaption{padding:7px 9px 8px;color:#46647b;background:#ecf4fc;text-align:center;font-size:12px;line-height:1.48}
+.mr-sheet dl{margin:0;display:grid;gap:11px}
+.mr-sheet dl>div{display:grid;grid-template-columns:5em 1fr;gap:10px;font-size:14px;line-height:1.63}
+.mr-sheet dt,.mr-sheet dd{margin:0}
+.mr-sheet dt{color:#145f9a;font-weight:700}
+.mr-sheet dd{color:#304c63;text-wrap:pretty}
+.mr-note{color:#546c81;background:#f5f8fb;font-size:13px;line-height:1.64;padding:10px 12px;margin:15px 0 12px;border-radius:10px}
+.mr-note b{margin-right:8px;color:#344f68}
+.mr-sources{display:flex;flex-wrap:wrap;gap:8px 19px;align-items:center}
+.mr-sources a{display:inline-flex;align-items:center;gap:4px;font-size:13px;text-decoration:none;color:#2065a8}
+.mr-sources a:hover{text-decoration:underline;text-underline-offset:3px}
+.mr-sources svg{width:14px;height:14px;opacity:.8}
+.mr-sheet .mr-book{background:#eaf4ff;color:#145fa2;border:1px solid #d8e8fa;display:flex;align-items:center;justify-content:start;gap:9px;margin-top:15px;min-height:41px;padding:10px 14px;font-size:14px;font-weight:650;border-radius:11px;width:100%;white-space:normal}
+.mr-book svg:last-child{margin-left:auto}
+.mr-sheet .mr-book:hover{background:#dceeff;color:#114d8b}
+.mr-tabs{display:grid;grid-template-columns:repeat(3,1fr);background:#edf4fb;border-radius:11px;padding:4px;margin:14px 0 16px}
+.mr-tabs button{font-weight:650;font-size:14px;color:#425b74;min-height:38px;border-radius:8px}
+.mr-tabs button[aria-pressed=true]{color:#115bb6;background:#fff;box-shadow:0 1px 5px #163d6f22}
+.mr-sheet button:focus-visible,.mr-sheet a:focus-visible{outline:3px solid #2865be;outline-offset:2px}
+.mr-compare>div{margin:12px 0;border-left:3px solid #7eb6f8;padding:0 10px}
+.mr-compare>div+div{border-color:#59c7b2}
+.mr-compare a{font-size:14px;font-weight:710;overflow-wrap:anywhere}
+.mr-compare svg{flex-shrink:0}
+.mr-compare p,.mr-ticket p{margin:4px 0 0;font-size:14px;line-height:1.64;text-wrap:pretty}
+.mr-sheet .mr-swap{width:100%;min-height:40px;font-weight:650;font-size:14px;color:#105baf;background:#dcecff}
+.mr-sheet .mr-swap:hover:enabled{background:#cce3ff}
+.mr-switched .mr-guide{display:none}
+.mr-switched .mr-turret{transform-origin:327px 91px;transform:rotate(-45deg)}
+.mr-switched .mr-clamp{transform:translateX(31px)}
+.mr-switched .mr-old{transform:translateY(31px)}
+.mr-switched .mr-new{transform:translateY(-31px)}
+@media(prefers-reduced-motion:no-preference){
+ .mr-switched .mr-turret{animation:mr-index 2.4s ease-in-out both}
+ .mr-switched .mr-clamp{animation:mr-change 2.4s ease-in-out both}
+ .mr-switched .mr-old{animation:mr-return 2.4s ease-in-out both}
+ .mr-switched .mr-new{animation:mr-pick 2.4s ease-in-out both}
+}
+@keyframes mr-index{0%,25%{transform:rotate(0)}75%,100%{transform:rotate(-45deg)}}
+@keyframes mr-change{
+ 0%,40%{transform:translate(0,0)}
+ 20%{transform:translate(0,31px)}
+ 60%,100%{transform:translate(31px,0)}
+ 80%{transform:translate(31px,31px)}
+}
+@keyframes mr-return{0%{transform:translateY(0)}20%,100%{transform:translateY(31px)}}
+@keyframes mr-pick{0%,80%{transform:translateY(0)}100%{transform:translateY(-31px)}}
+.mr-ticket{padding:11px 14px;border:1px solid #cfe3fa;border-radius:10px;background:#f1f7fe}
+.mr-ticket strong{color:#195da7;font-size:13px}
+.mr-answers{display:grid;gap:8px}
+.mr-answers button{text-align:left;justify-content:flex-start;padding:10px 12px;min-height:46px;font-size:14px;line-height:1.55;border:1px solid #cbdcec;border-radius:10px;white-space:normal;color:#284962;gap:10px}
+.mr-answers button span{display:grid;place-items:center;align-self:start;flex:none;font-size:12px;font-weight:750;border-radius:50%;height:22px;width:22px;color:#2167a8;background:#e5f1fc}
+.mr-answers button:hover:enabled,.mr-answers button[aria-pressed=true]{background:#f0f7ff;color:#114f96;border-color:#5998e1}
+.mr-answers button[aria-pressed=true] span{color:white;background:#296bc5}
+.mr-answer:not(:empty){font-size:14px;line-height:1.64;border-radius:10px;padding:10px 12px;margin-top:12px;background:#fff5df;color:#774304;scroll-margin:70px 0 15px}
+.mr-answer strong{display:block}
+.mr-answer.mr-solved{color:#135e52;background:#def7ef}
+.mr-solved>div{margin-top:7px;padding-top:7px;border-top:1px dashed #7fbcae;font-size:13px}
+#shiftScore{float:right;margin-top:-2px;border-radius:12px;background:#e1f7f1;color:#036554;font-size:12px;font-weight:700;padding:3px 9px}
+#shiftScore:hover{background:#c3f0e2}
+.mr-solved button.mr-next{display:flex;justify-content:center;background:#086854;color:white;border-radius:10px;padding:8px 12px;font-weight:600;margin-top:9px;width:100%;font-size:14px}
+.mr-solved button.mr-next:hover{background:#064e41}
+@media(prefers-reduced-motion:no-preference){.mr-flow{animation:mr-route 1.3s linear infinite}}
+@keyframes mr-route{to{stroke-dashoffset:-20}}
+@media(max-width:530px){.mr-sheet{padding:15px}.mr-sheet dl>div{font-size:13px;gap:6px}.mr-sheet figure svg{padding:3px 0}.mr-sheet header{font-size:12px}}
+@container(max-width:350px){.mr-sheet dl>div{display:block}.mr-sheet dt{display:inline;margin-right:8px}.mr-sheet dd{display:inline}.mr-sheet figcaption{font-size:11px}.mr-sheet header{gap:4px 8px}}

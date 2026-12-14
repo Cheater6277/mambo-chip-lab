@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小芯接力站 · 海报工作台</title>
+<style>
+*{box-sizing:border-box}
+body{background:#edf3fb;color:#1a345a;font:15px "Microsoft YaHei",sans-serif;max-width:1760px;margin:auto;padding:24px}
+h1{font-size:22px}header,figcaption{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(600px,100%),1fr));gap:24px}
+figure{margin:0;border-radius:16px;overflow:hidden;box-shadow:0 7px 25px #44618e19;background:white}
+figure canvas{display:block;width:100%;height:auto;cursor:zoom-in}
+figure.zoom{position:fixed;inset:1vh 2vw;z-index:5;box-shadow:0 0 0 100vw #0d284ae0;display:grid;place-items:center}
+figure.zoom canvas{max-height:97vh;object-fit:contain;cursor:zoom-out}figure.zoom figcaption{display:none}
+figcaption{padding:16px 20px}button{border:0;background:#1562d5;color:white;padding:10px 18px;border-radius:10px;font:inherit;cursor:pointer}
+button:disabled{background:#91a8ca;cursor:wait}.studio{position:absolute;left:-6000px;top:0;width:2240px;height:1080px;overflow:hidden}
+small,#status{color:#50739b}
+</style>
+<header><h1>小芯接力站 · 海报工作台</h1><span id="status" role="status">准备渲染…</span></header>
+<main>
+  <figure>
+    <canvas id="campus" width="1920" height="1080" aria-label="小芯接力站五站协作全景"></canvas>
+    <figcaption><strong>01　园区协作全景</strong><button disabled data-id="campus">下载 campus.png</button></figcaption>
+  </figure>
+  <figure>
+    <canvas id="bonder" width="1920" height="1080" aria-label="曼波在侧台操作固晶机与点胶特写"></canvas>
+    <figcaption><strong>02　固晶机与操作员</strong><button disabled data-id="bonder">下载 bonder.png</button></figcaption>
+  </figure>
+</main>
+<p><small>点图放大，再点一次返回。两张海报都直接取自实验室的三维场景，下载为 1920 × 1080 PNG。</small></p>
+<div class="studio" aria-hidden="true"><canvas id="machine"></canvas><div><div id="pins"></div></div></div>
+<script src="../../relay/vendor/three.min.js"></script>
+<script src="../../relay/vendor/RoundedBoxGeometry.js"></script>
+<script src="../../relay/model.js"></script>
+<script src="../../relay/glue-trace.js"></script>
+<script src="../../relay/bond.js"></script>
+<script src="../../relay/world.js"></script>
+<script src="../../relay/mambo-outfit.js"></script>
+<script src="../../relay/mambo.js"></script>
+<script src="../../relay/cast.js"></script>
+<script src="../../relay/operator.js"></script>
+<script src="../../relay/floor-set.js"></script>
+<script src="../../relay/floor-actor.js"></script>
+<script src="../../relay/floor-direction.js"></script>
+<script src="../../relay/bond-director.js"></script>
+<script src="../../relay/campus.js"></script>
+<script src="../../relay/bonder-case.js"></script>
+<script src="./posters.js"></script>
+</html>

@@ -1,0 +1,21 @@
+# No Docker build context. Only the public page and this server block enter the container.
+name: mambo-chip-lab
+services:
+  web:
+    image: nginx:stable-alpine
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - type: bind
+        source: ../dist/index.html
+        target: /srv/mambo-chip-lab/index.html
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./nginx.conf
+        target: /etc/nginx/conf.d/default.conf
+        read_only: true
+        bind:
+          create_host_path: false

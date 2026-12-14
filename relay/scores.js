@@ -1,0 +1,194 @@
+function makeScore(){
+  let ac,current,voice=null,enabled=true,actor=0,noise,lineTimer;
+  const sources=new Set();
+  function stopVoice(){
+    clearTimeout(lineTimer);lineTimer=undefined;
+    voice?.pause();voice=null;
+  }
+  function stop(){
+    stopVoice();
+    // Discard scheduled notes too. Suspending alone would replay them on unmute.
+    for(const source of sources){source.stop();source.disconnect()}
+    sources.clear();
+  }
+  window.mamboSpeech=()=>{
+    if(!voice||voice.paused||voice.ended)return null;
+    const time=Math.max(0,voice.currentTime-MAMBO_BANK.starts[current]);
+    if(time>=MAMBO_BANK.lengths[current])return null;
+    const f=time*MAMBO_BANK.fps,i=Math.floor(f),row=MAMBO_BANK.levels[current];
+    const level=((row[i]||0)*(1+i-f)+(row[i+1]||0)*(f-i))*.01;
+    return {index:actor,key:current,clip:MAMBO_BANK.cues[current]||current,time,duration:MAMBO_BANK.lengths[current],level,
+      mouth:level<.078?'rest':level<.32?'small':level<.65?'vowel':'open'};
+  };
+  const speech={
+    ninth:'第九点歪啦！',pitch:'间距不对呀！',force:'读数偏高啦！',bend:'板子弯啦！',glare:'好刺眼呀！',
+    mark:'看不清啦！',dry:'胶太少啦！',skew:'胶偏啦！',mismatch:'换个吸嘴！',pin:'顶针没动！',
+    stuck:'还粘着呢！',valve:'阀没开呀！',leak:'咦？没吸住！',flow:'吸得太慢啦！',
+    swap:'换吸嘴！',dot:'开始点胶！',trace:'画个星星！',pick:'准备取料！',press:'轻轻压！',
+    stop:'等一下！',retry:'再试一次！',vision:'拍个照！',haji:'哈吉米！',ah:'啊～～！',
+    go:'出发喽！',take:'接住啦！',check:'对准啦！',wow:'完成啦！',cut:'切好啦！',hold:'吸住啦！',
+    send:'交给你啦！',coat:'包好喽！',test:'通过啦！',trill:'嘚嘚嘚……诶！',reference:'哒哒哒～'
+  };
+  const label=key=>MAMBO_BANK.labels[key]||speech[key];
+  const clips=new Map();
+  let selection=0;
+  function refreshClips(){
+    stop();
+    clips.clear();
+    for(const key of MAMBO_BANK.keys){
+      const clip=new Audio(MAMBO_BANK.urls[key]);
+      clip.preload='auto';clips.set(key,clip);
+    }
+  }
+  refreshClips();
+  function resetAudio(){
+    selection++;
+    MAMBO_BANK.reset();
+    refreshClips();
+  }
+  // Read only the selected short MP3s. A failed import preserves the prior
+  // pack, and a newer selection or reset cancels an outstanding decode.
+  async function importAudio(files){
+    const revision=++selection,batch=new Map(),names=MAMBO_BANK.files;
+    for(const file of Array.from(files||[])){
+      const key=MAMBO_BANK.keys.find(k=>names[k].toLowerCase()===file.name.toLowerCase());
+      if(!key)continue;
+      if(batch.has(key))throw Error('重复的文件 · '+names[key]);
+      if(file.size>1024*1024)throw Error('文件超过 1 MiB · '+names[key]);
+      batch.set(key,file);
+    }
+    if(!batch.size)throw Error('没有匹配的 MP3，请核对文件名');
+    if(!window.AudioContext)throw Error('当前浏览器不支持本地音频解码');
+    ac??=new AudioContext();
+    const tracks={};
+    for(const [key,file] of batch){
+      let bytes,buffer;
+      try{
+        bytes=await file.arrayBuffer();
+        buffer=await ac.decodeAudioData(bytes.slice(0));
+      }catch{throw Error('无法读取音频 · '+names[key])}
+      if(revision!==selection)throw Error('已取消导入');
+      if(buffer.duration>6)throw Error('请使用 6 秒内的短音效 · '+names[key]);
+      const mono=new Float32Array(buffer.length);
+      for(let i=0;i<buffer.numberOfChannels;i++){
+        const channel=buffer.getChannelData(i);
+        for(let j=0;j<mono.length;j++)mono[j]+=channel[j]/buffer.numberOfChannels;
+      }
+      tracks[key]=MAMBO_BANK.recording(new Uint8Array(bytes),mono,buffer.sampleRate);
+    }
+    const total=MAMBO_BANK.extend(tracks);
+    refreshClips();
+    return {count:batch.size,total};
+  }
+  function unlock(){
+    if(!enabled||!window.AudioContext)return;
+    ac??=new AudioContext();
+    if(ac.state!=='running')ac.resume().catch(()=>{});
+  }
+  function silence(){
+    stop();
+    if(ac?.state==='running')ac.suspend().catch(()=>{});
+  }
+  function playSource(source,output,t,ms,volume,attack=.009){
+    const gain=ac.createGain(),end=t+ms/1000;
+    gain.gain.setValueAtTime(.0001,t);
+    gain.gain.exponentialRampToValueAtTime(volume,t+attack);
+    gain.gain.exponentialRampToValueAtTime(.0001,end);
+    output.connect(gain);gain.connect(ac.destination);
+    sources.add(source);source.onended=()=>sources.delete(source);
+    source.start(t);source.stop(end+.01);
+  }
+  function hit(from,to,ms,volume=.045,type='sine',delay=0){
+    if(!enabled||!ac)return;
+    const t=ac.currentTime+delay,osc=ac.createOscillator();
+    osc.type=type;osc.frequency.setValueAtTime(from,t);osc.frequency.exponentialRampToValueAtTime(to,t+ms/1000);
+    playSource(osc,osc,t,ms,volume);
+  }
+  // A narrow band of noise for air, suction, and the impact of a relay.
+  function air(from,to,ms,volume,delay=0){
+    if(!enabled||!ac)return;
+    if(!noise){
+      noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);
+      const samples=noise.getChannelData(0);
+      for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1;
+    }
+    const t=ac.currentTime+delay,src=ac.createBufferSource(),filter=ac.createBiquadFilter();
+    src.buffer=noise;filter.type='bandpass';filter.Q.value=1.4;
+    filter.frequency.setValueAtTime(from,t);filter.frequency.exponentialRampToValueAtTime(to,t+ms/1000);
+    src.connect(filter);playSource(src,filter,t,ms,volume,Math.min(.035,ms/10000));
+  }
+  // Each transient precedes a single spoken line, even when machine time is held.
+  // The sound design illustrates the fault and does not reproduce a vendor alarm.
+  const faults={
+    cal(){hit(1320,1320,90);hit(1320,1320,90,.045,'sine',.077);hit(1120,360,193,.056,'triangle',.154);return 245},
+    pitch(){hit(660,660,310);hit(700,700,300,.04,'sine',.01);return 142},
+    force(){hit(224,62,248,.118,'triangle');hit(520,900,185,.041,'sine',.09);return 165},
+    touch(){hit(650,172,391,.067,'triangle');hit(277,355,178,.04,'sine',.132);return 190},
+    optic(){[1050,1570,2200].forEach((n,i)=>hit(n,n*1.3,210,.027,'sine',.04*i));return 128},
+    vision(){air(2960,990,67,.22);air(1840,670,83,.21,.077);hit(915,580,176,.041,'sine',.142);return 228},
+    glue(){hit(543,968,84,.055);air(1700,810,104,.12,.063);hit(478,293,109,.058,'sine',.15);return 200},
+    offset(){hit(760,1380,210,.045,'triangle');hit(1380,650,183,.046,'triangle',.127);return 167},
+    tip(){for(const t of [0,.121]){air(3400,510,73,.23,t);hit(1740,1540,142,.044,'triangle',t)}return 207},
+    pin(){hit(347,96,96,.096,'triangle');hit(326,91,84,.065,'triangle',.066);return 95},
+    gel(){air(660,2300,359,.19);hit(229,683,245,.048,'triangle',.043);hit(467,133,140,.052,'sine',.203);return 235},
+    valve(){air(1240,670,52,.21);hit(340,318,352,.052,'triangle',.031);return 125},
+    vac(){air(3900,1800,620,.22);air(3250,1470,358,.11,.215);return 103},
+    flow(){air(780,1920,528,.135);for(const t of [0,.125,.25])hit(631,622,92,.039,'sine',t);return 250}
+  };
+  function fault(id){
+    stop();
+    document.getElementById('shout').classList.remove('shouting');
+    const key=BondCues.voices[id];
+    if(!enabled||!ac){speak(key,1);return}
+    const leadIn=faults[id]();
+    lineTimer=setTimeout(()=>speak(key,1),leadIn);
+  }
+  function wrong(){
+    stop();
+    hit(580,428,128,.047,'triangle');hit(419,275,212,.043,'triangle',.088);
+    speak('stop',1);
+  }
+  function correct(){
+    stop();
+    document.getElementById('shout').classList.remove('shouting');
+    hit(659,659,221);hit(988,988,318,.045,'sine',.094);
+  }
+  function fx(k){
+    if(k==='step'){hit(226,81,88,.049,'triangle');hit(478,187,42,.024,'sine',.018)}
+    if(k==='click'){hit(1330,210,82,.073,'triangle');hit(1190,550,89,.06,'sine',.086)}
+    if(k==='focus'){hit(1540,1400,93,.026);hit(2080,2000,100,.024,'sine',.075)}
+    if(k==='move'){hit(160,730,256,.049,'triangle');hit(410,169,210,.042,'triangle',.162)}
+    if(k==='pop'){hit(453,919,190,.052);hit(915,1400,123,.04,'sine',.062)}
+    if(k==='oops'){hit(447,390,150,.044,'triangle');hit(348,154,363,.046,'triangle',.122)}
+    if(k==='done')[659,831,988,1318,1661].forEach((n,i)=>hit(n,n,480,.032,'sine',i*.076));
+  }
+  function speak(key,index=0,preview=false){
+    if(!preview){
+      const node=document.getElementById('shout');
+      node.textContent=label(key);node.classList.remove('shouting');void node.offsetHeight;node.classList.add('shouting');
+    }
+    if(!enabled&&!preview)return;
+    stopVoice();current=key;actor=index;voice=clips.get(MAMBO_BANK.cues[key]||key);
+    voice.currentTime=MAMBO_BANK.starts[key];voice.volume=MAMBO_BANK.volumes[key];
+    voice.preservesPitch=true;voice.playbackRate=1;
+    const playing=voice.play();if(!preview)playing.catch(()=>{});return playing;
+  }
+  const events={
+    campus:[[.15,'go'],[3.65,'cut'],[4.33,'move'],[6.07,'take'],[8.9,'click'],[9.5,'hold'],[10.25,'move'],[10.84,'send'],[14.5,'pop'],[15.83,'check'],[16.6,'move'],[18.18,'take'],[20.06,'pop'],[21.5,'coat'],[22.56,'move'],[24.36,'click'],[26.85,'focus'],[27.56,'test'],[28.8,'done'],[29,'reference',1]],
+    bonding:[[.12,'swap'],[1.52,'click'],[3.43,'click'],[4.09,'take'],[5.25,'vision'],[5.84,'focus'],[7.19,'focus'],[8.71,'focus'],[9.01,'trill'],[11.55,'click'],[13.6,'click'],[15.3,'move'],[17.33,'focus'],[19.14,'focus'],[20.8,'focus'],[23.1,'focus'],[24.21,'check'],[25.15,'dot'],[26.8,'pop'],[29.5,'focus'],[30.17,'pick'],[31.63,'click'],[33.22,'hold'],[35.23,'move'],[37.2,'focus'],[38.45,'move'],[40.3,'press'],[42.28,'click'],[43.7,'haji'],[45.2,'move']],
+    dicing:[[2.7,'focus'],[3.65,'move'],[5.1,'click'],[10.61,'move'],[14.09,'cut']],
+    wire:[[2.85,'pop'],[4.29,'click'],[7.1,'move'],[11.64,'click'],[14,'check']],
+    encap:[[2.16,'focus'],[5.18,'pop'],[10.34,'move'],[13.52,'coat']],
+    test:[[4.13,'click'],[6.6,'focus'],[8.48,'focus'],[10.6,'click'],[13.21,'test']]
+  };
+  function cross(id,a,b,index,frame,quiet=false){
+    for(const [t,k,person] of events[id]||[])if(t>a&&t<=b){
+      if(!speech[k])fx(k);
+      else if(!quiet)speak(k==='dot'&&frame?.star?'trace':k,person??index);
+    }
+  }
+  document.addEventListener('pointerdown',unlock,{passive:true});
+  document.addEventListener('keydown',unlock);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+  return {fx,cross,speak,fault,wrong,correct,unlock,silence,stop,speech,label,importAudio,resetAudio,toggle(){enabled=!enabled;if(enabled){unlock();speak('haji')}else silence();return enabled}};
+}

@@ -1,0 +1,28 @@
+#calLive,.cl-report{font-variant-numeric:tabular-nums;color:#203b62}
+#calLive{width:100%;min-width:0;background:#f3f8ff;border:1px solid #d8e6fc;border-radius:12px;padding:9px 10px;flex:none}
+#calLive .cl-head,#calLive .cl-row{display:flex;align-items:center;justify-content:space-between;gap:7px}
+#calLive .cl-head{font-size:13px;line-height:20px}
+#calLive .cl-head button{font-size:12px;font-weight:600;color:#2865db}
+#calLive .cl-row{margin-top:4px}
+#calLive .cl-graph{width:49%;flex:none}
+#calLive svg{display:block;width:100%;height:65px}
+#calLive .cl-row>div:last-child{flex:1;min-width:0;line-height:1.5;font-size:12px;color:#526986}
+#calLive b{display:block;color:#1661cb;font-size:13px;margin-bottom:3px;overflow-wrap:anywhere}
+#calLive.cl-alarm{background:#fff7ec;border-color:#ffd8a3}
+#calLive.cl-alarm b,.cl-report .cl-warning{color:#b3501a}
+.cl-report{padding:18px 23px;line-height:1.62;font-size:14px}
+.cl-report h3{font-size:19px}
+.cl-report figure{margin:12px 0;border:1px solid #dde8f8;border-radius:14px;background:#f2f8ff;padding:10px}
+.cl-report svg{width:min(250px,100%);display:block;margin:auto}
+.cl-report figcaption{text-align:center;font-size:13px;color:#567293;padding-top:4px}
+.cl-report p,.cl-report table{margin-top:12px}
+.cl-report table{width:100%;border-collapse:collapse;font-size:13px;text-align:center}
+.cl-report td,.cl-report th{padding:5px 2px;border-bottom:1px solid #dee7f3}
+.cl-report th{background:#ecf4ff}
+.cl-report small{display:block;color:#6b7d96;margin-top:14px}
+.cl-force{margin-top:16px;border-top:1px solid #dae6f8;padding-top:12px}
+.cl-force h4{font-size:15px;color:#244c86}
+.cl-force th[scope=row]{background:#f6f9fd;font-weight:500}
+.cl-report .cl-math{font-size:13px;line-height:1.75;padding:10px 12px;margin-top:9px;border-left:3px solid #5993ea;background:#f0f6ff;color:#224b85;border-radius:4px;overflow-wrap:anywhere}
+.cl-report .cl-failed{color:#9b420b;border-color:#ed932d;background:#fff5e9}
+@media(max-width:460px){.cl-report{padding:14px}.cl-report table{font-size:12px}}
