@@ -5,13 +5,13 @@
 
 从一整片晶圆出发，跟着五个工位把一颗裸片装上电路板。你可以转动固晶机、给操作员下指令，也可以拿着一张异常记录，判断该请谁接手。
 
-**[下载单文件版](https://raw.githubusercontent.com/Cheater6277/mambo-chip-lab/main/dist/index.html)** · [服务器部署](deploy/README.md) · [标定与术语](relay/标定与术语依据.md) · [设备资料](relay/设备依据-四站.md)
+**[在线体验](https://cheater6277.github.io/mambo-chip-lab/)** · [直达固晶机](https://cheater6277.github.io/mambo-chip-lab/#bonding) · [曼波剧场](https://cheater6277.github.io/mambo-chip-lab/#mambo) · **[下载单文件版](https://raw.githubusercontent.com/Cheater6277/mambo-chip-lab/main/dist/index.html)** · [服务器部署](deploy/README.md) · [标定与术语](relay/标定与术语依据.md) · [设备资料](relay/设备依据-四站.md)
 
 ![五个工位用一条线路连接，裸片从切割、固晶、键合、包封走到电气测试](docs/campus.png)
 
 ## 第一次进厂，从这里开始
 
-用桌面浏览器打开 [dist/index.html](dist/index.html) 的本地副本。如果 GitHub 显示源码，点文件右上角的 **Download raw file**，保存为 `index.html` 再双击。3D 场景需要 WebGL，首次点击播放后可以听到声音。动画和图解离线可用，查看厂商原文需要联网。
+直接打开[在线工序地图](https://cheater6277.github.io/mambo-chip-lab/)，或用桌面浏览器打开 [dist/index.html](dist/index.html) 的本地副本。如果 GitHub 显示源码，点文件右上角的 **Download raw file**，保存为 `index.html` 再双击。3D 场景需要 WebGL，首次点击播放后可以听到声音。动画和图解离线可用，查看厂商原文需要联网。
 
 1. **先点「封装入门」**，拆开成品的四层截面，看看裸片怎么固定，焊盘怎么引出，胶又保护了哪里。
 2. **用 30 秒看一遍接力**，再试「亲手接力」。把工件交给正确的下一站。留意接完金线以后，哪些位置还需要露在外面。

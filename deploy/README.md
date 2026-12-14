@@ -1,5 +1,11 @@
 # 曼波值班手册 · 发布小芯接力站
 
+## 线上成品
+
+[打开已部署的工序地图](https://cheater6277.github.io/mambo-chip-lab/) · [直接进入固晶工位](https://cheater6277.github.io/mambo-chip-lab/#bonding) · [试听剧场音效](https://cheater6277.github.io/mambo-chip-lab/#mambo)
+
+![曼波在侧台操作固晶机，右下角为针尖划胶特写](../docs/bonder.png)
+
 <img src="../assets/happy.png" width="86" align="right" alt="穿无尘服的小芯举拳欢呼">
 
 > “曼波，准备好了吗？” “欧耶！” 链接末尾加上 `#bonding`，大家就在固晶机旁集合。
