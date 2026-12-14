@@ -1,8 +1,58 @@
 function makeScore(){
   let ac,current,voice=null,enabled=true,actor=0,noise,lineTimer;
   const sources=new Set();
+  // Optional deployment check. Tap only this page's playing voice element.
+  // Never route the monitor to the speakers or request a microphone.
+  const probe=window.location?.search && new URLSearchParams(window.location.search).get('soundcheck')==='1'
+    ? makeVoiceProbe() : null;
+  function makeVoiceProbe(){
+    const display=document.createElement('div');
+    display.style.cssText='position:fixed;z-index:99999;bottom:8px;left:50%;transform:translateX(-50%);width:max-content;max-width:94vw;pointer-events:none;border-radius:8px;background:#102746ec;color:#ecfaff;font:600 12px/1.6 system-ui;padding:4px 10px';
+    display.textContent='音轨自检 · 等待角色开口';
+    const panel=document.getElementById('panel');
+    document.body.append(display);
+    panel?.addEventListener('close',()=>document.body.append(display));
+    const data=new Float32Array(2048);
+    let stream,source,meter,peak,frames,overlap,title;
+    function end(){
+      source?.disconnect();
+      stream?.getTracks().forEach(t=>t.stop());
+      stream=source=meter=null;
+    }
+    function begin(element){
+      end();
+      // A modal dialog is in the browser's top layer, above fixed elements.
+      (panel?.open?panel:document.body).append(display);
+      title='音轨自检 · '+label(current);
+      peak=frames=overlap=0;
+      display.textContent=title+' · 等待音轨';
+      try{
+        stream=element.captureStream();
+        source=ac.createMediaStreamSource(stream);
+        meter=ac.createAnalyser();meter.fftSize=data.length;
+        source.connect(meter);
+      }catch{
+        end();display.textContent=title+' · 浏览器暂不支持音轨检测';
+      }
+    }
+    function sample(mouth){
+      if(!meter)return;
+      meter.getFloatTimeDomainData(data);
+      let value=0;
+      for(let i=0;i<data.length;i++)value=Math.max(value,Math.abs(data[i]));
+      peak=Math.max(peak,value);
+      if(value>.01){
+        frames++;
+        if(mouth!=='rest')overlap++;
+      }
+      const db=peak>0?(20*Math.log10(peak)).toFixed(1)+' dBFS':'等待信号';
+      display.textContent=title+' · 峰值 '+db+' · 有声帧张口 '+overlap+'/'+frames;
+    }
+    return {begin,sample,end};
+  }
   function stopVoice(){
     clearTimeout(lineTimer);lineTimer=undefined;
+    probe?.end();
     voice?.pause();voice=null;
   }
   function stop(){
@@ -17,8 +67,9 @@ function makeScore(){
     if(time>=MAMBO_BANK.lengths[current])return null;
     const f=time*MAMBO_BANK.fps,i=Math.floor(f),row=MAMBO_BANK.levels[current];
     const level=((row[i]||0)*(1+i-f)+(row[i+1]||0)*(f-i))*.01;
-    return {index:actor,key:current,clip:MAMBO_BANK.cues[current]||current,time,duration:MAMBO_BANK.lengths[current],level,
-      mouth:level<.078?'rest':level<.32?'small':level<.65?'vowel':'open'};
+    const mouth=level<.078?'rest':level<.32?'small':level<.65?'vowel':'open';
+    probe?.sample(mouth);
+    return {index:actor,key:current,clip:MAMBO_BANK.cues[current]||current,time,duration:MAMBO_BANK.lengths[current],level,mouth};
   };
   const speech={
     ninth:'第九点歪啦！',pitch:'间距不对呀！',force:'读数偏高啦！',bend:'板子弯啦！',glare:'好刺眼呀！',
@@ -33,6 +84,10 @@ function makeScore(){
   const clips=new Map();
   for(const key of MAMBO_BANK.keys){
     const clip=new Audio(MAMBO_BANK.urls[key]);
+    if(probe){
+      clip.addEventListener('playing',()=>{if(voice===clip&&!clip.paused)probe.begin(clip)});
+      clip.addEventListener('ended',()=>{if(voice===clip&&clip.ended)probe.end()});
+    }
     clip.preload='auto';clips.set(key,clip);
   }
   function unlock(){
