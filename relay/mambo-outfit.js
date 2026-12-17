@@ -286,6 +286,7 @@ scope.makeMamboOutfit=function(parent,opts={}){
     const k=min(1,max(0,strength)),beat=sin(t*4.5),swing=sin(t*9);
     const staged=action==='smug'||action==='wink'||action==='oops';
     const dance=scope.mamboStep?.(t,action,k);
+    const reveal=action==='jackpot'?scope.dieReveal(t):null;
     // Aligned to the four-second expression loop. Stateless evaluation
     // keeps arbitrary seeks and manual single-frame exports deterministic.
     const u=((t%4)+4)%4,phase=u*PI*.5;
@@ -299,11 +300,18 @@ scope.makeMamboOutfit=function(parent,opts={}){
       const kick=action==='cheer'?k:0;
       const heel=action==='wink'&&s<0?accent*(.27+.28*pulseAt(1.15,.41)):0;
       hip.rotation.set(-kick*(.13+.15*s*beat)+heel,.055*s,s*(.012+heel*.22+kick*(.12+.084*s*beat)));
+      if(reveal){hip.rotation.x-=(.25+s*.18)*reveal.air;hip.rotation.z+=s*.28*reveal.air}
       if(dance){hip.rotation.x-=.49*dance.step(s);hip.rotation.z+=s*.21*dance.step(s)}
     }
     tail.rotation.y=staged?.19*sin(phase*2)+.09*accent*flick:.19*sin(t*3.5)+.14*(action==='cheer'?swing:0);
     tail.rotation.x=.08*sin(staged?phase*2:t*3.14)-.12;
     sash.rotation.z=-.027+(staged?.032*sin(phase*2)+.024*sin(phase*3):.032*sin(t*3.02)+.024*beat);
+    if(reveal){
+      const follow=scope.dieReveal(t-.09);
+      tail.rotation.y+=follow.tilt;
+      tail.rotation.x-=.31*follow.air;
+      sash.rotation.z-=.22*follow.air+.11*reveal.dip;
+    }
     for(const {s,side,top,elbow,hand,peace} of arms){
       const pulse=sin(t*7+s),reach=opts.handZ||0;
       // Joint targets in the same local space as the face. The right hand
@@ -314,8 +322,17 @@ scope.makeMamboOutfit=function(parent,opts={}){
       };
       side.position.y=277+(action==='smug'?shrug*accent*(s>0?1:.74):0);
       peace?.(action==='wink'?k*smooth((u-.16)/.28)*smooth((3.93-u)/.37):0);
-      if(action==='reference'||staged){
+      if(reveal){
+        const f=reveal.stretch;
+        move([s*(63+54*f),243+f*32,52],[s*(52+132*f),281+f*(14+s*11+18*reveal.air),108+f*16],
+          [s*(.08+.66*f),1-.36*f,.17]);
+      }else if(action==='reference'||staged){
         move([s<0?-63:72,s<0?246:250,52],[s<0?-42:57,s<0?277:280,102+reach],[s<0?.245:-.07,1,.22]);
+        if(action==='reference'){
+          const pinch=pulseAt(.585,.265)+.83*pulseAt(2.38,.3);
+          w.x+=s*7*pinch;w.y+=15*pinch;w.z+=9*pinch;
+          e.x-=s*10*pinch;e.y+=6*pinch;
+        }
         // The wrist follows a curved path around the fringe and the belt.
         // The hand on the hip rolls palm-in; the other touches the mouth.
         const aim=(a,b,c,lift=0)=>{

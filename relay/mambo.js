@@ -17,6 +17,20 @@ function mamboStep(t,action,k=1){
   return {sway,step,open,rise,face:smile?'cheer':u<.10?'blink':honey?'small':u<.79?'glance':'smug'};
 }
 scope.mamboStep=mamboStep;
+// One short pantomime shared by the stage outfit and the coveralls.
+// Sample from the clock so an arbitrary seek is as stable as a forward take.
+function dieReveal(time){
+  const u=Math.max(0,Math.min(4,time));
+  const ramp=(a,b)=>{const t=Math.max(0,Math.min(1,(u-a)/(b-a)));return t*t*(3-2*t)};
+  const jump=(a,b)=>{const t=(u-a)/(b-a);return Math.max(0,4*t*(1-t))};
+  const preload=jump(0,.15),land=jump(.79,1.05);
+  const air=jump(.15,.79)+.49*jump(1.05,1.54);
+  return {air,dip:preload+.77*land,stretch:ramp(.07,.27)*(1-ramp(1.48,1.97)),
+    tilt:(ramp(.08,.38)-ramp(.38,.94))*.22-(ramp(.83,1.13)-ramp(1.25,1.75))*.19,
+    look:sin(3.57*u)*ramp(.05,.25)*(1-ramp(1.56,2.3)),shine:ramp(.1,.31)*(1-ramp(1.57,2.13)),
+    face:u<.12?'blink':u<.83?'spark':u<.96?'squeeze':u<1.58?'spark':u<2.04?'wink':'smug'};
+}
+scope.dieReveal=dieReveal;
 function portrait(T,low,suit){
   const helper=Number.isInteger(suit)&&suit!==5;
   const iris=helper?[
@@ -44,7 +58,7 @@ function portrait(T,low,suit){
     old=expression;oldX=dx;oldY=dy;
     const [face,mouth]=expression.split('/'),grin=face==='smug',wink=face==='wink',glance=face==='glance',oops=face==='oops',
       excited=face==='cheer',blink=face==='blink',squint=face==='squeeze',sassy=grin||wink||glance;
-    const puzzled=face==='puzzled',firm=face==='firm',worried=face==='worried',
+    const snuggle=face==='snuggle',spark=face==='spark',puzzled=face==='puzzled',firm=face==='firm',worried=face==='worried',
       search=face==='search',puff=face==='puff',dazzled=face==='dazzled';
     ctx.setTransform(s,0,0,s,-474*s,-35*s);
     ctx.lineCap='round';ctx.lineJoin='round';
@@ -53,15 +67,22 @@ function portrait(T,low,suit){
     for(const x of [582,732]){
       const y=x===582?301:318;
       const z=ctx.createRadialGradient(x,y,0,x,y,38);
-      z.addColorStop(0,sassy||excited?'#ff7679af':'#ff967459');z.addColorStop(1,'#ffa89a00');
-      oval(x,y,41,29,z);
-      if(!blink)for(let i=-1;i<2;i++)oval(x+i*6,y,1.04,4,sassy?'#e76470aa':'#e6837394',.47);
+      z.addColorStop(0,snuggle?'#ff6d71e8':sassy||excited?'#ff7679af':'#ff967459');z.addColorStop(1,'#ffa89a00');
+      if(snuggle)z.addColorStop(.56,'#ff868196');
+      oval(x,y,41,snuggle?34:29,z);
+      if(!blink){
+        for(let i=-1;i<2;i++)oval(x+i*6,y,1.04,4,sassy?'#e76470aa':'#e6837394',.47);
+        oval(x-8,y-7,3.2,1.38,'#fff6e6e6',-.12);
+        oval(x-14,y-5,1.25,1.25,'#fff8f8da');
+      }
     }
     ctx.save();ctx.translate(663,275);ctx.rotate(.116);
     for(const side of [-1,1]){
       ctx.save();ctx.translate(side*61,0);ctx.scale(side,1);
+      if(helper)ctx.scale(1.09,1.085);
+      if(grin)ctx.translate(0,side===1?-2.2:1.1);
       const ink='#371c29',rim='#29131f';
-      const closed=excited||blink||squint||((wink||search)&&side>0);
+      const closed=excited||snuggle||blink||squint||((wink||search)&&side>0);
       const brow=firm||puff?'M-34 -40Q-6 -50 21 -67Q1 -47 -34 -34Z':
         worried||dazzled?'M-32 -74Q-10 -55 17 -59Q-17 -46 -32 -67Z':
         sassy||puzzled?side===1?'M-33 -63Q-13 -84 9 -69Q-15 -80 -33 -59Z':'M-29 -53Q-7 -50 13 -62Q-9 -55 -29 -57Z':
@@ -82,24 +103,36 @@ function portrait(T,low,suit){
         path(socket,grad(narrow?-7:-26,49,[[0,'#a796ad'],[.25,'#fff5ee'],[.54,'#fffdfa']]));
         ctx.save();ctx.clip(new Path2D(socket));
         ctx.translate(-2+side*(dx||(grin?7:glance?-9:wink?4:0)),dy+(narrow?2:0));
-        ctx.scale(oops?.55:firm?.83:wink||worried?1.09:1,oops?.66:firm?.86:1);
+        ctx.scale(oops?.55:firm?.83:wink||worried?1.09:1,oops?.66:firm?.86:spark?1.06:1);
         oval(0,-1,21.1,32,rim);
         oval(0,.2,19.4,30.4,grad(-28,59,helper?[[0,'#121432'],[.40,iris[0]],[.73,iris[1]],[1,iris[2]]]:[[0,'#19162e'],[.35,'#293354'],[.49,'#763742'],[.72,'#e77a34'],[1,'#ffd141']]));
         path('M-19 3 Q-17 -7 -3 -9Q11 -13 18 -3L9 -14L-6 -25L-15 -12Z',helper?'#172853':'#31324b');
         oval(0,1,5.1,10.1,helper?'#003b65':'#501e27');oval(0,1,3.7,8.5,helper?'#14538b':'#34182a');
         path('M-17 12Q-7 19 0 14Q11 6 16 13Q12 26 2 29Q-11 30 -17 12Z',helper?iris[2]:'#ffbd38');
         oval(0,20,10.6,9.7,helper?iris[3]:'#ffdf43');oval(-2,24,6.5,4.3,helper?'#fffdd7':'#fff690');
+        // Faceted light in the lower iris. The upper rim stays in lash shadow.
+        path('M-18 1Q-15 13 -6 13L-14 19L-17 13Z M16 3L18 11L12 19L10 15Z',helper?'#93feff88':'#ffea967e');
+        path('M-13 3L-11 7L-13 10L-14 6Z M8 12L10 15L8 18L7 14Z','#fff6c9c7');
+        path('M-9 -6Q-8 -17 4 -18Q-3 -14 -9 -6Z','#7774cdb0');
         oval(11*side,narrow?5:-11,narrow?4:6.5,narrow?3.6:6,'#fffeff');
         oval(5*side,narrow?10:-6,1.9,2.1,'#fff8eb');oval(-12*side,9,2.2,3,'#ffe8ac');
         if(wink)path('M-10 -14L-8 -5L-1 -3L-8 0L-10 8L-12 0L-18 -3L-12 -5Z','#fff5ce');
+        if(spark){
+          path('M0 -23Q3 -4 17 0Q3 4 0 20Q-3 4 -17 0Q-3 -4 0 -23Z','#fffde8','#ffcf58',2.7);
+          path('M-11 -22L-9 -17L-5 -15L-10 -13L-11 -8L-13 -13L-18 -15L-13 -17Z','#fff');
+        }
         ctx.restore();
         if(narrow){
           path('M-32 -9Q0 -7 29 -14L37 -20L35 -12L40 -13Q35 -5 31 -4Q31 16 23 19Q31 6 27 -3Q1 2 -32 -5Z',ink,rim,.9);
           path('M-23 18Q-16 29 -4 29',null,'#99554c',1.65);
+          path('M-29 -9Q2 -8 24 -14L14 -10Z','#833b50');
         }else{
           path('M-30 -11 Q-17 -46 13 -34 Q30 -28 37 -10 L32 -14 Q40 2 31 19L23 26 Q34 4 21 -14 Q3 -35 -30 -11Z',ink,rim,1.1);
           path('M-27 -16Q-19 -40 4 -37Q-15 -35 -27 -16Z','#31160f');
           path('M29 -14l11 4 -7 2 M33 -6l6 4 -5 1',ink);
+          path('M8 -35L19 -41L16 -34L29 -36L24 -29Z',ink);
+          path('M-17 -28Q-4 -37 13 -33L16 -30Q-2 -34 -17 -28Z','#7d3c50');
+          path('M-15 28Q-2 33 12 28',null,'#b95e5e',1.4);
         }
         oval(20,32,2.4,1.05,'#854136',.58);
         if(worried||dazzled){
@@ -110,7 +143,11 @@ function portrait(T,low,suit){
       ctx.restore();
     }
     ctx.restore();
-    if(oops||squint||puzzled)path('M570 232C565 243 554 252 557 261C560 272 572 271 576 263Q580 257 570 232Z','#a1e6ff','#6385a7',1.5);
+    oval(662,312,1.55,1.27,'#c2665a96');
+    if(oops||squint||puzzled){
+      path('M570 232C565 243 554 252 557 261C560 272 572 271 576 263Q580 257 570 232Z','#a1e6ff','#6385a7',1.5);
+      oval(563,258,2,4,'#fff',.38);
+    }
     if((puzzled||firm||puff||worried||dazzled||search)&&(!mouth||mouth==='rest')){
       if(firm)path('M630 345Q651 333 677 345',null,'#7e363f',4.8);
       else if(puff){
@@ -122,13 +159,16 @@ function portrait(T,low,suit){
     }
     // Keep the eye expression independent of the phonation. A glance or
     // blink must not close the mouth while a loud syllable is playing.
+    else if(snuggle&&(!mouth||mouth==='rest'))path('M633 336Q644 351 653 338Q662 351 676 336',null,'#8d3d48',3.7);
     else if(mouth==='rest'||(!mouth&&(blink||face==='idle')))path('M636 338Q651 350 673 342',null,'#8e4f49',2.9);
     else if(mouth==='small'){oval(654,343,9,6,'#80373e');oval(655,346,6,2,'#ff9c97')}
     else if(!mouth&&glance)path('M634 336Q649 351 657 337Q670 348 681 333',null,'#77363c',3.4);
     else if(mouth==='vowel'||(!mouth&&oops)){oval(654,344,14,17,'#813b42');oval(654,351,10,7,'#fc9190')}
-    else if(mouth==='open'&&!grin&&!squint){
+    else if((mouth==='open'&&!grin&&!squint)||spark){
       path('M626 330Q652 339 680 328C684 374 625 374 626 330Z','#883247','#692235',2.5);
       path('M634 351Q655 337 674 350Q656 372 634 351Z','#ff8e90');
+      path('M631 332Q653 338 675 330Q654 347 631 332Z','#fff4e6');
+      oval(647,351,5,1.9,'#ffc9c1',-.19);
     }
     else if(grin){
       path('M630 335Q648 345 657 334Q673 341 688 327Q686 352 660 355Q640 356 630 335Z','#812b43','#682637',2.5);
@@ -227,9 +267,11 @@ function makeMambo(parent,opts={}){
     const sideLock=name==='Right • curl'||name==='Left • curl',right=name.includes('Right');
     const sample=(u,t)=>{
       const a=(u-.5)*tau,[x,y,z,w,h,tilt]=profile(contour,t),side=sin(a),f=cos(a);
-      let dd=(t<.29?.08:t<.47?.13:t<.6?.29:t<.75?.47:.7)+.09*side+.09*(1-f)+.10*t;
+      const arc=t+.027*cos(2.9*side+.2)+.037*side;
+      let dd=(arc<.29?.06:arc<.47?.13:arc<.6?.27:arc<.75?.45:.68)+.09*side+.09*(1-f)+.10*t;
       if(back)dd=.06+.14*(1+f)+.52*pow(t,1.53)+.13*pow(abs(side),6);
-      else if(name==='Bob • volume')dd=.03+.69*t*t+.21*pow(abs(side),6)+.09*sin(t*5+side);
+      else if(name==='Bob • volume')dd=.03+.67*t*t+.21*pow(abs(side),6)+.09*sin(t*5+side);
+      if(!back&&f>.12)dd+=.06*cos(9*side+6*t)+.08*pow(abs(sin(5.37*side+2.7*t)),9);
       const shade=tint(from,to,dd);
       const c=abs(side)>.961?tint(shade,'#592637',.67):f<-.05?tint(shade,to,.4):shade;
       return [x+w*side*cos(tilt),y+w*side*sin(tilt),z+h*f,c];
@@ -247,6 +289,9 @@ function makeMambo(parent,opts={}){
       mark([[k-.052,.36,0],[k-.014,.236,.245],[k+.025,.19,.199],[k+.061,.02,0]],'#efad99',1.8,true);
       mark([[k-.036,.54,0],[k,.56,.07],[k+.047,.45,0]],'#fbc5a5',1.85,true);
       mark([[k-.018,-.151,0],[k+.01,-.18,.067],[k+.034,-.23,0]],'#fab699',2,true);
+      mark([[.06,.47,0],[.245,.2,.022],[.418,.19,.009],[.527,.02,0]],'#f8c3a8',2.12);
+      mark([[.46,-.79,0],[.55,-.76,.058],[.671,-.59,.048],[.755,-.64,0]],'#6a2f45',1.9);
+      mark([[.45,.315,0],[.54,.11,.044],[.626,-.15,0]],'#f0a08d',2.1);
     }else if(outer){
       stroke([[.08,.05,0],[.35,.18,.19],[.52,.09,.08],[.78,-.35,0]],'#f3b29c',1.3);
       stroke([[.28,.87,0],[.59,.87,.092],[.86,.8,0]],'#8b4050');
@@ -297,11 +342,23 @@ function makeMambo(parent,opts={}){
       swept('Framing lock L',[[561,200,95],[542,247,103],[542,289,110],[558,325,106],[586,350,98]],[[561,200,95],[560,253,96],[559,292,106],[572,329,106],[586,350,98]],0,'#be6c67','#6e2c41',7,7,join);
       swept('Wispy tip L',[[492,334,75],[513,375,91],[537,400,79],[530,426,58],[514,437,51]],[[492,334,75],[530,365,96],[552,399,77],[540,422,57],[514,437,51]],0,'#a55360','#6e293d',8,7,join);
       line(join,'Bob • contour L',[[558,220,98],[553,264,105],[558,305,109],[568,330,106],[585,350,99]],1.37,'#763043');
+      swept('Bob • loose tip L',[[542,262,106],[540,293,112],[547,323,116],[565,345,113],[592,354,98]],
+        [[542,262,106],[546,291,114],[554,320,119],[572,343,112],[592,354,98]],0,'#de9282','#713345',3,3,join);
+      swept('Bob • rim L',[[499,246,62],[480,285,74],[475,316,82],[490,345,87],[526,365,104]],
+        [[499,246,62],[483,285,74],[479,316,82],[495,345,87],[526,365,104]],0,'#ffc3a1','#a05260',2,2,join);
+      swept('Bob • broken tip L',[[519,346,111],[542,373,120],[554,390,119],[548,409,105],[524,421,86]],
+        [[519,346,111],[550,367,120],[560,390,119],[552,410,105],[524,421,86]],0,'#ca7775','#632941',4,4,join);
     }else{
       swept('Bob • feather R',[[814,288,106],[796,330,111],[760,358,114],[728,375,111],[705,396,101]],[[814,288,106],[818,337,104],[787,369,116],[741,381,112],[705,396,101]],0,'#b56267','#68243e',8,7,join);
       swept('Bob • turn R',[[826,335,99],[798,372,108],[751,390,110],[714,405,92],[710,427,84]],[[826,335,99],[809,379,100],[768,402,100],[726,412,91],[710,427,84]],0,'#9e4d5a','#61223b',6,8,join);
       swept('Framing lock R',[[771,243,109],[770,283,108],[759,316,110],[731,341,102]],[[771,243,109],[787,289,103],[772,326,108],[731,341,102]],0,'#c97570','#753043',8,10,join);
       line(join,'Bob • contour R',[[774,248,109],[769,287,111],[759,316,111],[746,333,109],[731,341,102]],1.33,'#763043');
+      swept('Bob • loose tip R',[[787,264,104],[781,302,114],[758,335,117],[731,355,113],[710,358,99]],
+        [[787,264,104],[788,302,113],[769,337,116],[738,355,113],[710,358,99]],0,'#d9877d','#6d2c42',4,3,join);
+      swept('Bob • rim R',[[828,234,46],[847,295,51],[852,349,57],[841,383,63],[811,399,76]],
+        [[828,234,46],[850,295,51],[855,349,57],[845,383,63],[811,399,76]],0,'#ffd2ab','#b36269',2,2,join);
+      swept('Bob • broken tip R',[[796,351,117],[769,374,124],[737,383,119],[712,401,98],[717,422,83]],
+        [[796,351,117],[774,381,124],[741,390,118],[717,401,98],[717,422,83]],0,'#c87271','#692840',4,4,join);
     }
   }
   for(let i=0;i<7;i++){
@@ -318,7 +375,8 @@ function makeMambo(parent,opts={}){
       const lit=(f<.08?.92:f<.42?.43:.05)+.13*abs(2*s-1)+.115*t+(white?0:t<(front?.37-.16*s:.26)?.5:0);
       return [x,y,z,tint(light,shade,lit)];
     };
-    const mesh=skin(base,name,count(36),count(left.length*6),sample);
+    const narrow=/loose tip|broken tip|rim [LR]|Feather|Ear •|spun/.test(name);
+    const mesh=skin(base,name,count(narrow?10:36),count(left.length*(narrow?3:6)),sample);
     const mark=(rows,c,d=1.42,sharp=false)=>brush(base,name+' • light',sample,rows,c,d,sharp);
     if(front){
       mark([[.26,-.94,0],[.39,-.82,.147],[.58,-.71,.153],[.79,-.66,0]],'#a35a62');
@@ -329,6 +387,9 @@ function makeMambo(parent,opts={}){
       mark([[.36,.12,0],[.405,.066,.04],[.45,.025,0]],'#ffcca7',2,true);
       mark([[.32,.854,0],[.47,.906,.022],[.62,.887,.032],[.77,.8,0]],'#894049');
       mark([[.54,.642,0],[.69,.42,.048],[.822,.183,.021],[.94,.026,0]],'#f1a792');
+      mark([[.21,-.21,0],[.35,-.29,.025],[.53,-.38,.028],[.7,-.51,0]],'#f0a797',1.78);
+      mark([[.43,.50,0],[.525,.43,.034],[.625,.28,.018],[.75,-.08,0]],'#a65761',1.73);
+      mark([[.405,.075,0],[.49,.01,.034],[.56,-.069,0]],'#ffd0b1',2.22,true);
     }
     if(temple){
       mark([[.07,-.56,0],[.32,-.29,.044],[.58,-.21,.026],[.83,-.15,0]],'#98434f');
@@ -344,6 +405,10 @@ function makeMambo(parent,opts={}){
   const rightFringe=[[721,85,68],[733,127,111],[728,166,121],[702,205,139],[651,233,148],[611,238,144],[567,238,113]];
   swept('Fringe • main',leftFringe,rightFringe,0,'#cf867c','#7b3648',32,34);
   swept('Fringe • inner fold',[[717,101,100],[706,156,142],[676,198,150],[636,223,159],[575,237,128]],[[723,101,100],[712,166,142],[684,206,151],[641,231,154],[575,237,128]],1,'#e7ada0','#a96465',5,7);
+  swept('Fringe • spun tip',[[710,147,139],[694,184,156],[668,214,163],[629,231,159],[585,235,133]],
+    [[710,147,139],[699,187,156],[675,219,163],[630,235,159],[585,235,133]],.8,'#e49b8c','#87434e',3,4);
+  swept('Fringe • spun undercurl',[[718,151,127],[704,189,143],[684,216,154],[654,237,156],[622,243,144]],
+    [[718,151,127],[710,190,143],[689,218,154],[657,236,156],[622,243,144]],0,'#c97d72','#813747',3,3);
   line(head,'Bangs • eyelid shadow',[[569,237,124],[613,237,144],[658,230,150],[703,202,141],[727,169,124]],1.3,'#985960');
   swept('White forelock',[[678,82,121],[658,123,151],[627,164,162],[590,193,161],[547,201,146],[521,194,125],[514,185,99]],[[700,87,121],[685,133,151],[647,183,164],[605,208,163],[553,215,146],[524,204,127],[514,185,99]],1,'#fff0e2','#e8b9b7',6,7);
   line(head,'Forelock • tip',[[514,186,101],[523,204,128],[554,215,147],[602,209,164],[631,194,167]],1.2,'#be8182');
@@ -367,9 +432,15 @@ function makeMambo(parent,opts={}){
       skin(ear,'Ear • concha',count(24),count(26),(u,t)=>{
         const [cx,cy,cz,rx,rz]=profile(rows,.153+t*.722);
         const a=(u-.5)*1.838*Math.sin(t*P)**.51;
-        return [cx+rx*sin(a),cy,cz+cos(a)*rz+1,tint('#422236','#ca8b8b',.67-t*.84+sin(3*u)*.08-.24*cos(a*3))];
+        return [cx+rx*sin(a),cy,cz+cos(a)*rz+1,tint('#422236','#e4a09a',.85-t*.78+sin(3*u)*.08-.24*cos(a*3))];
       });
       line(ear,'Ear rim',[[771,104,9],[784,73,3],[806,41,-5]],1.6,'#834451');
+      // Curved inner nap, dark root below the cream tips.
+      for(const [x,y,w,h] of [[779,96,15,29],[785,83,17,42],[795,89,14,34],[803,97,8,23]]){
+        swept('Ear • tuft',[[x+7,y,15],[x-2,y+h*.51,16],[x-5,y+h,12]],
+          [[x+7,y,15],[x+w,y+h*.57,17],[x-2,y+h,12]],0,'#ecb6a7','#ab6066',3,9,ear);
+      }
+      line(ear,'Ear • velvet rim',[[808,38,-6],[815,53,-3],[822,79,-1],[824,98,-1],[819,116,-1]],1.5,'#d89584');
     }
   }
   const hat=group(head,'Slouch beret');
@@ -418,8 +489,16 @@ function makeMambo(parent,opts={}){
     const x=linear(l[0],r[0],u),y=linear(l[1],r[1],u),z=capZ(x,y);
     return [x,y,z+(low?3.3:1.48),tint('#fafaff','#cac7e8',Math.max(0,t-.56)*1.4)];
   });
-  line(hat,'Gold stitch',[[734,76,89],[739,83,89]],3.2,'#dbac63');
-  line(hat,'Gold stitch shine',[[733,74,92],[737,80,92]],1.4,'#fff2be');
+  line(hat,'Gold stitch',[[725,76,89],[730,83,89]],3.2,'#dbac63');
+  line(hat,'Gold stitch shine',[[725,74,92],[728,80,92]],1.4,'#fff2be');
+  for(const [left,right,col] of [
+    [[[598,31],[643,19],[674,23],[698,33]],[[598,31],[642,23],[673,26],[698,33]],'#b9b4e4'],
+    [[[510,104],[495,128],[491,146]],[[510,104],[500,127],[491,146]],'#b9b3e9'],
+    [[[652,47],[676,50],[701,59],[725,67]],[[652,47],[675,52],[705,64],[725,67]],'#766da9']
+  ])skin(hat,'Beret • soft fold',2,12,(u,t)=>{
+    const [x1,y1]=profile(left,t),[x2,y2]=profile(right,t),x=linear(x1,x2,u),y=linear(y1,y2,u);
+    return [x,y,capZ(x,y)+2,col];
+  });
   if(Number.isInteger(opts.suit)){
     const rear=group(head,'Nape • hood liner');
     for(const o of [...head.children])if(o!==rear&&/^(Bob • back|Nape)/.test(o.name))rear.add(o);
@@ -428,9 +507,19 @@ function makeMambo(parent,opts={}){
     const dye=[0xcf9280,0x5176a6,0xf3bf79,0x947798,0xff9cbc,0xffffff][opts.suit];
     if(opts.suit>0&&opts.suit!==5){
       // Individual hairlines remain under the common protective visor.
-      const stripe=head.getObjectByName('White forelock');
-      const tip=head.getObjectByName('Forelock • tip');
-      for(const obj of [stripe,tip])if(obj)obj.visible=opts.suit===4;
+      for(const o of head.children)if(o.name.startsWith('White forelock')||o.name==='Forelock • tip')o.visible=opts.suit===4;
+      if(opts.suit===1){
+        swept('Part • layered bangs',[[705,124,156],[682,156,178],[644,190,178],[606,212,169],[577,222,141]],
+          [[737,133,149],[718,173,168],[680,204,178],[624,218,169],[577,222,141]],0,'#f3dcef','#632d4a',6,8);
+        swept('Part • secondary bangs',[[697,164,168],[676,203,178],[649,222,172],[629,242,161]],
+          [[727,152,143],[709,195,166],[681,221,166],[629,242,161]],1,'#ebb7c6','#68263c',9,6);
+      }
+      if(opts.suit===3){
+        swept('Part • center bangs',[[633,140,173],[640,182,189],[647,207,181],[660,236,155]],
+          [[713,140,154],[696,190,177],[678,216,171],[660,236,155]],1,'#cd87c2','#512d56',6,8);
+        swept('Part • straight fringe',[[623,140,170],[621,179,189],[614,207,171],[602,235,150]],
+          [[650,140,158],[650,188,180],[635,217,171],[602,235,150]],0,'#d491ca','#512d56',6,6);
+      }
       if(opts.suit===2||opts.suit===3){
         const colour=opts.suit===2?'#ffca72':'#efc1ff';
         for(let n=0;n<(opts.suit===2?2:1);n++){
@@ -438,6 +527,10 @@ function makeMambo(parent,opts={}){
           swept('Silk • '+n,[[682+a,136,163],[670+a,166,178],[647+a,202,184],[615+a,231,163]],
             [[693+a,136,161],[684+a,175,178],[663+a,208,183],[615+a,231,163]],2,colour,'#dc978a',5,6);
         }
+      }
+      if(opts.suit===2){
+        swept('Part • amber peak',[[612,147,170],[620,179,179],[615,205,169],[588,226,148]],
+          [[649,146,156],[641,181,182],[634,209,168],[588,226,148]],0,'#fbc090','#995454',7,8);
       }
     }
     head.traverse(o=>{
@@ -480,6 +573,7 @@ function makeMambo(parent,opts={}){
   const bump=(q,when,d)=>Math.exp(-(((q-when)/d)**2));
   function pose(seconds=0,action='reference',strength=1,speech=null,deferFace=false){
     const t=seconds,s=strength,ref=action==='reference',swing=sin(t*3.42);
+    const reveal=action==='jackpot'?dieReveal(t):null;
     const amount=a=>a===action?s:0;
     const cheer=amount('cheer'),work=amount('work'),oops=amount('oops'),wave=amount('wave');
     const active=amount('give')+amount('take'),call=amount('call');
@@ -498,8 +592,13 @@ function makeMambo(parent,opts={}){
       j*(sin(t*1.92)*.095+.08*active)+a*(.10*wink-.123*smug+.04*sin(t*2))+.24*smug*snatch,
       j*(.033*swing+.09*wave-.135*oops+.067*call*sin(9*t))+lean(q));
     neck.position.y=331+j*sin(3.2*t)*2.5+act*(lift*2-5*bump(q,.19,.12));
-    ears.forEach((ear,i)=>{ear.rotation.z=(i===0?1:-1)*(j*(.084*sin(4*t+i)+.16*oops+.07*call*beat)+
-       a*act*(.07*sin(6*t+i)+.23*nod(q-.053*i)-.16*snatch)+.105*level)});
+    const flick=(u)=>bump(u,.73,.057)-.54*bump(u,.83,.072)+bump(u,2.47,.081)-.4*bump(u,2.58,.065);
+    ears.forEach((ear,i)=>{
+      const twitch=flick(q-.093*i);
+      ear.rotation.set(.094*twitch+.094*level,.052*twitch,(i===0?1:-1)*(
+        j*(.084*sin(4*t+i)+.16*oops+.07*call*beat)+.153*twitch+
+        a*act*(.07*sin(6*t+i)+.23*nod(q-.053*i)-.16*snatch)+.105*level));
+    });
     locks.forEach((g,i)=>{
       const side=i===0?-1:1;
       g.rotation.z=side*(j*(.022*sin(3*t+i)+.065*cheer*sin((hop-.17)*tau)+.042*call*beat+.047*oops*sin(t*13))+
@@ -522,8 +621,30 @@ function makeMambo(parent,opts={}){
       ears.forEach((ear,i)=>ear.rotation.z+=(i?1:-1)*.23*dance.rise);
       expr=dance.face;
     }
-    if(speech)expr=(['smug','wink','cheer','oops','squeeze','glance','blink'].includes(expr)?expr:'reference')+'/'+speech.mouth;
-    if(!deferFace)art?.draw(expr);
+    if(reveal){
+      if(!opts.headOnly)body.position.y+=74*reveal.air;
+      neck.position.y-=reveal.dip*12;
+      pivot.rotation.x-=.145*reveal.stretch;
+      pivot.rotation.z+=reveal.tilt;
+      pivot.rotation.y+=.16*reveal.look;
+      ears.forEach((ear,i)=>ear.rotation.z+=(i?1:-1)*(.11*reveal.air+.32*reveal.dip));
+      locks.forEach((g,i)=>g.rotation.z+=(i?1:-1)*(.12*reveal.air+.094*reveal.dip));
+      expr=reveal.face;
+    }
+    if(opts.headOnly)for(const g of locks){g.rotation.z*=.18;g.rotation.x*=.2}
+    if(ref){
+      const press=bump(q,.59,.275)+.83*bump(q,2.38,.3);
+      pivot.rotation.z+=.081*press*sin(2*q+1.8);
+      pivot.rotation.x+=.089*press;
+      neck.position.y-=5.5*press;
+      if(press>.43)expr='snuggle';
+    }
+    // Anticipation from eye movement precedes the tilt. Reuse gaze steps
+    // on a held pose to avoid uploading a whole face texture every tick.
+    const eyeX=reveal?.look??(smug?.72-.34*bump(q,.82,.1)-1.24*bump(q,1.62,.13):wink?.39:0);
+    const eyeY=reveal?-.7*reveal.shine:smug?-.23*lift:0;
+    if(speech)expr=expr+'/'+speech.mouth;
+    if(!deferFace)art?.draw(expr,eyeX,eyeY);
   }
   pose(0,'reference',1);
   return {root,pose,head:pivot,expression:(name,x,y)=>art?.draw(name,x,y)};

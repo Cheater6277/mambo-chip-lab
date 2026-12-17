@@ -71,6 +71,7 @@ const clock=n=>fmt(Math.floor(n/60))+':'+fmt(Math.floor(n%60));
 const routeIds=['dicing','bonding','wire','encap','test'];
 const stationTerm=()=>data.id==='encap'?'包封保护':data.name;
 const score=makeScore(),home=()=>stationId==='campus';
+const factory=makeFactoryApp({score,enter,icon,panel});
 const colors=['#2573ed','#059d83','#d77810','#814edd','#d94686'];
 const crew=['小芯','曼波','麦穗','紫苏','桃乐'];
 const onDuty=()=>window.dutyName||'曼波';
@@ -311,6 +312,8 @@ function story(){
   });
   document.body.classList.toggle('challenge',race);document.body.classList.toggle('complete',end);document.body.classList.toggle('asking',asking);
   $('mc').textContent=asking?trialMessage||'把「'+cargo[i]+'」交给下一位工程师':end?'全员完成接力':t===0?'固定裸片，连通电路，再包封保护。':crew[i]+' · '+verbs[i];
+  const narration=$('narration');
+  if(!narration.hidden)$('mc').textContent=narration.textContent;
   $('seek').disabled=race;
 }
 function diagnose(){
@@ -384,7 +387,7 @@ function start(){
   if(home()&&race&&!lock){trialMessage='提示 · '+clues[step];story();return}
 
   score.unlock();last=performance.now();playing=true;setTime(t,true);
-  if(!t&&!home()&&!bonding())score.speak('go',data.number-1);
+  if(!t&&!home()&&!bonding())score.narrate(({dicing:'dice',wire:'cobwire',encap:'encap',test:'boardtest'})[stationId],data.number-1);
   if(innerWidth<=980)$('player').scrollIntoView({block:'nearest',behavior:'smooth'});
 }
 function goRepair(){
@@ -428,7 +431,7 @@ function drawStation(now){
   return true;
 }
 function frameLoop(now){
-  if(!$('panel').open&&document.visibilityState==='visible'){
+  if(!factory.visible()&&!$('panel').open&&document.visibilityState==='visible'){
     if(playing){
       const manual=bonding()&&handsOn,prior=t,goal=manual?BondCues.nextGate(t):home()&&race?correct*6:data.duration;
       const speed=Number($('speed').value);
@@ -450,7 +453,9 @@ function applyConfig(rebuild=true,second=0){
 }
 function enter(id,animate=true,writeHash=true){
   if($('panel').open)$('panel').close();
-  if(stationId===id)return;
+  const fromFactory=factory.visible();
+  if(fromFactory)factory.hide();
+  if(stationId===id&&!fromFactory)return;
   score.stop();quietUntil=0;$('shout').classList.remove('shouting');
   const celebrate=stationId==='test'&&t>=data.duration&&id==='campus';
   playing=false;race=lock=false;step=-1;alarm=null;f=null;
@@ -464,9 +469,9 @@ function enter(id,animate=true,writeHash=true){
   }
   mode='cal';showAir=false;autoShot=true;director?.react('reset');
   drawControls();world?.mount(data,cfg);changeView(bonding()?'shell':'work',animate?'arrival':true);
-  setTime(celebrate?28.2:home()&&animate?6*routeIds.indexOf(lastStation):0,true);
+  setTime(celebrate?28.2:home()&&animate&&!fromFactory?6*routeIds.indexOf(lastStation):0,true);
   if(celebrate)start();
-  document.title=data.name+' · 小芯接力站';
+  document.title=data.name+' · 曼波封测厂网页交互动画';
   document.querySelector('.inspector').scrollTop=0;
   if(!bonding())$('speech').querySelector('strong').textContent='小芯';
   if(animate&&innerWidth<=980)$('player').scrollIntoView({block:'nearest',behavior:'smooth'});
@@ -593,13 +598,15 @@ $('expand').onclick=()=>{
 };
 $('sound').onclick=()=>{
   const on=score.toggle();$('sound').innerHTML=icon(on?'sound':'mute');
+  factory.sound(on);
   $('sound').title=on?'关闭声音':'开启声音';$('sound').setAttribute('aria-label',$('sound').title);
 };
-$('lab').onclick=()=>home()?enter(lastStation):bonding()?$('cueCam').click():changeView('work');
-$('map').onclick=$('allStations').onclick=()=>home()?newRace(false):enter('campus');
+$('factoryHome').onclick=()=>{if(factory.visible()){factory.resetView();return}location.hash='factory'};
+$('lab').onclick=()=>factory.visible()?enter('bonding'):home()?enter(lastStation):bonding()?$('cueCam').click():changeView('work');
+$('map').onclick=$('allStations').onclick=()=>factory.visible()?enter('campus'):home()?newRace(false):enter('campus');
 function cleanup(){clean?.();clean=null;$('content').replaceChildren()}
 function panel(title,mini=false){
-  pause();cleanup();
+  if(factory.visible()){factory.interrupt();score.stop()}else pause();cleanup();
   $('panel').classList.toggle('mini',mini);$('panelHeading').textContent=title;
   if(!$('panel').open)$('panel').showModal();
   $('panel').scrollTop=0;
@@ -630,6 +637,11 @@ for(const [keys,label,second,mode] of [
   ['blt cure','看固化截面',45,'recipe']
 ])for(const key of keys.split(' '))demoLinks[key]={label,second,mode};
 function visitTerm(id,key){
+  if(id.startsWith('factory/')){
+    $('panel').close();
+    if(location.hash==='#'+id)factory.show(id.split('/')[1]);else location.hash=id;
+    return;
+  }
   enter(id);
   const act=demoLinks[key];if(!act||!bonding())return;
   if(key==='optical'||key==='touch')cfg.probe=key==='touch'?'touch':'optic';
@@ -641,7 +653,7 @@ function visitTerm(id,key){
   if(innerWidth<=980)$('player').scrollIntoView({block:'start'});
 }
 function book(term=''){clean=makeHandbook(panel('术语手册'),term,visitTerm,demoLinks)}
-$('book').onclick=()=>book(home()?'cut':stationTerm());$('guide').onclick=()=>book(stationTerm());
+$('book').onclick=()=>book(factory.visible()?'mes':home()?'cut':stationTerm());$('guide').onclick=()=>book(stationTerm());
 $('dismiss').onclick=()=>$('panel').close();
 $('panel').onclose=()=>{if(!$('panel').open)cleanup()};
 $('panel').onclick=e=>{
@@ -706,10 +718,11 @@ $('help').onclick=()=>{
   panel('操作指南',true).innerHTML=`<div class="article">
     <h3>带一颗裸片跑完五站</h3><p>「看接力」让小队自动演示。切到「亲手接力」，把工件拖到正确的工位，或点设备和站牌。完成当前动作后再交给下一位。地图上的「交接班」会给出五份工位记录，试着找对接手的岗位和排查依据。</p>
     <h3>跟着机构看动作</h3><p>地图上点击工位可进入设备。用「动作跟拍」看微小动作，拖动旋转，滚轮或双指缩放。点标注查手册，点设备名对照实机和练习交接。空格播放或暂停，左右键切步骤。</p>
+    <h3>跟班进厂</h3><p>厂区总览里点建筑查看工作细节，点「跟班巡厂」自动切换讲解。点击「当班任务」处理一批产品，去「值班簿」看损失和交接记录。在工单中可切换搬运方式和筛选路线。工序时间是教学节奏。</p>
     <h3>试试标定和排障</h3><p>进入固晶，切换标准片间距、板面或探头，看看复核结果。选「换料」看换嘴和取料，选「排障」复现一次故障，根据现场读数选择解决方法。</p>
-    <h3>模型范围</h3><p>这里演示一条 COB 路线。五站间的接力和转运是比喻。标定作为准备课单独演示，实际设备按换型、换具或维护情况决定复核项目。所有信号、时间、尺寸与阈值均为教学样例，不能用作实机操作参数。</p>
+    <h3>模型范围</h3><p>厂区演示有引脚封装工单，五站演示单独采用板上芯片（COB）路线。五站间的接力和转运是比喻。标定作为准备课单独演示，实际设备按换型、换具或维护情况决定复核项目。所有信号、时间、尺寸与阈值均为教学样例，不能用作实机操作参数。</p>
     <h3>跟值班员开机</h3><p>在「曼波剧场」挑选队员，点「去固晶」让她上岗。点值班员或机身左侧的控制台开始、暂停。「协作跟拍」在操作员和机构之间切镜，「整机联动」能连续看到她的操作。报警时，她会就地核对屏幕，或绕过控制台到观察窗前检查。窗下的琥珀灯指示排查区域。点「重看反应」可以重听语音、观察手势。开启「逐步确认」可以在换嘴、点胶、取料和贴装前亲自下指令。选标准裸片后，点「星形划胶」切换胶路。</p>
-    <h3>角色和声音</h3><p>点「曼波剧场」可以选队员、切换表情、拖动进度看动作，点人物也会有反应。扬声器控制工位和接力的声音，剧场的试听按钮可以单独播放。七段曼波音效已内置。点表情动作即可听到配套音效，静音时仍可点声音按钮单独试听。地图里的服饰是角色造型，实际入场着装以所在洁净区要求为准。</p></div>`;
+    <h3>角色和声音</h3><p>点「曼波剧场」可以选队员、切换表情、拖动进度看动作，点人物也会有反应。扬声器控制工位和接力的声音，剧场的试听按钮可以单独播放。厂区与五站演示都内置曼波语音讲解，剧场另有七段角色原声。点表情动作即可听到配套音效，静音时仍可点声音按钮单独试听。地图里的服饰是角色造型，实际入场着装以所在洁净区要求为准。</p></div>`;
 };
 document.addEventListener('click',e=>{
   const n=e.target.closest('button');if(!n)return;
@@ -740,7 +753,7 @@ document.addEventListener('click',e=>{
   }
 });
 document.addEventListener('keydown',e=>{
-  if($('panel').open||e.altKey||e.ctrlKey||e.metaKey||e.defaultPrevented)return;
+  if(factory.visible()||$('panel').open||e.altKey||e.ctrlKey||e.metaKey||e.defaultPrevented)return;
   if(e.key==='Escape'&&document.body.classList.contains('focused')){$('expand').click();return}
   if(e.target.closest('input,select'))return;
   if(e.code==='Space'&&!e.target.closest('button')){e.preventDefault();$('play').click()}
@@ -749,6 +762,12 @@ document.addEventListener('keydown',e=>{
 });
 function route(animate=true){
   const id=location.hash.slice(1);
+  if(!id||id==='factory'||id.startsWith('factory/')){
+    if($('panel').open)$('panel').close();
+    if(playing)pause();
+    if(document.body.classList.contains('focused'))$('expand').click();
+    factory.show(id.split('/')[1]);return;
+  }
   enter(routeIds.includes(id)?id:'campus',animate,false);
 }
 try{world=createLab3D($('gl'),$('labels'),book,site,commandOperator)}catch(err){$('noGL').hidden=false;console.error(err)}

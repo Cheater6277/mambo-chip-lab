@@ -1,6 +1,17 @@
 function makeScore(){
   let ac,current,voice=null,enabled=true,actor=0,noise,lineTimer;
-  const sources=new Set();
+  const sources=new Set(),lines=window.FACTORY_LINES||{};
+  const bank=MAMBO_BANK;
+  const caption=document.getElementById('narration');
+  for(const [id,line] of Object.entries(lines)){
+    const key='guide_'+id;
+    bank.urls[key]=line.url;bank.starts[key]=0;bank.levels[key]=line.levels;
+    bank.lengths[key]=line.duration;bank.volumes[key]=.92;bank.labels[key]=line.text;
+  }
+  const guideDone=()=>{
+    if(caption)caption.hidden=true;
+    window.onGuideChange?.(null);
+  };
   // Optional deployment check. Tap only this page's playing voice element.
   // Never route the monitor to the speakers or request a microphone.
   const probe=window.location?.search && new URLSearchParams(window.location.search).get('soundcheck')==='1'
@@ -53,6 +64,7 @@ function makeScore(){
   function stopVoice(){
     clearTimeout(lineTimer);lineTimer=undefined;
     probe?.end();
+    if(voice&&current?.startsWith("guide_"))guideDone();
     voice?.pause();voice=null;
   }
   function stop(){
@@ -83,7 +95,11 @@ function makeScore(){
   const label=key=>MAMBO_BANK.labels[key]||speech[key];
   const clips=new Map();
   for(const key of MAMBO_BANK.keys){
+    register(key);
+  }
+  function register(key){
     const clip=new Audio(MAMBO_BANK.urls[key]);
+    if(key.startsWith('guide_'))clip.addEventListener('ended',()=>{if(voice===clip&&clip.ended)guideDone()});
     if(probe){
       clip.addEventListener('playing',()=>{if(voice===clip&&!clip.paused)probe.begin(clip)});
       clip.addEventListener('ended',()=>{if(voice===clip&&clip.ended)probe.end()});
@@ -151,7 +167,10 @@ function makeScore(){
     const key=BondCues.voices[id];
     if(!enabled||!ac){speak(key,1);return}
     const leadIn=faults[id]();
-    lineTimer=setTimeout(()=>speak(key,1),leadIn);
+    lineTimer=setTimeout(()=>{
+      speak(key,1);
+      if(lines.alarm)lineTimer=setTimeout(()=>narrate('alarm',1),MAMBO_BANK.lengths[key]*1000+180);
+    },leadIn);
   }
   function wrong(){
     stop();
@@ -172,6 +191,17 @@ function makeScore(){
     if(k==='oops'){hit(447,390,150,.044,'triangle');hit(348,154,363,.046,'triangle',.122)}
     if(k==='done')[659,831,988,1318,1661].forEach((n,i)=>hit(n,n,480,.032,'sine',i*.076));
   }
+  function narrate(id,index=1){
+    const line=lines[id];
+    if(!line||!enabled)return false;
+    const key='guide_'+id;
+    if(!clips.has(key))register(key);
+    const promise=speak(key,index,true),active=voice;
+    if(caption){caption.querySelector('span').textContent=line.text;caption.hidden=false}
+    window.onGuideChange?.(id,line);
+    promise.catch(()=>{if(voice===active&&current===key)guideDone()});
+    return true;
+  }
   function speak(key,index=0,preview=false){
     if(!preview){
       const node=document.getElementById('shout');
@@ -191,11 +221,30 @@ function makeScore(){
     encap:[[2.16,'focus'],[5.18,'pop'],[10.34,'move'],[13.52,'coat']],
     test:[[4.13,'click'],[6.6,'focus'],[8.48,'focus'],[10.6,'click'],[13.21,'test']]
   };
+  // The close-up follows a separate COB recipe. Narration uses real seconds
+  // while the machine timeline can run at four speeds.
+  const guideTimes=[[.12,'swap'],[5.13,'cal'],[10.1,'force'],[15.1,'height'],[20.12,'align'],[25.1,'glue'],[30.1,'pick'],[35.12,'inspect'],[40.1,'press']];
   function cross(id,a,b,index,frame,quiet=false,speed=1){
+    const guided=id==='bonding'&&lines.swap;
+    const relay=id==='campus'&&lines.relay0;
+    if(relay&&!quiet){
+      for(let i=0;i<5;i++){
+        const at=i===4?25.2:6*i+.08;
+        if(a<at&&b>=at&&(!voice||voice.paused||voice.ended||!current?.startsWith('guide_')))narrate('relay'+i,i);
+      }
+    }
+    if(guided&&!quiet){
+      for(const [at,k] of guideTimes)if(a<at&&at<=b){
+        const key=k==='glue'&&frame?.star?'trace':k==='pick'?(frame?.vr?'gel':frame?.flatPick?'flatpick':'pick'):k;
+        if(lines[key]&&b+(lines[key].duration+.04)*speed<=(frame?.alarmAt??Infinity)&&(!voice||voice.paused||voice.ended||!current?.startsWith('guide_')))narrate(key,index);
+      }
+    }
     const track=events[id]||[];
     for(const [t,k,person] of track)if(t>a&&t<=b){
       if(!speech[k])fx(k);
       else if(!quiet){
+        if(relay&&(k!=='reference'||(voice&&!voice.paused&&!voice.ended)))continue;
+        if(guided&&(k!=='haji'||(voice&&!voice.paused&&!voice.ended)))continue;
         const key=k==='dot'&&frame?.star?'trace':k;
         // Voices play at natural speed. Leave space for the next line or
         // machine alarm instead of cutting a word in half, even at 2×.
@@ -208,5 +257,6 @@ function makeScore(){
   document.addEventListener('pointerdown',unlock,{passive:true});
   document.addEventListener('keydown',unlock);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
-  return {fx,cross,speak,fault,wrong,correct,unlock,silence,stop,speech,label,get enabled(){return enabled},toggle(){enabled=!enabled;if(enabled){unlock();speak('haji')}else silence();return enabled}};
+  window.factorySpeech=window.mamboSpeech;
+  return {fx,cross,speak,narrate,fault,wrong,correct,unlock,silence,stop,speech,label,get enabled(){return enabled},toggle(){enabled=!enabled;if(enabled)unlock();else silence();return enabled}};
 }

@@ -23,7 +23,11 @@
 .hb-search input{width:100%;min-width:0;outline:none!important;border:0;padding:0;font-size:14px;background:none;color:#243b57}
 .hb-search input::placeholder{color:#7487a1}
 .hb-search button{color:#647b9d;flex:none;width:24px;height:24px}
-.hb-tabs{justify-content:space-between;gap:4px;border-bottom:1px solid #dae2ef;padding-bottom:10px}
+.hb-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;border-bottom:1px solid #dae2ef;padding-bottom:10px;flex-shrink:0}
+.hb-library .hb-tabs [data-group="6"],.hb-library .hb-tabs [data-group="7"]{background:#efeaff;color:#69409c}
+.hb-library .hb-tabs :is([data-group="6"],[data-group="7"])[aria-pressed=true]{background:#704db4;color:#fff}
+.hb-library:is([data-chapter="6"],[data-chapter="7"]) .hb-ribbon{background:linear-gradient(90deg,#493a85,#926adb 20%,#8157c6 83%,#50377d)}
+.hb-library:is([data-chapter="6"],[data-chapter="7"]) .hb-chapter small{color:#65439f;font-weight:700}
 .hb-tabs button{height:28px;color:#586f91;flex:1;font-size:13px;font-weight:600}
 .hb-tabs button[aria-pressed=true],.hb-tabs button[aria-pressed=true]:hover:not(:disabled){color:white;background:#3167bf}
 .hb-index{position:relative;flex:1;overflow-y:auto;overscroll-behavior:contain;min-height:0;scrollbar-width:thin;scrollbar-color:#b7cceb transparent;padding:7px 5px 0 0;margin-right:-5px}

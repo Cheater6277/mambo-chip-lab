@@ -58,3 +58,11 @@ node_modules/
 *.mp4
 *.glb
 .env*
+!/docs/mambo-study.md
+!/docs/factory-guide.md
+!/docs/factory.png
+!/docs/shift.png
+!/docs/prize.png
+!/tools/build-narrator.py
+!/tools/test-factory.cjs
+!/tools/test-mambo-reveal.cjs

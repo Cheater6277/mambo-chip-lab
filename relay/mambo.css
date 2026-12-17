@@ -28,6 +28,10 @@
 .nightSky button:hover:enabled,.nightSky button[aria-pressed="true"]{background:white;color:#5233af}
 .mFX{position:absolute;top:26%;right:5%;transform:rotate(11deg);font-size:clamp(19px,2.4vw,33px);font-weight:900;font-style:italic;color:#ffe58c;text-shadow:-2px 2px 0 #944282,2px -2px 0 #944282,1px 4px 3px #5c327277;pointer-events:none}
 .mFX.isShown{animation:tease .33s cubic-bezier(.19,1.43,.48,1)}
+.nightSky.mPrize .skyRings{background:radial-gradient(ellipse,#ffc76680 12%,#ff8e9b3d 38%,transparent 70%);border-color:#fff2ac}
+.nightSky.mPrize .starDot{background:#fff6a8;filter:drop-shadow(0 0 4px #fff)}
+.nightSky.mPrize .mPlatform{background:radial-gradient(#fffada,#fed881 61%,#fab7dc)}
+@media(prefers-reduced-motion:reduce){.nightSky .starDot,.nightSky .mFX.isShown{animation:none}}
 @keyframes tease{from{scale:.28;translate:-22px 13px}to{scale:1;translate:0}}
 .mChoices{display:flex;padding:clamp(18px,3vw,34px);flex-direction:column;justify-content:center;position:relative;gap:14px}
 .mRow{display:flex;justify-content:space-between;align-items:baseline;gap:5px}

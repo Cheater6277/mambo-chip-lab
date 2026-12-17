@@ -133,9 +133,9 @@
         const v=mesh.geometry.attributes.position;
         for(let j=0;j<v.count;j++){
           const x=v.getX(j)-11,y=v.getY(j)-450,z=v.getZ(j);
-          const r=back?Math.hypot(x/178,y/162,(z+9)/167):Math.hypot(x/167,y/153);
+          const r=back?Math.hypot(x/178,y/162,(z+9)/167):Math.hypot(x/153,y/145);
           const f=1/max(1,r);
-          v.setXYZ(j,11+x*f,450+y*f,back?(z+9)*f-9:z-43*(1-f));
+          v.setXYZ(j,11+x*f,450+y*f,back?(z+9)*f-9:z-56*(1-f));
         }
         mesh.geometry.computeVertexNormals();
       });
@@ -173,12 +173,24 @@
         [104,110, -3,-174,0,0xf5f5ff],[ 61, 64, -3,-189,0,0xe6e9ff],
         [  0,  0, -3,-196,0,0xefefff]
       ];
-      surface(64,rows.length-1,(u,v)=>{
+      surface(88,rows.length-1,(u,v)=>{
         const [w,h,y,z,r,c]=rows[Math.round(v*(rows.length-1))];
         const a=u*TAU,side=signed(sin(a)),up=signed(cos(a)),top=max(0,up);
         const fold=(.7*sin(14*a+v*6)+.3*sin(23*a-v*9))*clamp(.95-up)*sin(PI*v);
-        const color=shade(c,0x97a2ce,.29*clamp(-up*1.4+.15)+.36*max(0,fold)+.22*clamp(side));
+        const color=shade(c,0x8797cf,.29*clamp(-up*1.4+.15)+.51*max(0,fold)+.22*clamp(side));
         return [side*(w+6*fold),y+up*(h+5*fold),z+r*top+6*fold,color];
+      });
+      // Bias tape around the front opening plus the recessed seam at the
+      // rear of the hood. Both follow the soft outline of the cloth.
+      surface(88,2,(u,v)=>{
+        const a=u*TAU,side=signed(sin(a)),up=signed(cos(a));
+        return [(156+v*4)*side,-15+(151+v*4)*up,116+69*max(0,up),
+          v===0?0x828db5:v===1?0x626e9f:0xdde1fd];
+      });
+      for(const s of [-1,1])surface(4,32,(u,v)=>{
+        const a=(v-.5)*PI,angle=s*(.36-.27*sin(a)+.055*u);
+        return [203*sin(angle)*cos(a),-2+202*sin(a),-197*cos(a)*cos(angle),
+          u===0||u===1?0xa6acd1:0xe1e1f9];
       });
     });
     // A single curved lens with a raised nose bridge. The blue side clasp
@@ -199,9 +211,14 @@
       surface(64,4,(u,v)=>lens(u,v,3,v>.5?blue:0x70bfff,3));
       surface(64,4,(u,v)=>lens(u,v,5,v>.55?0x67ddff:0xd5faff,6));
       surface(64,4,(u,v)=>lens(u,v,7,0x1355a4,9));
-      surface(64,6,(u,v)=>lens(u,v,8,shade(0xd6f4ff,blue,.23+.52*v),12));
+      surface(64,8,(u,v)=>lens(u,v,8,shade(0xd6f4ff,blue,.25+.5*v+.06*cos(u*10)),12));
+      for(const y of [.044,.83])surface(44,2,(u,v)=>lens(.06+u*.88,y+.033*v,9,0xe6fdff,12));
       for(const [x,w,c] of [[.215,.011,0xe6fbff],[.24,.067,white],[.816,.039,0xcbf6ff]]){
         surface(3,8,(u,v)=>lens(x+u*w+.075*v,v,10,c,12));
+      }
+      // Small cut-glass reflections that turn with the visor.
+      for(const [x,y] of [[.145,.64],[.37,.79],[.757,.29]]){
+        surface(8,1,(u,v)=>lens(x+.012*v*sin(u*TAU),y+.036*v*cos(u*TAU),11,white,12));
       }
       surface(72,4,(u,v)=>{
         const a=(.126+.748*u)*TAU,front=max(0,cos(a)),r=196+17*front-7*v;
@@ -246,17 +263,23 @@
           [74,45,32,white],[101,33,25,white],[133,20,17,white],
           [158,10,10,white],[167,5,6,0xb3bce5],[169,0,0,ink]
         ];
-        surface(24,rows.length-1,(u,v)=>{
+        surface(36,rows.length-1,(u,v)=>{
           const [y,w,h,c]=rows[Math.round(v*(rows.length-1))],a=u*TAU,q=sin(a);
-          return [w*q,y,h*cos(a),abs(q)>.981?ink:shade(c,0xadb5dd,.46*q+.4*cos(a+PI))];
+          return [w*q,y,h*cos(a),abs(q)>.993?0x6776a5:shade(c,0xadb5dd,.46*q+.4*cos(a+PI))];
         });
         const pink=[
           [14,0,42],[28,15,44],[52,29,39],[78,30,34],[103,23,27],[133,11,19],[151,0,14]
         ];
-        surface(12,pink.length-1,(u,v)=>{
+        surface(16,pink.length-1,(u,v)=>{
           const [y,w,z]=pink[Math.round(v*(pink.length-1))],q=2*u-1;
-          return [q*w,y,z-6*q*q,abs(q)>.97?0x945e79:shade(0xffb3ba,0xd5778b,.32*q+.58*v*v)];
+          return [q*w,y,z-6*q*q,abs(q)>.97?0x945e79:shade(0xffc4ca,0xc15b7c,.24*q+.47*v*v+.28*abs(q)**4)];
         });
+        // Double seam on the ear pocket, outlined against the white fabric.
+        for(const d of [-1,1])surface(2,pink.length-1,(u,v)=>{
+          const [y,w,z]=pink[Math.round(v*(pink.length-1))];
+          return [d*(w+1.8*u),y,z-5+u,0x7b6384];
+        });
+        surface(32,2,(u,v)=>[54*sin(u*TAU),10+4*v+1.6*sin(u*TAU),44*cos(u*TAU),v===.5?white:0xa0addb]);
         if(s===1){
           for(const dy of (i===2?[41,54,67]:i===3?[56]:[41,56]))surface(24,1,(u,v)=>{
             const a=u*TAU,y=dy+7*v+5*sin(a);
@@ -298,23 +321,80 @@
     }
     const pad=(p,x,y,z,w,h,d,c,r=.025)=>mesh(p,new T.RoundedBoxGeometry(w,h,d,1,r),x,y,z,c,false);
     const band=(p,x,y,z,rt,rb,h,c)=>mesh(p,new T.CylinderGeometry(rt,rb,h,20),x,y,z,c,false);
+    // Folded cloth with a strip of piping sewn into the same mesh. Rows
+    // describe the height, two radii, seam angle and the amount of gathering.
+    // Preserve the leg's original unit coordinates for the walking IK.
+    const fabric=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});
+    const piping=new T.Color(accent),pipingDark=new T.Color(trim);
+    const silk=new T.Color(0xfffeff),fold=new T.Color(0x8290c1);
+    function cloth(parent,name,rows,side,kind){
+      const coord=[],color=[],tri=[],cols=kind==='blouse'?44:26;
+      const texel=(j,a,lift=0,ribbon=null)=>{
+        const [h,x,z,angle,ruffle]=rows[j];
+        const wave=Math.cos(a*7+j*.87)*.53+Math.sin(a*4-j*.65)*.47;
+        const gathered=1+ruffle*wave;
+        const rim=1-Math.cos(a),slant=Math.sin(a);
+        const dye=ribbon||silk.clone().lerp(fold,Math.max(0,Math.min(.94,
+          .07+.29*rim+.161*slant+1.5*ruffle+4.4*ruffle*wave+
+          (j===0||j===rows.length-1?.42:0)+(j===rows.length-3?.19:0))));
+        coord.push((gathered+lift)*x*slant,h,(gathered+lift)*z*Math.cos(a));
+        color.push(dye.r,dye.g,dye.b);
+      };
+      const grid=(n,sample)=>{
+        for(let j=0;j<rows.length;j++)for(let k=0;k<=n;k++){
+          const p=coord.length/3;
+          sample(j,k/n);
+          if(j&&k)tri.push(p-n-2,p-1,p,p-n-2,p,p-n-1);
+        }
+      };
+      grid(cols,(j,u)=>texel(j,u*TAU));
+      for(const s of (side?[side]:[-1,1])){
+        grid(3,(j,u)=>{
+          const a=s*(rows[j][3]+(u-.5)*.165);
+          texel(j,a,.028,u===0||u===1?pipingDark:piping);
+        });
+      }
+      const geo=new T.BufferGeometry();
+      geo.setAttribute('position',new T.Float32BufferAttribute(coord,3));
+      geo.setAttribute('color',new T.Float32BufferAttribute(color,3));
+      geo.setIndex(tri);geo.computeVertexNormals();
+      const item=mesh(parent,geo,0,0,0,fabric);
+      item.name=name;return item;
+    }
     const root=joint(parent), body=joint(root), waist=joint(body,0,.388,0);
     root.name='crew-'+(i+1);
     const legs=[],arms=[],ears=[];
     for(const s of [-1,1]){
       const hip=joint(body,s*.13,.388,0),ankle=joint(hip,0,-.268,0);
-      const trouser=bubble(hip,0,-.117,0,.115,.208,.108,paper);
-      band(ankle,0,.054,0,.112,.105,.066,accent);
-      pad(ankle,0,-.023,.037,.223,.155,.302,bright,.068);
+      const trouser=cloth(hip,'Suit • gathered knee',[
+        [-.55,.7,.7,.53,0],[-.36,.87,.88,.59,.13],[-.29,.94,.94,.74,.065],
+        [-.20,.91,.9,.77,.11],[.04,1,1,.65,.032],[.20,1.07,1,.69,.06],
+        [.29,1.06,.98,.81,.01],[.53,.99,.89,.81,.04],[.75,.98,.78,.66,.023],
+        [.94,.71,.61,.67,0],[1,.04,.04,.69,0]
+      ],s,'leg');
+      trouser.position.y=-.117;trouser.scale.set(.115,.208,.108);
+      band(ankle,0,.054,0,.122,.104,.066,accent);
+      band(ankle,0,.064,0,.125,.117,.029,bright);
+      pad(ankle,0,-.023,.037,.223,.155,.302,bright,.061);
+      pad(ankle,0,-.055,.035,.226,.024,.303,accent,.011);
       const sole=pad(ankle,0,-.092,.035,.224,.056,.303,trim,.023);
       legs.push({hip,ankle,s,trouser,sole});
     }
-    bubble(waist,0,.186,0,.257,.299,.195,paper);
-    const belt=band(waist,0,.094,0,.256,.247,.065,trim);belt.scale.z=.795;
-    pad(waist,0,.092,.196,.117,.071,.038,accent,.018);
+    cloth(waist,'Suit • piped jacket',[
+      [-.065,.03,.06,.81,0],[-.046,.143,.121,.97,.026],[-.026,.189,.141,1.1,.03],
+      [.046,.24,.18,.99,.013],[.095,.232,.169,1.1,.067],[.145,.256,.191,1.28,.033],
+      [.193,.257,.195,1.31,0],[.25,.25,.19,1.30,0],[.286,.241,.183,1.26,0],
+      [.34,.225,.167,.9,.026],[.369,.226,.164,.7,.043],[.422,.20,.134,.52,.013],
+      [.478,.09,.09,.54,0]
+    ],0,'blouse');
+    const belt=band(waist,0,.094,0,.261,.257,.051,0xbac6e3);belt.scale.z=.785;
+    const pipingBelt=band(waist,0,.094,0,.262,.258,.037,bright);pipingBelt.scale.z=.79;
+    pad(waist,0,.091,.201,.041,.066,.018,trim,.007);
     const collar=band(waist,0,.386,0,.203,.235,.073,accent);collar.scale.z=.88;
-    pad(waist,0,.229,.193,.022,.227,.018,accent,.008);
-    pad(waist,0,.325,.206,.032,.061,.015,shadows,.005).rotation.z=.12;
+    pad(waist,0,.229,.193,.028,.242,.018,accent,.008);
+    pad(waist,0,.313,.206,.038,.07,.015,trim,.005).rotation.z=.12;
+    pad(waist,0,.313,.215,.026,.06,.009,bright,.004).rotation.z=.12;
+    pad(waist,.002,.302,.22,.012,.021,.004,trim,.002).rotation.z=.12;
     // Contrast-stitched chip emblem, curved around the right chest. Keep the
     // four rows of leads in the same draw as the concentric center squares.
     const badge=[],threads=[];
@@ -338,16 +418,27 @@
     embroidery.setAttribute('color',new T.Float32BufferAttribute(threads,3));
     embroidery.computeVertexNormals();
     mesh(waist,embroidery,0,0,0,new T.MeshBasicMaterial({vertexColors:true}),false);
-    pad(waist,-.183,.095,.134,.128,.139,.078,shadows,.028).rotation.y=-.65;
+    const radio=joint(waist,-.183,.095,.134);radio.rotation.y=-.65;
+    pad(radio,0,0,0,.122,.145,.062,trim,.022);
+    pad(radio,0,0,.027,.105,.126,.012,0x273356,.005);
+    pad(radio,0,.018,.036,.076,.047,.006,0x8aeeff,.002);
+    for(const k of [-1,0,1])pad(radio,k*.025,-.029,.036,.014,.009,.005,k===1?0x6affe4:accent,.002);
     const tail=joint(waist,0,.065,-.162);
     bubble(tail,0,-.036,-.101,.078,.095,.156,accent).rotation.x=-.12;
     bubble(tail,0,-.15,-.23,.107,.206,.106,paper).rotation.x=.42;
     bubble(tail,0,-.277,-.294,.079,.1,.075,accent,-1).rotation.x=.56;
     for(const s of [-1,1]){
       const shoulder=joint(waist,s*.22,.323,.037),elbow=joint(shoulder,0,-.20,0);
-      bubble(shoulder,0,-.092,0,.096,.165,.106,paper);
-      bubble(elbow,0,-.056,0,.093,.122,.099,bright);
-      bubble(elbow,0,-.098,0,.094,.033,.101,paper,-1).rotation.z=s*.1;
+      cloth(shoulder,'Suit • shoulder',[
+        [-.26,.02,.02,1.4,0],[-.23,.074,.081,1.4,.03],[-.19,.099,.101,1.39,.08],
+        [-.153,.103,.112,1.32,.04],[-.084,.098,.112,1.27,.024],[-.043,.102,.097,1.22,.03],
+        [.005,.081,.079,1.18,0],[.05,.05,.053,1.12,.03],[.075,.002,.002,1,0]
+      ],s,'arm');
+      cloth(elbow,'Suit • cuff folds',[
+        [-.16,.071,.072,1.38,0],[-.12,.083,.085,1.4,.02],[-.097,.102,.112,1.43,.089],
+        [-.077,.091,.096,1.44,.12],[-.063,.102,.105,1.41,.045],[-.021,.095,.095,1.4,.011],
+        [.015,.089,.096,1.42,.01],[.038,.076,.07,1.41,.04],[.067,.008,.008,1.4,0]
+      ],s,'arm');
       band(elbow,0,-.137,0,.087,.08,.065,accent);
       band(elbow,0,-.166,0,.079,.071,.022,0x368ada);
       bubble(elbow,0,-.178,0,.069,.045,.068,0x4caff1,-1);
@@ -441,11 +532,12 @@
       const t=Number.isFinite(seconds)?seconds:0, strength=Math.min(1,Math.max(0,amount));
       const phase=t+i*1.394, sin=Math.sin,cos=Math.cos;
       const weight=name=>action===name?strength:0;
-      const work=weight('work'),give=weight('give'),take=weight('take'),carry=give+take;
+      const push=weight('push'),work=weight('work'),give=weight('give')+push,take=weight('take'),carry=give+take;
       const cheer=weight('cheer'),wave=weight('wave'),oops=weight('oops');
       const q=t%4,gesture=ease((q-.035)/.31)*ease((3.97-q)/.34);
       const wink=weight('wink')*gesture,smug=weight('smug')*gesture;
       const cheeks=weight('reference')+weight('call')+weight('wink')+weight('smug')-wink-smug;
+      const pinch=weight('reference')*(Math.exp(-(((q-.59)/.275)**2))+.83*Math.exp(-(((q-2.38)/.30)**2)));
       const chuckle=smug*(Math.exp(-(((q-.90)/.085)**2))+.8*Math.exp(-(((q-1.12)/.085)**2))+.72*Math.exp(-(((q-2.69)/.09)**2)));
       const beat=sin(phase*3.7),breath=sin(phase*2.8),nod=sin(phase*6.55);
       const jumpT=(.98*t+.03*i)%1;
@@ -453,21 +545,26 @@
       const airborne=hop>0&&hop<1?4*hop*(1-hop):0;
       const squash=jumpT<.17?sin(PI*jumpT/.17):jumpT>.73?sin(PI*(jumpT-.73)/.27):0;
       const dance=scope.mamboStep?.(t,action,strength);
+      const reveal=action==='jackpot'&&scope.dieReveal?.(t);
       body.position.y=.235*cheer*airborne+(dance?.rise||0)*.038;
       body.position.x=(dance?.sway||0)*.068;
+      if(reveal){body.position.y+=.21*reveal.air;body.position.x+=.045*reveal.look}
       waist.position.y=.388+.011*breath-.053*cheer*squash+.015*work*nod+.026*wave*beat+
         .018*chuckle+.013*wink*sin(q*7)+.011*weight('call')*sin(q*19.5);
       waist.rotation.set(.072*work+.038*give-.11*oops+.042*smug,
         .09*work*beat-.173*smug+.106*wink,.018*beat+.064*wave+.077*smug-.111*wink+.029*chuckle);
       if(dance)waist.rotation.z+=.086*dance.sway;
+      if(reveal){waist.rotation.z+=reveal.tilt*.38;waist.position.y-=reveal.dip*.043}
       for(const {hip,ankle,s} of legs){
         const bend=cheer*airborne*(s>0?.39:.2)+(s>0?.43*wink:.09*smug)+(dance?.step(s)||0)*.63;
-        hip.rotation.x=bend;
+        hip.rotation.x=bend+s*push*.50*sin(t*9);
         hip.rotation.z=s*cheer*airborne*.23+(s>0?.24*wink:-.09*smug);
+        if(reveal){hip.rotation.x+=(.28+.12*s)*reveal.air;hip.rotation.z+=s*.34*reveal.air}
         ankle.rotation.set(-bend*.31,s*.12,0);
       }
       tail.rotation.y=.38*sin(4.6*phase)+.29*sin(10*phase)*cheer;
       tail.rotation.x=-.09+.08*beat-.26*cheer*airborne;
+      if(reveal)tail.rotation.x-=.27*scope.dieReveal(t-.08).air;
       const pitch=-.16+.022*breath+.15*work+.053*work*nod+.129*carry-.102*cheer-.09*oops;
       head.rotation.set(pitch,.104*sin(phase*1.71)*(1-.65*carry)+wave*.123,-.023*beat+.088*wave+.087*cheer*nod-.119*oops);
       for(const {base,s} of ears){
@@ -475,6 +572,7 @@
         const twitch=flick<.15?sin(flick*TAU/.15):0;
         base.rotation.set(.065+.055*beat+.175*twitch+.14*work*nod,s*.133,
           -s*(.188+.045*cos(phase*3.5+s)+.13*twitch+.12*cheer*beat+.33*oops));
+        if(reveal)base.rotation.z-=s*(.06*reveal.air+.23*reveal.dip);
       }
       for(const {s,shoulder,elbow,hand,digits,thumb} of arms){
         const push=(1+sin(phase*7.1+s*PI/2))/2;
@@ -503,14 +601,19 @@
         mix(oops,.914,.545,1.255,-.52);
         mix(hip,.37,.93,.29,-1.92);
         mix(pat,1.345+.041*beat+.062*chuckle,.14-.20*cover,.91+.025*cover,-.097-.23*cover);
+        if(pinch){reach+=.12*pinch;spread-=.077*pinch;bend+=.07*pinch}
         mix(peace,.26,1.71+.04*nod,.18,.32+.08*sin(8*q));
+        if(reveal){
+          const open=reveal.stretch;
+          mix(strength,1.34-.92*open,.21+1.71*open,.94-.7*open,.32*open);
+        }
         if(dance){
           const a=dance.open;
           mix(strength,.64+.44*(1-a)+.29*s*dance.sway,.36+a*1.33,1.12-.93*a,.24*a);
         }
         elbow.position.y=-.20-.032*pat-.017*cover;
         hand.position.y=-.224-.015*pat;
-        shoulder.position.y=.323+.021*pat;
+        shoulder.position.y=.323+.021*pat+.023*pinch;
         shoulder.rotation.set(-reach,0,s*spread);
         elbow.rotation.set(-bend,0,s*curl);
         hand.rotation.set(0,s*(.27+carry*.72+wave*.26),0);

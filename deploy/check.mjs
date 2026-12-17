@@ -17,9 +17,16 @@ function checkVoicePack(html) {
   assert.equal(packs.length, 1, '应内置且仅内置一个曼波声库');
   const clips = JSON.parse(packs[0][1]);
   assert.deepEqual(Object.keys(clips).sort(), ids.slice().sort(), '曼波声库的七个声音标识不完整');
+  const guide=JSON.parse(html.match(/window\.FACTORY_LINES=(\{[^\n]+\});/)?.[1]??'{}');
+  const keys='gate clean store agv probe dice bond wire mold finish burn test ship service lab meeting swap cal glue pick press alarm gel trace force height align inspect cobwire encap boardtest flatpick manual relay0 relay1 relay2 relay3 relay4'.split(' ');
+  for(const k of keys){
+    const r=guide[k];
+    assert(r?.text && r.duration>0 && Math.abs(r.levels.length-r.duration*30)<2 && r.levels.some(x=>x>50),k+' 解说缺失');
+  }
+  for(const [id,r] of Object.entries(guide)){ids.push('guide_'+id);clips['guide_'+id]=r}
   // The bank's startsWith check uses a literal MP3 prefix without any audio.
   assert.equal((html.match(/data:audio\/(?!mpeg;base64,["'\x60])/gi) || []).length,
-    ids.length, '应恰好内嵌七段音频');
+    ids.length, '解说与七段音效的总数不符');
   const digests = new Set();
   for (const id of ids) {
     const match = /^data:audio\/mpeg;base64,([A-Za-z0-9+/]+={0,2})$/.exec(clips[id]?.url);
@@ -33,7 +40,7 @@ function checkVoicePack(html) {
       id + ' 缺少 MP3 帧头');
     digests.add(hash(bytes));
   }
-  assert.equal(digests.size, ids.length, '七段 MP3 中存在重复的音频数据');
+  assert.equal(digests.size, ids.length, '存在重复的音频数据');
 }
 
 function readPublicPage() {
@@ -101,7 +108,7 @@ async function run() {
   assert(!extra.length && (!mode || mode === '--serve' || (mode === '--url' && value)),
     '用法 node deploy/check.mjs [--serve [端口] | --url 完整网址]');
   const bytes = readPublicPage(), digest = hash(bytes);
-  console.log('通过 · 七段独立的内嵌 MP3');
+  console.log('通过 · 曼波工厂解说和七段独立原声');
   console.log('公开构建', bytes.length, 'bytes · SHA-256', digest);
   if (mode === '--url') {
     const url = new URL(value);

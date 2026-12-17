@@ -16,6 +16,54 @@ const poseVoice={...Object.fromEntries(Object.entries(cues).map(([k,v])=>[v,k]))
 const startPose={mambo:.05,cheer:.025,smug:.51,wink:.32,honey:0,oops:.04,reference:0,work:.05};
 const roster=['曼波','小芯','薄荷','麦穗','紫苏','桃乐'];
 const specialties=['舞台领舞','工艺操作','视觉对位','引线键合','模塑包封','成品测试'];
+// Build the chips only on the first discovery. All five share one indexed
+// mesh, including the exposed die, terminals and the two sparkles.
+function prizeChips(scene){
+  const pos=[],rgb=[],ids=[];
+  function tile(x,y,z,w,h,d,color){
+    const start=pos.length/3,c=new THREE.Color(color);
+    for(let n=0;n<8;n++){
+      pos.push(x+w*((n&1)-.5),y+h*(((n>>1)&1)-.5),z+d*((n>>2)-.5));
+      const tone=n>>2?1:.44;
+      rgb.push(c.r*tone,c.g*tone,c.b*tone);
+    }
+    for(const i of [0,1,2,1,2,3,4,5,6,5,6,7,0,1,4,1,4,5,2,3,6,3,6,7,0,2,4,2,4,6,1,3,5,3,5,7])ids.push(start+i);
+  }
+  tile(0,0,0,1,1,.22,0x341e75);
+  tile(0,0,.12,.83,.83,.06,0x8969e5);
+  tile(0,0,.17,.61,.61,.066,0xffcd62);
+  tile(0,0,.22,.49,.49,.05,0x4cffff);
+  for(const s of [-1,1])for(const t of [-.31,0,.31]){
+    tile(t,.57*s,0,.12,.22,.10,0xffda70);
+    tile(.57*s,t,0,.22,.12,.10,0xffda70);
+  }
+  for(const [x,y,k] of [[.49,.49,1],[-.25,-.21,.55]]){
+    tile(x,y,.29,.52*k,.07*k,.06,0xfffae5);tile(x,y,.29,.07*k,.52*k,.06,0xfffae5);
+  }
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  geo.setAttribute('color',new THREE.Float32BufferAttribute(rgb,3));
+  geo.setIndex(ids);
+  const mat=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide});
+  const chips=Array.from({length:5},()=>{
+    const chip=new THREE.Mesh(geo,mat);scene.add(chip);chip.name='Lucky die';return chip;
+  });
+  return (time,on,span)=>{
+    const reveal=on?window.dieReveal(time):null;
+    const narrow=Math.min(1,span/2.36);
+    chips.forEach((chip,i)=>{
+      const pop=reveal?.shine||0;
+      chip.visible=pop>.003;
+      if(!chip.visible)return;
+      const a=i*1.25664+2.24*time,depth=(Math.cos(a)+1)*.5;
+      const radius=(.51+.42*pop)*narrow;
+      // On the near arc the dies sweep across the hem, clear of the face.
+      chip.position.set(radius*Math.sin(a),1.25-.79*Math.cos(a)+.08*Math.sin(time*10+i),Math.cos(a)*.8);
+      chip.rotation.set(.2*Math.sin(a),Math.sin(4*time+i)*.59,time*3+i*.65);
+      chip.scale.setScalar((.108+.062*depth)*pop);
+    });
+  };
+}
 function theater(){
   const host=panel('曼波剧场');
   score.stop();
@@ -26,7 +74,7 @@ function theater(){
       <div class="skyRings"></div>
       ${Array.from({length:23},(_,i)=>`<b class="starDot" style="left:${(26+i*47)%95+2}%;top:${5+(i*31)%72}%;--z:${i%4===0?14:4+i%3}px;animation-delay:${-i*.79}s"></b>`).join('')}
       <div class="mPlatform"><i></i></div><div class="mShade"></div>
-      <canvas tabindex="0" role="img" aria-label="立体角色，左右拖动旋转，点击切换动作"></canvas>
+      <canvas tabindex="0" role="button" aria-label="立体角色，拖动旋转，单击切换动作，连击三次触发彩蛋"></canvas>
       <div class="costume" aria-live="polite"><b>曼波</b><span>舞台领舞</span></div>
       <div class="mLens"><button data-ctl="zoom" title="切换特写" aria-label="切换特写">${icon('expand')}</button><button data-ctl="front" title="正面" aria-label="回到正面">${icon('reset')}</button></div>
       <div class="mFX" aria-hidden="true"></div>
@@ -35,7 +83,7 @@ function theater(){
     <div class="mChoices">
       <div class="mRow"><strong>今天谁带班？</strong><button class="dispatchCrew" data-ctl="dispatch">换上无尘服去固晶 →</button></div>
       <div class="mRoster">${roster.map((name,i)=>`<button data-fit="${i}" aria-pressed="${i===0}" style="--badge:${['#9964b4','#2473ed','#009d83','#e88715','#7545d1','#df4676'][i]}"><i>${['♪','★','◆','⬢','✦','✿'][i]}</i>${name}</button>`).join('')}</div>
-      <div class="mRow"><strong>表情与动作</strong><small>拖动旋转 · 点她试试</small></div>
+      <div class="mRow"><strong>表情与动作</strong><small>拖动旋转 · 连点她三下 ✦</small></div>
       <div class="mMoves">${moves.map(([id,name,m])=>`<button data-pose="${id}" aria-pressed="${id==='smug'}"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="${m}"/></svg>${name}</button>`).join('')}</div>
       <div class="mRow"><strong>声音排练</strong><small>已内置 ${lines.length} 段 · ${MAMBO_BANK.source}</small></div>
       <div class="mAudition">${lines.map(k=>lips(k,score.label(k))).join('')}</div>
@@ -71,6 +119,7 @@ function theater(){
   const models=[makeMambo(scene)];
   let actor=models[0],suit=0,yaw=0,turning=false,zoom=0,target=0,press=null,motion='smug',time=.81,still=matchMedia('(prefers-reduced-motion: reduce)').matches;
   let cut=null,frame,last=0,w=1,h=1,wasPlaying=false,voiceKey='',ticket=0;
+  let burst=null,taps=0,tappedAt=0;
   function resize(){
     w=box.clientWidth||1;h=box.clientHeight||1;
     renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));renderer.setSize(w,h,false);
@@ -88,6 +137,7 @@ function theater(){
   }
   function choose(id,phase=0){
     pauseVoice();
+    box.classList.toggle('mPrize',id==='jackpot');
     const joints=[];
     actor.root.traverseVisible(o=>{
       if(o!==actor.root)joints.push([o,o.position.clone(),o.quaternion.clone(),o.scale.clone()]);
@@ -120,9 +170,10 @@ function theater(){
       const progress=Math.min(1,spoken.time/spoken.duration);
       // Drive the pose and waveform from the audio playhead. A slow first
       // frame or late decode cannot advance the character ahead of her voice.
-      time=(startPose[motion]+spoken.time)%4;
+      time=((startPose[motion]||0)+spoken.time)%4;
       bars.style.setProperty('--heard',Math.round(progress*30));
     }else if(wasPlaying)pauseVoice();
+    if(motion==='jackpot'&&time>2.25&&!still)choose('smug',.68);
     actor.root.rotation.y=yaw;
     actor.pose(time,motion,1,spoken);
     if(cut){
@@ -139,11 +190,12 @@ function theater(){
     const y=center+zoom*((suit?1.427:1.375)-center);
     Object.assign(cam,{left:-span*w/h/2,right:span*w/h/2,top:span/2,bottom:-span/2});
     cam.position.set(.03,y,7);cam.lookAt(.03,y,0);cam.updateProjectionMatrix();
+    burst?.(time,motion==='jackpot',span*w/h);
     shadow.style.opacity=String((1-zoom)*(motion==='cheer'?.45+.36*Math.cos(time*8.23):.87));
     el('.mPlatform').style.transform=`translate(-50%,${zoom*230}%)`;
     slider.value=time;out.textContent=time.toFixed(1)+' s';
     const first=motion==='smug'&&time>.53&&time<1.47,second=motion==='wink'&&time>.49&&time<1.96;
-    const mark=spoken&&voiceKey?score.label(voiceKey):motion==='honey'?['哈','吉','米～','♫'][Math.floor((time%2)*2)]:motion==='mambo'?(time%1<.38?'曼波！':'♪'):motion==='oops'&&time%1.8<.79?'!?':first?'哼哼':second?'✦':motion==='cheer'&&time%1.53<.66?'♪':'';
+    const mark=spoken&&voiceKey?score.label(voiceKey):motion==='jackpot'?'芯片雨！':motion==='honey'?['哈','吉','米～','♫'][Math.floor((time%2)*2)]:motion==='mambo'?(time%1<.38?'曼波！':'♪'):motion==='oops'&&time%1.8<.79?'!?':first?'哼哼':second?'✦':motion==='cheer'&&time%1.53<.66?'♪':'';
     fx.classList.toggle('longLine',mark.length>=5);
     const visible=mark&&!target&&Math.cos(yaw)>.68?mark:'';
     if(fx.textContent!==visible){fx.textContent=visible;fx.classList.toggle('isShown',!!visible)}
@@ -177,6 +229,15 @@ function theater(){
     score.fx('pop');
   };
   function poke(){
+    const now=performance.now();
+    taps=now-tappedAt<465?taps+1:1;tappedAt=now;
+    if(taps===3){
+      taps=0;
+      burst??=prizeChips(scene);
+      spin(false);yaw=0;magnify(false);
+      if(score.enabled)say('yay','jackpot');else choose('jackpot');
+      return;
+    }
     const n=moves.findIndex(([m])=>m===motion);
     const id=moves[(n+1)%moves.length][0];
     perform(id);
@@ -186,7 +247,7 @@ function theater(){
   canvas.onpointerup=e=>{if(!press||!e.isPrimary)return;if(Math.hypot(e.clientX-press[0],e.clientY-press[1])<6)poke();press=null};
   canvas.onpointercancel=()=>press=null;
   canvas.onkeydown=e=>{
-    if(e.key==='Enter'||e.key===' '){poke();e.preventDefault()}
+    if(e.key==='Enter'||e.key===' '){if(!e.repeat)poke();e.preventDefault()}
     if(e.key==='ArrowLeft'||e.key==='ArrowRight'){spin(false);yaw+=e.key==='ArrowLeft'?-.19:.19;e.preventDefault()}
   };
   canvas.onwheel=e=>{e.preventDefault();magnify(e.deltaY<0)};

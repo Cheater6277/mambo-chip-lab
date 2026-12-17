@@ -1,8 +1,22 @@
 (() => {
   'use strict';
   const areas={dicing:'晶圆切割',bonding:'固晶',wire:'引线键合',encap:'包封',test:'电气测试'};
-  const shelves=['全部','工序','物料','取料','控制','标定'];
+  const shelves=['全部','工序','物料','取料','控制','标定','厂区','电测'];
+  const destinations={'factory/store':'原料仓','factory/agv':'物流车','factory/meeting':'交班室',
+    'factory/service':'维修间','factory/lab':'研发室','factory/test':'成品测试','factory/probe':'晶圆测试','factory/burn':'老化室'};
   const sources={
+    map:['Artwork · 晶圆图','https://www.artwork.com/package/wlcsp/wafer_map/probe_and_attach/'],
+    mes:['CM · 半导体 MES','https://www.criticalmanufacturing.com/industries/semiconductor-manufacturing'],
+    fpy:['ASQ · 首过良率','https://asq.org/quality-resources/quality-glossary'],
+    agv:['日月光 · 智慧工厂','https://www.aseglobal.com/csr/sustainability-governance/smart-factory'],
+    cp:['ACCRETECH · 探针台','https://www.accretech.com/en/product/semicon/semi/probe_semi/probingmachine_ap3000ap3000e.html'],
+    burn:['ESPEC · 老化箱','https://www.espec.co.jp/english/products/measure-semicon/rbc/'],
+    ate:['Advantest · T2000','https://www.advantest.com/en/products/semiconductor-test-system/soc/t2000/'],
+    handler:['Advantest · M4841','https://www.advantest.com/en/products/component-test-system/test-handler/m4841/'],
+    ft:['Amkor · 测试服务','https://amkor.com/test-services/'],
+    setup:['CM · 换线清场','https://help.criticalmanufacturing.com/tutorials/modules/resource-tracking/setuplineclearance/'],
+    change:['TI · 变更管理','https://www.ti.com/lit/ml/szzo019a/szzo019a.pdf#page=10'],
+    sort:['Advantest · 分选','https://www.advantest.com/en/products/component-test-system/test-handler/'],
     ti:['TI · 固晶工艺','https://www.ti.com/lit/wp/sboa148/sboa148.pdf'],
     besi:['Besi · 固晶机','https://www.besi.com/products-technology/product-details/product/datacon-2200-evo-plus/'],
     gel:['Gel-Pak · VR 料盘','https://www.gelpak.com/vacuum-release-tray-user-guide/'],
@@ -45,7 +59,7 @@
   add('cut',1,'晶圆切割','Wafer dicing',
     '同一片晶圆上做出了许多电路单元。切割机沿单元之间预留的切割道将它们分开。',
     '切割后的裸片仍按原顺序留在切割膜上，方便后续逐颗拾取。',
-    'assembly','wafer tape','划片 切片 分割','dicing');
+    'assembly','wafer map','划片 切片 分割','dicing');
   add('glue',1,'点胶','Adhesive dispensing',
     '点胶系统按预定位置和胶量把固晶胶放在载体上。贴装时，裸片把胶压成薄层。',
     '看同一个胶点在贴装前后的形状。胶量过多可能溢到周围的焊盘上。',
@@ -73,7 +87,7 @@
   add('test',1,'电气测试','Electrical test',
     '测试仪通过接触端连接待测器件，施加规定的信号并测量响应。通过与否取决于产品的测试要求。',
     '先看测试端有没有接触，再看测量结果。接触不良也可能让测试失败。',
-    'final','wire encap','测试机 开短路 探针 功能测试','test');
+    'final','cp ft','测试机 开短路 探针 功能测试','test');
   add('wafer',2,'晶圆与裸片','Wafer / Die',
     '晶圆是一整片用于制造芯片的半导体材料。切割后分离出来的每个独立小单元叫裸片。',
     '蓝膜上的一个小方块对应一颗裸片。吸嘴取走它，原位置就会留下空位。',
@@ -215,6 +229,63 @@
     '压到相同高度，板厚不同，接触力也可能不同。调校后再用参考力复核。吸嘴气路的真空读数不能代替贴装力。',
     'force','touch switch','力控 力标定 力控标定 压力标定 力传感器 接触力 荷重元 贴装力 固晶力 校准 load cell');
 
+  add('mes',6,'制造执行系统','MES · Manufacturing execution system',
+    'MES 按工单跟踪批次、物料和机台。进站时核对当前工序与可用设备，出站时记录数量和结果，供下一站和下一班查阅。',
+    '换线异常时，系统把生产批挂起。查看维修工单、首件复核和恢复生产三条记录，区分设备状态和批次状态。',
+    'mes','agv trace','MES 派工 在制品 WIP 进站 出站 工单 交接班','factory/meeting');
+  add('agv',6,'自动导引车','AGV · Automated guided vehicle',
+    '物流调度分配载具、起点和目的站。小车按路线送料，具备自动移载接口的站点还要完成到位、就绪和交接确认。',
+    '看载具 C17。站口被占用时，任务仍在等待。改选人工配送，收料员同样要核对批号与目的站。',
+    'agv','mes trace','AGV 自动搬运 小车 物流 自动上下料 自动导向车 料盒','factory/agv');
+  add('trace',6,'批次追溯','Lot traceability · Genealogy',
+    '沿产品批号反查用了哪批晶圆、框架和胶，也能从指定胶批正向查出受影响的产品。拆批和合批时要保留父子批关系。',
+    '本例把晶圆 W07、框架 LF12、胶 A06 绑到同一生产批。载具 C17 可以再次使用，单看载具号无法确定物料身份。',
+    'mes','mes hold','批次追溯 批号 追溯码 物料履历 lot genealogy 仓库','factory/store');
+  add('hold',6,'隔离与放行','Lot hold / Release',
+    '可疑品先按范围标识、分开存放，并在系统里阻止继续流转。责任人核实影响后按授权决定复测、返工、报废或放行。',
+    'DB-02 恢复生产后，先前偏移的两颗仍需单独处置。修复机台和释放可疑品各有一份依据。',
+    'mes','change trace','隔离 冻结 挂起 放行 QA 质量 hold release','factory/service');
+  add('change',6,'换线与首件','Changeover / First article inspection',
+    '切换产品前先清点旧料、清场，再核对新工单、配方版本和工装。首件依据检验计划确认后，才能按流程扩大生产。',
+    '本例由技术员检查工装，EE 处理版本问题，PE 验证首件，QA 复核。若新旧吸嘴外观相似，核对编号比目测可靠。',
+    'setup','hold magazine','换线 首件 首检 清场 设备工程师 EE PE 技术员 维修','factory/service');
+  add('pilot',6,'工程试验批','Engineering lot · Pilot run',
+    '新材料先在独立工单上试跑。工艺整合工程师协调前后站，记录试片条件、响应和判据，再按变更流程评审。',
+    '工程批 E09 比较旧胶和候选胶。空洞减少后还要看剪切强度、可靠性和后站影响，试片与量产批分开。',
+    'change','hold burn','工程批 试产 换胶 研发 新材料 新工艺 PIE 变更','factory/lab');
+  add('cp',7,'晶圆测试','CP · Circuit probe / Wafer sort',
+    '探针台定位晶圆，探针卡把焊盘接到测试机。测试程序逐项判定，把每个被测位置的结果写入晶圆图。',
+    '教学批的 1,000 个位置中有 980 颗通过。后站还要知道哪 20 个坐标需要跳过。',
+    'cp','map ate','CP 晶圆电测 晶圆级测试 探针台 探针卡 中测 晶测','factory/probe');
+  add('map',7,'晶圆图','Wafer map',
+    '晶圆图把晶圆编号、芯片坐标和分档联系起来。切割后，固晶机据此选择可拾取的位置。',
+    '先核对缺口朝向、坐标原点和行列方向。若图旋转了 180°，通过总数仍然相同，取片位置却可能错了。',
+    'map','cp cut','晶圆图 晶圆地图 wafer-map 映射 坐标 缺口 bin-map','factory/probe');
+  add('burn',7,'老化筛选','Burn-in · BI',
+    '指定订单把器件装入老化板，在受控温度和电偏置下施加应力，让部分潜在早期失效提前暴露。条件和时长由产品计划规定。',
+    '按板号和槽位对应入箱前、出箱后的电测结果。生产筛选与新材料资格验证的目的和判据不同。',
+    'burn','ft pilot','老化测试 老化试验 老化箱 老化板 BI Burn-in 应力 可靠性','factory/burn');
+  add('ate',7,'自动测试设备','ATE · Automatic test equipment',
+    '测试机给待测器件施加电源和输入信号，读取响应并与测试程序的限值比较。晶圆和封装成品使用不同的接触接口。',
+    '同一测项在某个测试座频繁失败，先让测试工程师核查接触与通道，再复核器件本身。',
+    'ate','cp handler','ATE 测试机 自动测试仪 测试工程师 TE DUT','factory/test');
+  add('handler',7,'测试分选机','Test handler',
+    '分选机把封装器件从料盘送入测试座，建立接触，收到测试机的结果后再分料。部分机型还能控制测试温度。',
+    '查看上料盘、测试座和下料盘。料盘位置由搬运机构控制，电性能判断由测试程序给出。',
+    'handler','ate bin','分选机 分料机 handler 测试座 socket 料盘','factory/test');
+  add('bin',7,'分档','Bin · Binning',
+    '程序按结果把器件分到不同档位。软件档可细分失效原因或性能等级，硬件档可对应实际分料去向。映射关系按产品定义。',
+    '图中开路与漏电分别记档，即使都到隔离盘，后续仍能按软件档区分原因。档号仅为示例。',
+    'sort','handler hold','分档 分选 BIN 硬件档 软件档 失效档 hardbin softbin','factory/test');
+  add('ft',7,'成品终测','FT · Final test',
+    '封装后检查器件电参数和功能，覆盖哪些测项、温度和限值由产品规范决定。晶圆测试通过的芯片仍可能在后续工序受损。',
+    '本例老化路线有 962 颗进入终测。首测失败的 12 颗保留记录并分开存放，后续复核结果另记。',
+    'ft','fpy bin','FT 终测 成品测试 最终测试 封装后测试','factory/test');
+  add('fpy',7,'首过良率','FPY · First pass yield',
+    '同一工序中，首次通过的数量除以首次投入的数量。复测或返工后才通过的产品不计入首次通过数。',
+    '以含老化的教学批为例，终测 950 ÷ 962 ≈ 98.75%。若以最初 1,000 个位置为分母，得到的是全程产出比例 95%。',
+    'fpy','ft trace','FPY 首次通过率 一次良率 首测良率 直通率 良率工程师 YE','factory/meeting');
+
   const repeat=(n,draw)=>Array.from({length:n},(_,i)=>draw(i)).join('');
   const path=(d,color='#38558a',width=2,fill='none',attrs='')=>`<path d="${d}" stroke="${color}" stroke-width="${width}" fill="${fill}" ${attrs}/>`;
   const box=(x,y,w,h,fill,r=3,stroke='none')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="1.6"/>`;
@@ -241,8 +312,92 @@
     const dashed='stroke-dasharray="4 4"';
     const film=path('M63 82H144L194 63H226L276 82H357','#1772cc',5);
     const flowpath=path('M58 92H364','#3c83d7',10)+path('M58 91H364','#a1effa',4)+arrow(68,92,39,0)+arrow(321,92,35,0);
+    const red='#b9444e',pale='#f8fcff';
+    const tile=(x,y,w,s,c=navy)=>box(x,y,w,30,pale,6,c)+text(x+w/2,y+20,s,c);
+    const unit=(x,y,s=1)=>at(x,y,repeat(4,k=>box(5+k*9,-5,4,38,gold,1,copper))+box(0,0,42,28,dark,4)+box(5,4,32,19,navy,2)+dot(8,8,2,'#fff'),s);
+    const tray=(x,y,c)=>box(x,y,94,58,silver,5,c)+repeat(6,k=>box(x+7+k%3*28,y+6+Math.floor(k/3)*25,23,19,c,2)+unit(x+10+k%3*28,y+10+Math.floor(k/3)*25,.4));
     let art='';
     switch(key){
+      case 'mes':
+        art=tile(141,9,138,'MES · 批次记录',blue)+repeat(3,i=>{
+          const x=70+i*140;
+          return arrow(174+i*36,43,x-174-i*36,29)+tile(x-53,77,106,['工单下发','进站核对','出站报工'][i])+
+            text(x,134,['产品与路线','设备与配方','数量与分档'][i],green);
+        });
+        break;
+      case 'agv':
+        art=box(19,32,83,81,silver,4,navy)+repeat(3,j=>box(24,38+26*j,73,17,navy,1)+repeat(3,i=>box(27+i*24,40+j*26,19,13,j===1?gold:'#84c4fe',2)))+
+          arrow(108,88,40,0)+box(153,78,103,26,blue,7,navy)+dot(174,106,9,dark)+dot(235,106,9,dark)+
+          box(165,43,77,35,gold,5,copper)+text(204,66,'C17')+text(204,26,'核对载具')+arrow(263,88,37,0,green)+
+          box(306,73,94,14,silver,3,navy)+repeat(6,i=>dot(316+15*i,80,4,navy))+path('M315 89V113M390 89V113',navy,5)+
+          dot(352,48,10,mint,green)+path('M347 48l4 4 6 -8','#fff',2.4)+text(61,137,'备料架')+text(205,137,'自动配送')+text(352,137,'站口就绪',green);
+        break;
+      case 'trace':
+        art=repeat(3,i=>tile(14,8+i*51,112,['晶圆 W07','框架 LF12','胶 A06'][i])+arrow(131,23+i*51,43,51-i*51))+
+          tile(179,59,82,'生产批',blue)+arrow(267,74,38,0)+tray(311,45,green)+text(357,126,'出货批号')+
+          text(219,34,'正向追踪 →',green)+text(219,124,'← 反向追溯',copper);
+        break;
+      case 'hold':
+        art=box(18,28,131,89,'#fff0e8',9,red)+path('M34 46H133M34 65H133',red,1.5,'none',dashed)+
+          unit(42,42,.82)+unit(92,42,.82)+text(84,98,'隔离标识',red)+arrow(154,72,40,0,red)+tile(198,56,82,'授权复核')+
+          arrow(284,69,35,-33,green)+arrow(284,76,35,32,red)+tile(321,15,88,'放行',green)+tile(321,98,88,'继续冻结',red)+text(151,139,'记录处置依据与责任人');
+        break;
+      case 'change':
+        art=at(61,27,head)+path('M35 23L88 73M88 23L35 73',red,3)+
+          arrow(105,49,55,0)+at(206,13,head,1.22)+slab(176,72,62,11)+arrow(252,49,54,0)+
+          box(319,24,67,59,pale,6,green)+path('M332 54l14 14 28 -32',green,5)+
+          text(61,106,'清场退旧')+text(206,106,'上新工装')+text(351,106,'复核首件')+text(208,136,'核对工单、工具与配方版本',copper);
+        break;
+      case 'pilot':
+        art=tile(10,58,100,'工程批 E09')+repeat(2,i=>arrow(115,71,42,i?30:-30)+
+          box(162,17+i*69,110,52,i?'#e4f6f3':'#e9f1fe',5,i?green:blue)+text(217,37+i*69,i?'候选胶':'对照胶')+
+          box(181,55+i*69,72,7,i?mint:gold)+slab(190,43+i*69,54,12)+arrow(277,42+i*69,36,i?-26:26))+
+          text(360,50,'空洞')+text(360,79,'剪切强度')+text(360,108,'可靠性');
+        break;
+      case 'cp':
+        art=box(37,86,184,8,silicon,2,navy)+box(28,94,202,22,silver,4,navy)+box(57,32,147,15,mint,3,green)+
+          repeat(5,i=>path('M'+(70+30*i)+' 48v16l8 18',navy,3)+box(72+i*30,82,14,4,gold,1,copper))+
+          path('M204 39H294V54',blue,3)+tile(266,55,117,'ATE 测量')+arrow(322,90,0,26,green)+text(322,136,'输出晶圆图',green)+
+          text(130,22,'探针卡')+text(130,139,'晶圆与承片台');
+        break;
+      case 'map':{
+        const cell=(a,b)=>box(100+a*14,69+b*14,12,12,(a===1&&b===-2)||(a===-2&&b===1)?red:mint,1);
+        art=dot(106,75,65,'#def1fd',navy)+repeat(81,k=>{
+          const a=k%9-4,b=Math.floor(k/9)-4;return a*a+b*b<=16?cell(a,b):'';
+        })+path('M98 138l8 -8 8 8',navy,2,pale)+label(224,129,'缺口',109,134)+
+          label(237,36,'跳过',120,47,red)+label(237,86,'可拾取',148,75,green)+
+          arrow(306,52,71,0)+arrow(306,52,0,58)+text(390,57,'X')+text(306,129,'Y')+text(338,29,'坐标示例');
+        break;
+      }
+      case 'burn':
+        art=unit(29,50,1.2)+arrow(87,68,41,0)+box(132,8,154,109,silver,6,navy)+box(143,18,103,88,dark,2)+
+          repeat(3,i=>box(148,40+i*28,93,6,mint,2)+repeat(4,j=>box(154+j*22,27+i*28,15,12,gold,1)))+
+          box(255,23,20,27,navy,3)+dot(265,63,5,mint)+dot(265,79,5,gold)+arrow(290,67,36,0)+tile(328,51,81,'复测')+
+          text(53,138,'入箱筛查')+text(209,138,'温度与电偏置',copper)+text(367,138,'关联槽位');
+        break;
+      case 'ate':
+        art=box(22,20,105,108,silver,7,navy)+box(31,30,87,47,dark,4)+path('M38 64H52V43H68V64H84V43H100V64H112','#61ead6',2)+
+          text(75,107,'ATE')+arrow(136,51,128,0)+text(200,36,'施加信号')+arrow(264,95,-128,0,green)+text(200,119,'测量响应',green)+
+          unit(303,52,1.6)+text(337,129,'待测器件');
+        break;
+      case 'handler':
+        art=tray(12,43,blue)+arrow(110,73,32,0)+box(148,16,119,18,silver,4,navy)+at(208,34,head)+unit(187,74)+
+          box(159,107,98,9,navy,2)+arrow(274,73,32,0)+tray(313,43,green)+
+          text(58,135,'上料')+text(208,135,'测试座接触')+text(360,135,'按档下料');
+        break;
+      case 'bin':
+        art=tile(16,57,77,'测试机')+repeat(3,i=>arrow(99,72,49,i*50-50)+tile(153,7+50*i,119,['01 · 通过','12 · 开路','23 · 漏电'][i],i?red:green))+
+          arrow(277,22,40,0,green)+arrow(277,72,40,16,red)+arrow(277,122,40,-18,red)+tile(321,7,88,'通过盘',green)+tile(321,81,88,'隔离盘',red);
+        break;
+      case 'ft':
+        art=tray(19,40,blue)+arrow(120,68,46,0)+unit(178,49,1.36)+arrow(245,62,46,-30,green)+arrow(245,72,46,30,red)+
+          tile(295,14,112,'通过 950',green)+tile(295,88,112,'待查 12',red)+text(66,124,'投入 962')+text(204,124,'首次测试');
+        break;
+      case 'fpy':
+        art=text(210,22,'含老化订单 · 终测投入 962 颗')+box(32,40,356,30,mint,4)+box(383.56,40,4.44,30,red,1)+
+          text(206,60,'首次通过 950 颗','#fff')+path('M385 75v15h-30',red,1.5)+text(308,95,'未过 12 颗',red)+
+          text(210,131,'950 ÷ 962 × 100% ≈ 98.75%',green,19);
+        break;
       case 'carry':
         art=frame+work+label(77,29,'定位夹块',101,50)+label(216,27,'PCB',194,69)+label(342,31,'贴装区',244,60,copper)+text(210,143,'Carry  ·  入料载具');
         break;
@@ -433,6 +588,7 @@
   const normalize=value=>String(value||'').normalize('NFKC').toLowerCase().replace(/[\s\-·/()（）®]/g,'');
   const pageNo=i=>String(i+1).padStart(2,'0');
   const byKey=key=>pages.find(p=>p.key===key);
+  const exactTerm=(p,key)=>[p.key,p.name,p.en,...p.aliases.split(' ')].some(a=>normalize(a)===key);
   const glyph=name=>`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="2" aria-hidden="true">${{
     search:'<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>',
     arrow:'<path d="M4 12h16m-7-7 7 7-7 7"/>',
@@ -448,7 +604,7 @@
     if(previous)previous.remove();
     const key=normalize(initialTerm);
     let current=key&&(
-      pages.find(p=>[p.key,p.name,p.en,...p.aliases.split(' ')].some(a=>normalize(a)===key))||
+      pages.find(p=>exactTerm(p,key))||
       pages.find(p=>normalize(p.name+' '+p.en+' '+p.aliases).includes(key))||
       pages.filter(p=>key.includes(normalize(p.name))).sort((a,b)=>b.name.length-a.name.length)[0]
     )||pages[0];
@@ -465,7 +621,7 @@
         </section>
         <section class="hb-reading" aria-label="词条正文">
           <span class="hb-ribbon" aria-hidden="true"></span>
-          <div class="hb-chapter"><button type="button" data-hb="index" class="hb-mobile">${glyph('list')}目录与搜索</button><span class="hb-desktop">芯片封装实验室</span><small></small></div>
+          <div class="hb-chapter"><button type="button" data-hb="index" class="hb-mobile">${glyph('list')}目录与搜索</button><span class="hb-desktop">曼波封测厂</span><small></small></div>
           <article class="hb-leaf"></article>
           <div class="hb-footer"><a target="_blank" rel="noopener noreferrer"></a>
             <div class="hb-turn"><button type="button" data-hb="prev" aria-label="上一页" title="上一页">${glyph('prev')}</button>
@@ -483,6 +639,11 @@
       const query=normalize(input.value);
       found=pages.filter(p=>(!group||p.group===group)&&
         [p.key,p.name,p.en,p.aliases].some(v=>normalize(v).includes(query)));
+      // ATE, for instance, also occurs inside the English word "material".
+      if(query){
+        found.sort((a,b)=>Number(exactTerm(b,query))-Number(exactTerm(a,query)));
+        if(found.length)current=found[0];
+      }
       for(const tab of root.querySelectorAll('[data-group]')){
         tab.setAttribute('aria-pressed',Number(tab.dataset.group)===group);
       }
@@ -508,7 +669,7 @@
         <p class="hb-observe">${glyph('eye')}<span>${p.observation}</span></p>
         <div class="hb-further">
           <div><span>参阅</span>${p.links.map(k=>`<button type="button" data-link="${k}">${byKey(k).name}</button>`).join('')}</div>
-          <button type="button" class="hb-go" data-hb="visit">${actions[p.key]?.label||'去'+areas[p.station]+'工位'}${glyph('arrow')}</button>
+          <button type="button" class="hb-go" data-hb="visit">${actions[p.key]?.label||(destinations[p.station]?'去'+destinations[p.station]:'去'+areas[p.station]+'工位')}${glyph('arrow')}</button>
         </div>`;
       get('.hb-counter-page').innerHTML=`<strong>${pageNo(p.index)}</strong> / ${pages.length}`;
       leaf.scrollTop=0;

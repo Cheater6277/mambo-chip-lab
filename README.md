@@ -1,17 +1,31 @@
-# 小芯接力站 · 曼波的芯片封测实验室
+# 曼波封测厂网页交互动画
 
-> “曼波，三颗芯片都贴偏了，先加胶吗？”<br>
-> “等一下！三颗都往右偏，刚才是不是换过吸嘴？”
+> “曼波，设备厂商到了，谁去门岗接？”
+> “找栗毛！还有，上一班的老化板别忘了下板复测。”
 
-从一整片晶圆出发，跟着五个工位把一颗裸片装上电路板。你可以转动固晶机、给操作员下指令，也可以拿着一张异常记录，判断该请谁接手。
+早上八点，仓库刚发来一批晶圆。上一批产品还在老化室，固晶机又要换线。你可以跟着曼波先逛全厂，也可以直接接过值班簿。
 
 **[在线体验](https://cheater6277.github.io/mambo-chip-lab/)** · [直达固晶机](https://cheater6277.github.io/mambo-chip-lab/#bonding) · [曼波剧场](https://cheater6277.github.io/mambo-chip-lab/#mambo) · **[下载单文件版](https://raw.githubusercontent.com/Cheater6277/mambo-chip-lab/main/dist/index.html)** · [服务器部署](deploy/README.md) · [标定与术语](relay/标定与术语依据.md) · [设备资料](relay/设备依据-四站.md)
 
-![五个工位用一条线路连接，裸片从切割、固晶、键合、包封走到电气测试](docs/campus.png)
+![曼波封测厂三维全景，沿厂区通道参观门岗、风淋、原料仓、装配、测试和工程区](docs/factory.png)
+
+**[早班值班手册](docs/factory-guide.md)** · [看老化室](https://cheater6277.github.io/mambo-chip-lab/#factory/burn) · [去研发室](https://cheater6277.github.io/mambo-chip-lab/#factory/lab) · [角色动作观察笔记](docs/mambo-study.md)
 
 ## 第一次进厂，从这里开始
 
-直接打开[在线工序地图](https://cheater6277.github.io/mambo-chip-lab/)，或用桌面浏览器打开 [dist/index.html](dist/index.html) 的本地副本。如果 GitHub 显示源码，点文件右上角的 **Download raw file**，保存为 `index.html` 再双击。3D 场景需要 WebGL，首次点击播放后可以听到声音。动画和图解离线可用，查看厂商原文需要联网。
+直接打开[在线封测厂](https://cheater6277.github.io/mambo-chip-lab/)，或用桌面浏览器打开 [dist/index.html](dist/index.html) 的本地副本。如果 GitHub 显示源码，点文件右上角的 **Download raw file**，保存为 `index.html` 再双击。3D 场景需要 WebGL，首次点击播放后可以听到声音。动画和图解离线可用，查看厂商原文需要联网。
+
+1. 点 **跟班巡厂**，听曼波带你逛 16 处现场。也可以拖动厂区、点击建筑，切换自动引导车和人工推车。
+2. 点 **当班任务**，选择常规或指定老化订单。把 DB-02 的换线问题交给设备工程师，复核首件后再生产。别忘了查看上一班留下的 R18 复测任务。
+3. 去 **研发室**，给独立工程批选试验胶。去 **成品测试**，比较接触复核前后样本。用 **组织分工** 找责任人，最后从 **值班簿** 导出交接单。刷新页面会重置模拟进度。
+
+![曼波在交接看板前和两位值班员对照分站损失，右侧可导出交接记录](docs/shift.png)
+
+## 板上芯片的五站接力
+
+厂区模拟预镀引线框架订单。[五站演示](https://cheater6277.github.io/mambo-chip-lab/#campus)单独展示板上芯片，方便看清同一颗芯片如何固定、接线和保护。
+
+![五站接力](docs/campus.png)
 
 1. **先点「封装入门」**，拆开成品的四层截面，看看裸片怎么固定，焊盘怎么引出，胶又保护了哪里。
 2. **用 30 秒看一遍接力**，再试「亲手接力」。把工件交给正确的下一站。留意接完金线以后，哪些位置还需要露在外面。
@@ -45,9 +59,9 @@
 | 包封 | 板上局部覆盖和晶圆或面板级压缩成型 | [TOWA CPM](https://www.towajapan.co.jp/en/products/molding/cpm/) |
 | 电气测试 | 区分板级探针接触、单颗器件测试与搬运分选 | [Advantest M4841](https://www.advantest.com/en/products/component-test-system/test-handler/m4841/) |
 
-术语手册有 **44 个词条**。从 Carry（入料载具）、Material（被贴物料）查到像素当量、工具偏置、力控标定。读到 CoC 时，先看上下文指向 Chip on Carrier 还是 Chip on Chip。
+术语手册有 **58 个词条**，新增厂区和电测两章，可从图解直达现场。从 Carry（入料载具）、Material（被贴物料）查到像素当量、工具偏置、力控标定。读到 CoC 时，先看上下文指向 Chip on Carrier 还是 Chip on Chip。
 
-本课沿用一条板上芯片（COB）教学路线。设备内部布局、时间、信号和阈值经过简化。图中的直排库为演示机构，厂商资料用于对照。现场流程、洁净区着装及设备操作应遵循所在工厂的规范。本项目不连接生产设备。
+五站演示沿用一条板上芯片（COB）教学路线。设备内部布局、时间、信号和阈值经过简化。图中的直排库为演示机构，厂商资料用于对照。现场流程、洁净区着装及设备操作应遵循所在工厂的规范。本项目不连接生产设备。
 
 ## 曼波剧场 · 今天谁带班？
 
@@ -55,24 +69,35 @@
 
 点右上角「曼波剧场」，试试 **曼波摇摆** 的收拳和展臂，或让麦穗踏着 **哈吉米步** 拉长最后一拍。点角色会换动作，可以暂停、旋转，拖动时间轴看嘴型。选好带班人再点「去固晶」，她就会换上无尘服到机台旁。报警时，演出让位给现场观察。
 
-演出节奏参考 B 站的[曼波全身舞](https://www.bilibili.com/video/BV1X84y197B2/)、[东海帝王蜂蜜歌](https://www.bilibili.com/video/BV1hK4y1d7vn/)和[排序演示](https://www.bilibili.com/video/BV1AbWb6JE8w/)，交互灵感来自[排序小剧场](https://sort.umasort.top/?algo=free&n=6&a=3.6.2.5.4.1)。角色用三维几何、关节和动态表情绘制。
+演出节奏参考 B 站的[曼波全身舞](https://www.bilibili.com/video/BV1X84y197B2/)、[东海帝王蜂蜜歌](https://www.bilibili.com/video/BV1hK4y1d7vn/)和[Minimax 演示](https://www.bilibili.com/video/BV1AbWb6JE8w/)，交互灵感来自[排序小剧场](https://sort.umasort.top/?algo=free&n=6&a=3.6.2.5.4.1)。角色用三维几何、关节和动态表情绘制。
+
+连点舞台角色三下，试试能不能接住「芯片雨」。[动作观察笔记](docs/mambo-study.md)记录了静音观看的片段和角色表现选择。
+
+![曼波剧场的星瞳与芯片雨](docs/prize.png)
 
 ### 听声辨工序
 
-在线版和离线版都内置七段曼波 MP3，点击播放就能听。试试在固晶站对比正常贴装和真空泄漏。贴装成功时听到「曼波欧耶」，泄漏时听到「我嘞个豆」，再看真空曲线，找到吸嘴没能抓稳芯片的时刻。角色的嘴型跟着录音音量变化，设备动作另有拟音。
+两个版本都内置 **38 句 [MamboTTS](https://github.com/Tsukimisaka/MamboTTS) 中文解说** 和 **7 段角色短音效**。讲解会随厂区、工单和固晶配方切换。直接打开网站无需安装语音工具或导入音频。点击声波重听，页面右上角可静音。试试在固晶站对比正常贴装和真空泄漏。贴装成功时听到「曼波欧耶」，泄漏时听到「我嘞个豆」，再看真空曲线，找到吸嘴没能抓稳芯片的时刻。角色的嘴型跟着录音音量变化，设备动作另有拟音。
 
 | 文件名 | 出场示例 |
 | --- | --- |
-| 曼波.mp3 | 出发、换嘴、取料 |
-| 曼波欧耶.mp3 | 贴装、测试通过 |
-| 曼波傻笑.mp3 | 星形划胶、接力收尾 |
-| 曼波wow.mp3 | 对位、视觉观察 |
-| 曼波duang.mp3 | 点胶、压合 |
+| 曼波.mp3 | 剧场摇摆、纠正后重试 |
+| 曼波欧耶.mp3 | 成功欢呼、芯片雨 |
+| 曼波傻笑.mp3 | 偷笑、接力收尾 |
+| 曼波wow.mp3 | 吐舌比耶、视觉异常 |
+| 曼波duang.mp3 | 哈吉米步、测高异常 |
 | 曼波我嘞个豆.mp3 | 九点复核、真空泄漏 |
 | 曼波啊米诺斯.mp3 | 吸嘴不匹配、电磁阀异常 |
 
 <details>
 <summary>维护者如何更新内置录音</summary>
+
+更新中文解说时，先启动本地 MamboTTS 服务，按环境替换路径和端口。生成需要 MamboTTS 自带的 Python 运行时与 FFmpeg。脚本按台词缓存音频，可用 `--verify` 在无声环境下逐段核验。脚本和配音表见 [build-narrator.py](tools/build-narrator.py)。
+
+```sh
+python -B -X utf8 tools/build-narrator.py --home E:/Tool/MamboTTS --port 9880
+python -B -X utf8 tools/build-narrator.py --verify
+```
 
 确认拥有录音的使用和分发权限后，将七段 MP3 按上表命名并放入同一目录。安装 Node.js 和 FFmpeg，在项目根目录执行下列命令，将引号中的示例路径替换为素材目录。
 
@@ -83,7 +108,7 @@ node deploy/check.mjs
 node tools/pack-relay.mjs
 ```
 
-第一条命令生成 [内置声库](relay/voice-pack.js)，包含 MP3 数据和驱动口型的音量信息。带 `--public` 时输出 `dist/index.html`，不带参数时输出 `小芯接力站.html`。两种构建使用同一份声库。常规构建直接读取仓库中的声库，无需 FFmpeg 或原始 MP3 文件。
+第一条命令生成 [内置声库](relay/voice-pack.js)，包含 MP3 数据和驱动口型的音量信息。带 `--public` 时输出 `dist/index.html`，不带参数时输出 `曼波封测厂网页交互动画.html`。两种构建使用同一份声库。常规构建直接读取仓库中的声库，无需 FFmpeg 或原始 MP3 文件。
 </details>
 
 ## 部署与开发
@@ -95,6 +120,8 @@ node tools/pack-relay.mjs
 ```sh
 node tools/pack-relay.mjs --public
 node deploy/check.mjs
+node tools/test-factory.cjs
+node tools/test-mambo-reveal.cjs
 node tools/test-relay.cjs
 node tools/test-scores.cjs
 node deploy/check.mjs --serve
@@ -108,6 +135,7 @@ node tools/test-mambo.cjs
 node tools/test-operator.cjs
 ```
 
+- **改厂区**　[岗位与批次](relay/factory-model.js)、[场景](relay/factory-world.js)、[交互](relay/factory.js) 和 [现场拆解](relay/shift-instruments.js) 分开维护。
 - **改工艺**　从 [固晶计算模型](relay/model.js)、[工位机构](relay/bond.js) 和 [其他四站](relay/other-stages.js) 开始。调整动作后检查正播、倒拖和异常复位。
 - **改演出**　[角色与服装](relay/cast.js)、[面部与节奏](relay/mambo.js)、[现场调度](relay/bond-director.js) 和 [声音事件](relay/voice-data.js) 分开维护。
 - **补课程**　[图解与交接单](relay/evidence.js) 和 [术语手册](relay/handbook.js) 保存技术内容与原始资料链接。[海报工作台](tools/relay-review/posters.html) 和 [角色合影](tools/relay-review/team.html) 可在本地重新渲染本页插图。
