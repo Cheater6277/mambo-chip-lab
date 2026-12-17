@@ -81,9 +81,12 @@ for(const path of ['logo.svg','xiaoxin.png','happy.png']){
 }
 assert(!/data:audio\/wav;base64,[a-z0-9+/]{30}/i.test(html),'Unexpected recording');
 const guide=JSON.parse(readSource(new URL('narrator-pack.js',entry)).trim().slice('window.FACTORY_LINES='.length,-1));
+const dialogue=JSON.parse(readSource(new URL('dialogue-pack.js',entry)).trim().slice('window.WALK_LINES='.length,-1));
+const voices=Object.values(dialogue);
+assert(voices.length===20 && voices.every(v=>v.text&&v.duration>0&&v.levels.length&&html.includes(v.url)));
 const count=Object.keys(guide).length;
 assert(count>=38 && Object.values(guide).every(v=>v.text&&v.duration>0&&v.levels.length&&html.includes(v.url)));
-assert.equal((html.match(/data:audio\/mpeg;base64,[a-z0-9+/]{30}/gi)??[]).length,7+count,'Missing MamboTTS or MamboAudio');
+assert.equal((html.match(/data:audio\/mpeg;base64,[a-z0-9+/]{30}/gi)??[]).length,7+count+voices.length,'Missing MamboTTS or MamboAudio');
 if(published){
   assert(!/voice-local\.js|[A-Z]:[\\/]Users[\\/]|[A-Z]:[\\/]Tool[\\/]/i.test(html),'Local-only resource in public release');
   mkdirSync(new URL('.',output),{recursive:true});
@@ -91,4 +94,4 @@ if(published){
 }
 assert(!/(?:mambo|bond)-voice\/\w+\.wav|voice\/reference\.mp3|试听样本/.test(html),'Check speech assets before release');
 writeFileSync(output,html,'utf8');
-console.log((published?'dist/index.html':'曼波封测厂网页交互动画.html')+' · '+Buffer.byteLength(html)+' bytes · '+scripts.length+' scripts parsed · '+styleFiles.length+' styles · '+images.size+' images · '+count+' guide + 7 MP3 · MIT license included');
+console.log((published?'dist/index.html':'曼波封测厂网页交互动画.html')+' · '+Buffer.byteLength(html)+' bytes · '+scripts.length+' scripts parsed · '+styleFiles.length+' styles · '+images.size+' images · '+count+' guide + '+voices.length+' dialogue + 7 MP3 · MIT license included');

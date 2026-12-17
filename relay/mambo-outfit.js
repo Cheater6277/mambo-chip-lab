@@ -371,6 +371,13 @@ scope.makeMamboOutfit=function(parent,opts={}){
     }
   }
   pose();
-  return {root,pose};
+  function reach(s,point,blend){
+    const {side,top,elbow,hand}=arms.find(arm=>arm.s===s);
+    w.copy(hand.position).lerp(d.copy(point).sub(side.position),blend);
+    e.copy(elbow.position).lerp(d.copy(w).multiplyScalar(.48).add(new V(s*11,-27,4)),blend);
+    link(top,zero,e,56);link(elbow,e,w,64);
+    hand.position.copy(w);hand.quaternion.setFromUnitVectors(axis,h.set(.06*s,.07,1).normalize());
+  }
+  return {root,pose,legs,arms,reach};
 };
 })(typeof window==='undefined'?globalThis:window);

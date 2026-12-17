@@ -13,12 +13,14 @@
 <link rel="stylesheet" href="mambo.css">
 <link rel="stylesheet" href="operator.css">
 <link rel="stylesheet" href="factory.css">
+<link rel="stylesheet" href="walk.css">
 </head>
 <body>
 <header class="mast">
  <div class="page">
   <div class="brand"><img alt="" src="../assets/logo.svg">曼波封测厂<span>网页交互动画</span></div>
   <nav aria-label="主导航">
+   <button id="walkHome" data-i="video">跟班进厂</button>
    <button id="factoryHome" data-i="map">厂区总览</button>
    <button id="map" data-i="cube">五站演示</button>
    <button id="lab" data-i="pulse">固晶工位</button>
@@ -27,6 +29,7 @@
   <div class="right-head"><button id="theaterButton" title="旋转查看模型、试听人物音效"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#8866ca" d="M4 16Q2 11 6 4q6 3 7 7h7q2-6 7-7 2 6 0 12l2 6c-1 9-24 10-26 0Z"/><ellipse cx="16" cy="19.5" rx="9" ry="7.5" fill="#ffe6c6"/><path d="M6 20Q6 9 20 12q-3 5-14 8" fill="#ba7772"/><path d="M12 19v2m8-2v2" stroke="#483042" stroke-width="2.6" stroke-linecap="round"/><path d="M18 23q-2 3-4 0" fill="#e28581"/></svg>曼波剧场</button><button id="sound" aria-label="关闭声音" title="关闭声音" data-i="sound"></button><button id="help" data-i="help" aria-label="操作指南"><span>操作指南</span></button></div>
  </div>
 </header>
+<main id="walk" class="page" hidden aria-label="跟曼波进厂"></main>
 <main id="factory" class="page" hidden></main>
 <main class="page layout" id="stationLayout">
 
@@ -179,6 +182,7 @@
 <script src="voice-data.js"></script>
 <script src="voice-pack.js"></script>
 <script src="narrator-pack.js"></script>
+<script src="dialogue-pack.js"></script>
 <script src="scores.js"></script>
 <script src="factory-model.js"></script>
 <script src="factory-world.js"></script>
@@ -187,6 +191,13 @@
 <script src="handbook.js"></script>
 <script src="calibration.js"></script>
 <script src="evidence.js"></script>
+<script src="walk-plan.js"></script>
+<script src="walk-kit.js"></script>
+<script src="walk-entry.js"></script>
+<script src="walk-line.js"></script>
+<script src="walk-cast.js"></script>
+<script src="walk-world.js"></script>
+<script src="walk.js"></script>
 <script src="ui.js"></script>
 <script src="mambo-stage.js"></script>
 </body>

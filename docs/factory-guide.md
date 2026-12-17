@@ -1,10 +1,12 @@
 # 曼波封测厂 · 早班值班手册
 
-[厂区总览](https://cheater6277.github.io/mambo-chip-lab/)　[老化室](https://cheater6277.github.io/mambo-chip-lab/#factory/burn)　[换线维修](https://cheater6277.github.io/mambo-chip-lab/#factory/service)　[工程试验](https://cheater6277.github.io/mambo-chip-lab/#factory/lab)
+[跟班进厂](https://cheater6277.github.io/mambo-chip-lab/#walk)　[厂区总览](https://cheater6277.github.io/mambo-chip-lab/#factory)　[老化室](https://cheater6277.github.io/mambo-chip-lab/#factory/burn)　[换线维修](https://cheater6277.github.io/mambo-chip-lab/#factory/service)　[工程试验](https://cheater6277.github.io/mambo-chip-lab/#factory/lab)
 
 ## 新人先跟班
 
-先点「跟班巡厂」。镜头依次走近 16 处现场，点击「下一站」可以跳过正在讲解的区域。也能从建筑标签或厂区索引进入。设备原理可从现场卡里的链接继续查看。厂区只画教学用的示意机构。人员、停机时间、良率、设备编号、载具号、班表和区域布置均为模拟数据。
+首页的「跟班进厂」用近景讲一个送引线框架和处理真空报警的故事。可以连续跟拍，也可以切换「亲手操作」点现场目标。这里的 07 批和下方厂区工单分别模拟，不互相改写数量。风淋和设备处置时长已压缩，现场须按适用的厂内规范操作。
+
+想看全部 16 个区域，先打开「厂区总览」再点「跟班巡厂」。镜头依次走近 16 处现场，点击「下一站」可以跳过正在讲解的区域。也能从建筑标签或厂区索引进入。设备原理可从现场卡里的链接继续查看。厂区只画教学用的示意机构。人员、停机时间、良率、设备编号、载具号、班表和区域布置均为模拟数据。
 
 「当班任务」负责改变工单状态。参观、切镜头和查资料不会让产品自动过站。工单保存在当前页面，刷新后从头开始。要留档，在「值班簿」里导出交接单。
 

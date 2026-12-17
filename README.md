@@ -3,9 +3,23 @@
 > “曼波，设备厂商到了，谁去门岗接？”
 > “找栗毛！还有，上一班的老化板别忘了下板复测。”
 
-早上八点，仓库刚发来一批晶圆。上一批产品还在老化室，固晶机又要换线。你可以跟着曼波先逛全厂，也可以直接接过值班簿。
+早上八点，曼波在闸机前掏出工牌。穿好无尘服，转身过风淋，刚走到固晶机旁，红灯亮了。技术员、设备工程师和工艺工程师怎样把这批料接回来？
 
 **[在线体验](https://cheater6277.github.io/mambo-chip-lab/)** · [直达固晶机](https://cheater6277.github.io/mambo-chip-lab/#bonding) · [曼波剧场](https://cheater6277.github.io/mambo-chip-lab/#mambo) · **[下载单文件版](https://raw.githubusercontent.com/Cheater6277/mambo-chip-lab/main/dist/index.html)** · [服务器部署](deploy/README.md) · [标定与术语](relay/标定与术语依据.md) · [设备资料](relay/设备依据-四站.md)
+
+![跟曼波进厂，早班门禁](docs/walk.png)
+
+## 一起上早班
+
+打开首页，点 **开始跟拍**。102 秒的故事从门岗开始，经过更衣柜和双门互锁风淋室，跟随 AGV 到 DB-02。蓝盒装着引线框架，橙盒是机台上一批用完的空盒。红灯亮起后，跟着三位值班员看真空曲线、换嘴试吸和首件签核。
+
+选 **亲手操作**，在画面里刷卡、换装、确认风淋、呼叫送料车、确认移载、挂起批次、执行换嘴、签核首件。拖动画面可环看，滚轮可缩放，下一镜恢复跟拍。下方九个章节和进度条都能回看。
+
+![复机后，曼波和技术员、EE、PE 当面交接](docs/walk-team.png)
+
+## 再去看全厂
+
+[打开厂区总览](https://cheater6277.github.io/mambo-chip-lab/#factory) 后，可以自由分配模拟工单。跟拍故事用于演示到场顺序与职责，独立于值班簿。镜头采用剖面和时间压缩，角色服饰、报警处置与放行权限均为教学示例。
 
 ![曼波封测厂三维全景，沿厂区通道参观门岗、风淋、原料仓、装配、测试和工程区](docs/factory.png)
 
@@ -15,7 +29,7 @@
 
 直接打开[在线封测厂](https://cheater6277.github.io/mambo-chip-lab/)，或用桌面浏览器打开 [dist/index.html](dist/index.html) 的本地副本。如果 GitHub 显示源码，点文件右上角的 **Download raw file**，保存为 `index.html` 再双击。3D 场景需要 WebGL，首次点击播放后可以听到声音。动画和图解离线可用，查看厂商原文需要联网。
 
-1. 点 **跟班巡厂**，听曼波带你逛 16 处现场。也可以拖动厂区、点击建筑，切换自动引导车和人工推车。
+1. 在 **厂区总览** 点 **跟班巡厂**，听曼波带你逛 16 处现场。也可以拖动厂区、点击建筑，切换自动引导车和人工推车。
 2. 点 **当班任务**，选择常规或指定老化订单。把 DB-02 的换线问题交给设备工程师，复核首件后再生产。别忘了查看上一班留下的 R18 复测任务。
 3. 去 **研发室**，给独立工程批选试验胶。去 **成品测试**，比较接触复核前后样本。用 **组织分工** 找责任人，最后从 **值班簿** 导出交接单。刷新页面会重置模拟进度。
 
@@ -77,7 +91,7 @@
 
 ### 听声辨工序
 
-两个版本都内置 **38 句 [MamboTTS](https://github.com/Tsukimisaka/MamboTTS) 中文解说** 和 **7 段角色短音效**。讲解会随厂区、工单和固晶配方切换。直接打开网站无需安装语音工具或导入音频。点击声波重听，页面右上角可静音。试试在固晶站对比正常贴装和真空泄漏。贴装成功时听到「曼波欧耶」，泄漏时听到「我嘞个豆」，再看真空曲线，找到吸嘴没能抓稳芯片的时刻。角色的嘴型跟着录音音量变化，设备动作另有拟音。
+两个版本都内置 **20 句早班现场对白**、**38 句 [MamboTTS](https://github.com/Tsukimisaka/MamboTTS) 中文解说** 和 **7 段角色短音效**。讲解会随厂区、工单和固晶配方切换。直接打开网站无需安装语音工具或导入音频。点击声波重听，页面右上角可静音。试试在固晶站对比正常贴装和真空泄漏。贴装成功时听到「曼波欧耶」，泄漏时听到「我嘞个豆」，再看真空曲线，找到吸嘴没能抓稳芯片的时刻。角色的嘴型跟着录音音量变化，设备动作另有拟音。
 
 | 文件名 | 出场示例 |
 | --- | --- |
@@ -97,6 +111,8 @@
 ```sh
 python -B -X utf8 tools/build-narrator.py --home E:/Tool/MamboTTS --port 9880
 python -B -X utf8 tools/build-narrator.py --verify
+python -B -X utf8 tools/build-dialogue.py --home E:/Tool/MamboTTS --port 9880
+python -B -X utf8 tools/build-dialogue.py --verify
 ```
 
 确认拥有录音的使用和分发权限后，将七段 MP3 按上表命名并放入同一目录。安装 Node.js 和 FFmpeg，在项目根目录执行下列命令，将引号中的示例路径替换为素材目录。
@@ -120,6 +136,7 @@ node tools/pack-relay.mjs
 ```sh
 node tools/pack-relay.mjs --public
 node deploy/check.mjs
+node tools/test-walk.cjs
 node tools/test-factory.cjs
 node tools/test-mambo-reveal.cjs
 node tools/test-relay.cjs
@@ -135,6 +152,7 @@ node tools/test-mambo.cjs
 node tools/test-operator.cjs
 ```
 
+- **改跟拍**　[时间与走位](relay/walk-plan.js)、[入口](relay/walk-entry.js)、[车间](relay/walk-line.js)、[角色](relay/walk-cast.js)、[分镜](relay/walk-world.js)、[交互](relay/walk.js) 和 [对白生成](tools/build-dialogue.py) 共用时间轴。
 - **改厂区**　[岗位与批次](relay/factory-model.js)、[场景](relay/factory-world.js)、[交互](relay/factory.js) 和 [现场拆解](relay/shift-instruments.js) 分开维护。
 - **改工艺**　从 [固晶计算模型](relay/model.js)、[工位机构](relay/bond.js) 和 [其他四站](relay/other-stages.js) 开始。调整动作后检查正播、倒拖和异常复位。
 - **改演出**　[角色与服装](relay/cast.js)、[面部与节奏](relay/mambo.js)、[现场调度](relay/bond-director.js) 和 [声音事件](relay/voice-data.js) 分开维护。

@@ -2,7 +2,7 @@
 
 ## 线上成品
 
-[打开已部署的厂区总览](https://cheater6277.github.io/mambo-chip-lab/) · [直接进入固晶工位](https://cheater6277.github.io/mambo-chip-lab/#bonding) · [试听剧场音效](https://cheater6277.github.io/mambo-chip-lab/#mambo)
+[打开跟班进厂](https://cheater6277.github.io/mambo-chip-lab/) · [直接进入固晶工位](https://cheater6277.github.io/mambo-chip-lab/#bonding) · [试听剧场音效](https://cheater6277.github.io/mambo-chip-lab/#mambo)
 
 ![曼波在侧台操作固晶机，右下角为针尖划胶特写](../docs/bonder.png)
 
@@ -10,7 +10,7 @@
 
 > “曼波，准备好了吗？” “欧耶！” 链接末尾加上 `#bonding`，大家就在固晶机旁集合。
 
-网页、Three.js、图片、样式、38 句曼波中文解说和 7 段原声 都在 `dist/index.html` 里。点击播放即可听到角色配音和设备拟音。服务器只负责送出静态文件，无需数据库、Node 服务或音频接口。
+网页、Three.js、图片、样式、20 句现场对白、38 句曼波中文解说和 7 段原声 都在 `dist/index.html` 里。点击播放即可听到角色配音和设备拟音。服务器只负责送出静态文件，无需数据库、Node 服务或音频接口。
 
 [静态托管](#静态空间或对象存储) · [GitHub Pages](#github-pages) · [Docker Compose](#docker-compose) · [Nginx](#已有-nginx-服务器) · [检查与回退](#上线验收与回退)
 
@@ -22,7 +22,7 @@
 node deploy/check.mjs --serve
 ```
 
-打开 [厂区总览](http://127.0.0.1:4173/) 和 [子目录下的固晶机](http://127.0.0.1:4173/mambo-chip-lab/#bonding)。两个地址应该都能显示 3D 场景。点播放，切换一次工位，再刷新页面。按 Ctrl+C 停止预览。端口被占用时可以指定 `--serve 4174`。
+打开 [跟班进厂](http://127.0.0.1:4173/) 和 [子目录下的固晶机](http://127.0.0.1:4173/mambo-chip-lab/#bonding)。两个地址应该都能显示 3D 场景。点播放，切换一次工位，再刷新页面。按 Ctrl+C 停止预览。端口被占用时可以指定 `--serve 4174`。
 
 改过源码时，先停止预览，再重新构建和检查。
 
@@ -31,7 +31,7 @@ node tools/pack-relay.mjs --public
 node deploy/check.mjs
 ```
 
-检查脚本会核对公开标记、文件清单和内联资源，确认 38 句解说的口型帧、时长及 7 段短声效都完整，并检查音频唯一性，再临时启动本机服务测试两种路径。它会输出 SHA-256，便于对照发布版本。单独保留同级的 `dist/` 和 `deploy/` 就能运行检查。浏览器里的动画、声音和交互仍需实际体验。
+检查脚本会核对公开标记、文件清单和内联资源，确认 20 句对白、38 句解说的口型帧、时长及 7 段短声效都完整，并检查音频唯一性，再临时启动本机服务测试两种路径。它会输出 SHA-256，便于对照发布版本。单独保留同级的 `dist/` 和 `deploy/` 就能运行检查。浏览器里的动画、声音和交互仍需实际体验。
 
 **只发布 `dist/` 里面的 `index.html` 和空文件 `.nojekyll`。** 无需另传音频。直接运行 `node tools/pack-relay.mjs` 会在仓库根目录生成 `曼波封测厂网页交互动画.html`，与部署版使用同一份内置声库。需要更换录音时，请先确认使用与分发权限，再按[维护说明](../README.md#听声辨工序)更新声库。
 

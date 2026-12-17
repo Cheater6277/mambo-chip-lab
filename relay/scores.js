@@ -2,6 +2,11 @@ function makeScore(){
   let ac,current,voice=null,enabled=true,actor=0,noise,lineTimer;
   const sources=new Set(),lines=window.FACTORY_LINES||{};
   const bank=MAMBO_BANK;
+  for(const [id,line] of Object.entries(window.WALK_LINES||{})){
+    const key='walk_'+id;
+    bank.urls[key]=line.url;bank.starts[key]=0;bank.levels[key]=line.levels;
+    bank.lengths[key]=line.duration;bank.volumes[key]=.92;bank.labels[key]=line.text;
+  }
   const caption=document.getElementById('narration');
   for(const [id,line] of Object.entries(lines)){
     const key='guide_'+id;
@@ -182,7 +187,16 @@ function makeScore(){
     document.getElementById('shout').classList.remove('shouting');
     hit(659,659,221);hit(988,988,318,.045,'sine',.094);
   }
+  function dialogue(id,index,offset=0){
+    const key='walk_'+id;
+    if(!enabled||!bank.urls[key]||offset>=bank.lengths[key])return;
+    if(!clips.has(key))register(key);
+    speak(key,index,true).catch(()=>{});
+    if(offset>.04)voice.currentTime=offset;
+  }
   function fx(k){
+    if(k==='trip'){hit(1040,948,188,.038,'triangle');hit(1040,948,180,.031,'triangle',.28)}
+    if(k==='breeze')for(let i=0;i<5;i++)air(930+i*30,1530,908,.033,i*.72);
     if(k==='step'){hit(226,81,88,.049,'triangle');hit(478,187,42,.024,'sine',.018)}
     if(k==='click'){hit(1330,210,82,.073,'triangle');hit(1190,550,89,.06,'sine',.086)}
     if(k==='focus'){hit(1540,1400,93,.026);hit(2080,2000,100,.024,'sine',.075)}
@@ -258,5 +272,5 @@ function makeScore(){
   document.addEventListener('keydown',unlock);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
   window.factorySpeech=window.mamboSpeech;
-  return {fx,cross,speak,narrate,fault,wrong,correct,unlock,silence,stop,speech,label,get enabled(){return enabled},toggle(){enabled=!enabled;if(enabled)unlock();else silence();return enabled}};
+  return {fx,cross,speak,narrate,dialogue,fault,wrong,correct,unlock,silence,stop,speech,label,get enabled(){return enabled},toggle(){enabled=!enabled;if(enabled)unlock();else silence();return enabled}};
 }

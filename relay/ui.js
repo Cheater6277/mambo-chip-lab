@@ -72,6 +72,7 @@ const routeIds=['dicing','bonding','wire','encap','test'];
 const stationTerm=()=>data.id==='encap'?'包封保护':data.name;
 const score=makeScore(),home=()=>stationId==='campus';
 const factory=makeFactoryApp({score,enter,icon,panel});
+const walk=makeWalkApp({score,icon});
 const colors=['#2573ed','#059d83','#d77810','#814edd','#d94686'];
 const crew=['小芯','曼波','麦穗','紫苏','桃乐'];
 const onDuty=()=>window.dutyName||'曼波';
@@ -431,7 +432,7 @@ function drawStation(now){
   return true;
 }
 function frameLoop(now){
-  if(!factory.visible()&&!$('panel').open&&document.visibilityState==='visible'){
+  if(!walk.visible()&&!factory.visible()&&!$('panel').open&&document.visibilityState==='visible'){
     if(playing){
       const manual=bonding()&&handsOn,prior=t,goal=manual?BondCues.nextGate(t):home()&&race?correct*6:data.duration;
       const speed=Number($('speed').value);
@@ -453,8 +454,9 @@ function applyConfig(rebuild=true,second=0){
 }
 function enter(id,animate=true,writeHash=true){
   if($('panel').open)$('panel').close();
-  const fromFactory=factory.visible();
-  if(fromFactory)factory.hide();
+  const fromFactory=factory.visible()||walk.visible();
+  if(walk.visible())walk.hide();
+  if(factory.visible())factory.hide();
   if(stationId===id&&!fromFactory)return;
   score.stop();quietUntil=0;$('shout').classList.remove('shouting');
   const celebrate=stationId==='test'&&t>=data.duration&&id==='campus';
@@ -598,15 +600,18 @@ $('expand').onclick=()=>{
 };
 $('sound').onclick=()=>{
   const on=score.toggle();$('sound').innerHTML=icon(on?'sound':'mute');
-  factory.sound(on);
+  factory.sound(on);walk.sound(on);
   $('sound').title=on?'关闭声音':'开启声音';$('sound').setAttribute('aria-label',$('sound').title);
 };
+$('walkHome').onclick=()=>{if(walk.visible())walk.restart();else location.hash='walk'};
 $('factoryHome').onclick=()=>{if(factory.visible()){factory.resetView();return}location.hash='factory'};
-$('lab').onclick=()=>factory.visible()?enter('bonding'):home()?enter(lastStation):bonding()?$('cueCam').click():changeView('work');
-$('map').onclick=$('allStations').onclick=()=>factory.visible()?enter('campus'):home()?newRace(false):enter('campus');
+$('lab').onclick=()=>factory.visible()||walk.visible()?enter('bonding'):home()?enter(lastStation):bonding()?$('cueCam').click():changeView('work');
+$('map').onclick=$('allStations').onclick=()=>factory.visible()||walk.visible()?enter('campus'):home()?newRace(false):enter('campus');
 function cleanup(){clean?.();clean=null;$('content').replaceChildren()}
 function panel(title,mini=false){
-  if(factory.visible()){factory.interrupt();score.stop()}else pause();cleanup();
+  if(walk.visible())walk.pause();
+  else if(factory.visible()){factory.interrupt();score.stop()}else pause();
+  cleanup();
   $('panel').classList.toggle('mini',mini);$('panelHeading').textContent=title;
   if(!$('panel').open)$('panel').showModal();
   $('panel').scrollTop=0;
@@ -653,7 +658,7 @@ function visitTerm(id,key){
   if(innerWidth<=980)$('player').scrollIntoView({block:'start'});
 }
 function book(term=''){clean=makeHandbook(panel('术语手册'),term,visitTerm,demoLinks)}
-$('book').onclick=()=>book(factory.visible()?'mes':home()?'cut':stationTerm());$('guide').onclick=()=>book(stationTerm());
+$('book').onclick=()=>book(walk.visible()?'agv':factory.visible()?'mes':home()?'cut':stationTerm());$('guide').onclick=()=>book(stationTerm());
 $('dismiss').onclick=()=>$('panel').close();
 $('panel').onclose=()=>{if(!$('panel').open)cleanup()};
 $('panel').onclick=e=>{
@@ -716,9 +721,10 @@ $('primer').onclick=()=>{
 };
 $('help').onclick=()=>{
   panel('操作指南',true).innerHTML=`<div class="article">
+    <h3>跟曼波进厂</h3><p>点「跟曼波进厂」从门岗出发。默认连续跟拍，切换「亲手操作」后，点读卡器、衣柜或机台上的提示就能继续。拖动画面可以环看，切镜后恢复跟拍。进度条可回看对白，点击章节可直接去现场。报警处理为压缩演示，实际维护按厂内规程执行。</p>
     <h3>带一颗裸片跑完五站</h3><p>「看接力」让小队自动演示。切到「亲手接力」，把工件拖到正确的工位，或点设备和站牌。完成当前动作后再交给下一位。地图上的「交接班」会给出五份工位记录，试着找对接手的岗位和排查依据。</p>
     <h3>跟着机构看动作</h3><p>地图上点击工位可进入设备。用「动作跟拍」看微小动作，拖动旋转，滚轮或双指缩放。点标注查手册，点设备名对照实机和练习交接。空格播放或暂停，左右键切步骤。</p>
-    <h3>跟班进厂</h3><p>厂区总览里点建筑查看工作细节，点「跟班巡厂」自动切换讲解。点击「当班任务」处理一批产品，去「值班簿」看损失和交接记录。在工单中可切换搬运方式和筛选路线。工序时间是教学节奏。</p>
+    <h3>厂区总览</h3><p>厂区总览里点建筑查看工作细节，点「跟班巡厂」自动切换讲解。点击「当班任务」处理一批产品，去「值班簿」看损失和交接记录。在工单中可切换搬运方式和筛选路线。工序时间是教学节奏。</p>
     <h3>试试标定和排障</h3><p>进入固晶，切换标准片间距、板面或探头，看看复核结果。选「换料」看换嘴和取料，选「排障」复现一次故障，根据现场读数选择解决方法。</p>
     <h3>模型范围</h3><p>厂区演示有引脚封装工单，五站演示单独采用板上芯片（COB）路线。五站间的接力和转运是比喻。标定作为准备课单独演示，实际设备按换型、换具或维护情况决定复核项目。所有信号、时间、尺寸与阈值均为教学样例，不能用作实机操作参数。</p>
     <h3>跟值班员开机</h3><p>在「曼波剧场」挑选队员，点「去固晶」让她上岗。点值班员或机身左侧的控制台开始、暂停。「协作跟拍」在操作员和机构之间切镜，「整机联动」能连续看到她的操作。报警时，她会就地核对屏幕，或绕过控制台到观察窗前检查。窗下的琥珀灯指示排查区域。点「重看反应」可以重听语音、观察手势。开启「逐步确认」可以在换嘴、点胶、取料和贴装前亲自下指令。选标准裸片后，点「星形划胶」切换胶路。</p>
@@ -753,7 +759,7 @@ document.addEventListener('click',e=>{
   }
 });
 document.addEventListener('keydown',e=>{
-  if(factory.visible()||$('panel').open||e.altKey||e.ctrlKey||e.metaKey||e.defaultPrevented)return;
+  if(walk.visible()||factory.visible()||$('panel').open||e.altKey||e.ctrlKey||e.metaKey||e.defaultPrevented)return;
   if(e.key==='Escape'&&document.body.classList.contains('focused')){$('expand').click();return}
   if(e.target.closest('input,select'))return;
   if(e.code==='Space'&&!e.target.closest('button')){e.preventDefault();$('play').click()}
@@ -762,10 +768,15 @@ document.addEventListener('keydown',e=>{
 });
 function route(animate=true){
   const id=location.hash.slice(1);
-  if(!id||id==='factory'||id.startsWith('factory/')){
+  if(!id||id==='walk'||id==='factory'||id.startsWith('factory/')){
     if($('panel').open)$('panel').close();
     if(playing)pause();
     if(document.body.classList.contains('focused'))$('expand').click();
+    if(!id||id==='walk'){
+      if(factory.visible())factory.hide();
+      walk.show();return;
+    }
+    if(walk.visible())walk.hide();
     factory.show(id.split('/')[1]);return;
   }
   enter(routeIds.includes(id)?id:'campus',animate,false);

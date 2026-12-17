@@ -64,5 +64,9 @@ node_modules/
 !/docs/shift.png
 !/docs/prize.png
 !/tools/build-narrator.py
+!/tools/build-dialogue.py
+!/tools/test-walk.cjs
+!/docs/walk.png
+!/docs/walk-team.png
 !/tools/test-factory.cjs
 !/tools/test-mambo-reveal.cjs

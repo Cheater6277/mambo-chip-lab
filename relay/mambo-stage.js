@@ -224,7 +224,7 @@ function theater(){
     window.dutyIndex=suit===0?5:suit-1;
     window.dutyName=roster[suit];
     $('panel').close();cleanup();
-    if(!bonding())enter('bonding');
+    if(!bonding()||walk.visible()||factory.visible())enter('bonding');
     else {world?.mount(data,cfg);changeView('shell',true);setTime(t,true)}
     score.fx('pop');
   };

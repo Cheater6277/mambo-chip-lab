@@ -18,6 +18,12 @@ function checkVoicePack(html) {
   const clips = JSON.parse(packs[0][1]);
   assert.deepEqual(Object.keys(clips).sort(), ids.slice().sort(), '曼波声库的七个声音标识不完整');
   const guide=JSON.parse(html.match(/window\.FACTORY_LINES=(\{[^\n]+\});/)?.[1]??'{}');
+  const dialogue=JSON.parse(html.match(/window\.WALK_LINES=(\{[^\n]+\});/)?.[1]??'{}');
+  for(const key of 'hello card pass gown shower wind call send loaded dock in out fault hold check fix ok first release done'.split(' ')){
+    const d=dialogue[key],id='walk_'+key;
+    assert(d?.text&&d.duration>0&&Math.abs(d.levels.length-d.duration*30)<2&&d.levels.some(x=>x>40),key+' 现场对白缺失');
+    ids.push(id);clips[id]=d;
+  }
   const keys='gate clean store agv probe dice bond wire mold finish burn test ship service lab meeting swap cal glue pick press alarm gel trace force height align inspect cobwire encap boardtest flatpick manual relay0 relay1 relay2 relay3 relay4'.split(' ');
   for(const k of keys){
     const r=guide[k];
@@ -108,7 +114,7 @@ async function run() {
   assert(!extra.length && (!mode || mode === '--serve' || (mode === '--url' && value)),
     '用法 node deploy/check.mjs [--serve [端口] | --url 完整网址]');
   const bytes = readPublicPage(), digest = hash(bytes);
-  console.log('通过 · 曼波工厂解说和七段独立原声');
+  console.log('通过 · 20 句现场对白、38 段工厂解说和七段独立原声');
   console.log('公开构建', bytes.length, 'bytes · SHA-256', digest);
   if (mode === '--url') {
     const url = new URL(value);

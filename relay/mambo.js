@@ -647,7 +647,7 @@ function makeMambo(parent,opts={}){
     if(!deferFace)art?.draw(expr,eyeX,eyeY);
   }
   pose(0,'reference',1);
-  return {root,pose,head:pivot,expression:(name,x,y)=>art?.draw(name,x,y)};
+  return {root,pose,outfit,head:pivot,expression:(name,x,y)=>art?.draw(name,x,y)};
 }
 scope.makeMambo=makeMambo;
 })(typeof window==='undefined'?globalThis:window);
