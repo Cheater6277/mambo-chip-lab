@@ -123,6 +123,24 @@ scope.makeWalkLine=function(kit){
     box(floor,x,.012,0,.085,.002,.085,night);
   }
 
+  // A recessed dispatch bay between storage and the next machine keeps
+  // hands, hoods and boots out of the material-transfer aisle.
+  box(floor,17.04,.0025,-1.59,1.394,.004,1.44,teal);
+  box(floor,17.04,.0055,-1.59,1.318,.002,1.35,0xa5d9dc);
+  for(const d of [-1,1])box(floor,17.04+d*.523,.007,-1.005,.202,.002,.051,clean);
+  box(floor,17.04,1.116,-2.72,1.415,2.23,.121,pearl,.048);
+  box(floor,17.04,.158,-2.631,1.396,.316,.075,steel);
+  sign(floor,'发料复核   /   01',17.04,1.965,-2.653,1.287,.29,'#087d7c',white);
+  for(let i=0;i<5;i++){
+    const x=16.637+i*.2;
+    box(floor,x,.772,-2.653,.088,.694,.018,0x9ac5d3);
+  }
+  // The AGV clears the zebra crossing before technicians enter the bay.
+  // These are floor markings, not a substitute for an actual traffic interlock.
+  for(const x of [24.61,25.62,26.63,27.64]){
+    for(let j=0;j<5;j++)box(floor,x,.007,-.495+.2475*j,.675,.003,.121,0x92b2ca);
+  }
+
   // Neighbouring assembly cells leave a clear sightline down the aisle.
   function adjacent(x,z,yaw,style){
     const p=group(floor,x,0,z);
@@ -155,7 +173,7 @@ scope.makeWalkLine=function(kit){
     for(let k=-1;k<=1;k++)box(p,1.018+.1*k,1.461,.739,.066,.13+.058*k,.018,cyan);
     shadow(room,x,z,3.65,2.94);
   }
-  for(const x of [17.44,19.96,28.75,31.34,33.91])adjacent(x,-2.48,0,x<24?0:1);
+  for(const x of [18.69,20.99,28.75,31.34,33.91])adjacent(x,-2.48,0,x<24?0:1);
   for(let i=0;i<8;i++)adjacent(14.2+i*2.71,-6.91,0,i%2);
   for(let i=0;i<7;i++)adjacent(13.7+i*3.04,6.98,PI,i%2);
   for(const x of [16.33,27.06,32.65]){
@@ -440,17 +458,19 @@ scope.makeWalkLine=function(kit){
   const indexed=starts.map(()=>box(room,0,1.045,-1.461,.078,.021,.078,navy));
 
   // Screen, acknowledgement controls and vacuum history.
-  const panel=group(staticCell,26.04,0,-.77);
+  const key=WalkPlan.panelKey,panel=group(staticCell,key.x,0,-.77);
   box(panel,0,.91,-.484,.677,1.716,.651,pearl,.055);
   box(panel,0,1.247,-.046,.739,.681,.107,night,.042);
-  box(panel,0,.765,.008,.707,.096,.487,slate,.026);
+  box(panel,0,key.y-.072,.008,.707,.096,.487,slate,.026);
   const keyLamp=lit(0x226be2);
-  const confirm=post(room,26.04,.837,-.593,.054,.034,keyLamp);
+  const confirm=post(room,key.x,key.y,key.z,.054,.034,keyLamp);
   for(const [x,c] of [[-.214,0xdb3538],[0,blue],[.217,green]]){
-    post(panel,x,.811,.177,.073,.036,night);
-    if(x)post(panel,x,.837,.177,.054,.034,c);
+    post(panel,x,key.y-.026,.177,.073,.036,night);
+    if(x)post(panel,x,key.y,.177,.054,.034,c);
   }
-  for(let i=0;i<6;i++)box(panel,0,.271+i*.063,-.151,.432,.027,.066,slate);
+  for(let i=0;i<4;i++)box(panel,0,.102+i*.066,-.151,.432,.027,.066,slate);
+  box(panel,0,.7,-.143,.552,.203,.035,indigo,.018);
+  sign(panel,'DB-02    |    操作台',0,.7,-.122,.496,.102,indigo);
   sign(panel,'设备监控',0,1.678,-.153,.603,.112,indigo);
   const cv=document.createElement('canvas');
   cv.width=512;cv.height=426;
@@ -513,8 +533,8 @@ scope.makeWalkLine=function(kit){
     yellow.color.set(!fault&&!run?0xffbf0e:0x855329);
     go.color.set(run?0x27ffab:0x235858);
     status.color.set(fault?(flash?0xff3526:0xd65032):run?0x38f7ad:0xffbe2b);
-    const push=pulse(t,69.59,69.7,70.33,70.45)+pulse(t,76.95,77.2,79.24,79.42);
-    confirm.position.y=.837-.017*push;
+    const push=key.stroke(t);
+    confirm.position.y=key.y-key.depth*push;
     keyLamp.color.set(push>.4?0x52f2ff:blue);
     updateScreen(t);
     const u=t<55?0:t<64?(t-55)%4.5:t<85?0:t<94?min(4.5,t-85):(t-94)%4.5;

@@ -205,54 +205,91 @@ scope.makeMamboOutfit=function(parent,opts={}){
       [12,29,27,ivory],[37,25,24,0xfffbff],[50,19,19,0xf4e8f3],[55,18,18,ink],
       [58,18,18,navy],[60,18,18,0x8780aa],[62,17,17,ink],[64,16,16,ink],[64,0,0,0x737297]],26);
     cuff.finish();
-    const palm=batch(hand,'Folded hand');
-    palm.loft([[-6,11,11,0xf3d3bd],[4,12,12,skin],[21,14,11,skin],[34,14,10,skin],
-      [46,12,10,skin],[52,0,0,skin]],20);
-    const knuckles=[];
-    for(const k of [-1,0,1]){
-      knuckles.push(palm.count());
-      palm.oval(k*7,45-abs(k)*2,0,6.8,17-abs(k)*2,8,skin,10,7);
+    // Hands use a common wrist frame: fingers along +Y, palm facing +Z,
+    // thumb on the radial side. Each fingertip has its own fold and fan.
+    const palm=batch(hand,'Palm • wrist to knuckles');
+    palm.loft([[-7,8,7,0xe7ad90],[-2,11,9,0xf0bb9b],[5,12.1,9.8,0xffdbba],
+      [12,16.9,10.1,skin],[20,20.5,10.2,skin],[26,20.7,8.8,skin],
+      [30,19.2,7.3,0xffdebc],[34,14.5,4.5,0xf3be9d],[35.2,0,0,skin]],24);
+    palm.oval(-s*9,14.8,4.1,8.8,11.2,6.8,0xffdfbd,14,8,-s*.2);
+    palm.finish();
+    // Controls are in millimetre-like illustration units. A fingertip is a
+    // tapered continuous sweep, with softened changes of tangent at the
+    // knuckle, middle joint and nail. The relaxed side of the hand cups in.
+    const poses={
+      rest:[[-16,61,9],[-5,63,14],[6,59,17],[16,51,17],[-22,36,15]],
+      take:[[-16,61,12],[-4,64,15],[8,59,16],[19,51,16],[-25,36,21]],
+      wave:[[-22,64,3],[-6,69,4],[10,65,5],[24,55,6],[-32,36,8]],
+      card:[[-15.39,64,6],[-5.1,54,19],[4.5,45,21],[12.8,39,19],[-29.0,59,9]],
+      peace:[[-24,69,0],[2,74,0],[3,37,17],[13,32,17],[-8,36,24]],
+      fold:[[-13,43,23],[-3,45,24],[6,42,23],[14,38,20],[-13,35,23]]
+    };
+    const radii=[5.24,5.47,5.19,4.57,6.32];
+    function knots(key,i){
+      const tip=poses[key][i],thumb=i===4,holding=key==='card';
+      if(thumb){
+        const base=[-11.3,11,2.8];
+        if(holding)return [base,[-25.5,24,5],[-29.25,39,8],tip];
+        if(key==='peace'||key==='fold')return [base,[-23,20,12],[-20,32,21],tip];
+        return [base,[-18.5,18,6],[tip[0]*.94,27,tip[2]*.83],tip];
+      }
+      const base=[[-14.1,24,.3],[-4.5,27,0],[5,25,.6],[14.4,22,1.1]][i];
+      const [x,y,z]=tip,knuckle=[.8*base[0]+.2*x,base[1]+11,1.3];
+      if(holding&&!i)return [base,[-14.7,35,1],[-15.6,50,5],tip];
+      if(holding&&i===3)return [base,[15.2,34,1.2],[15.9,44,8],tip];
+      if(key==='fold'||key==='peace'&&i>=2)return [base,knuckle,[x,y+11,10],tip];
+      return [base,knuckle,[x,y-(holding?3:10),z*.3],tip];
     }
-    knuckles.push(palm.count());
-    palm.oval(-s*11,33,2,6,12,7,skin,10,6,-s*.31);
-    const palmMesh=palm.finish();
-    // Articulate the existing fingers, keeping both the reference mesh and
-    // its UV-free static export untouched. The extended tips form a V.
-    let peace=null;
-    if(s>0){
-      const attr=palmMesh.geometry.attributes.position;
-      const rest=attr.array.slice(),delta=new Float32Array(rest.length);
-      for(let i=0;i<knuckles.length;i++){
-        const end=knuckles[i+1]??attr.count;
-        for(let j=knuckles[i];j<end;j++){
-          const x=rest[j*3],y=rest[j*3+1],z=rest[j*3+2];
-          if(i===0||i===2){
-            const sign=i===0?-1:1;
-            const lift=(y-28)/30;
-            delta[j*3]=sign*(17*lift-6)-.07*(x-sign*7);
-            delta[j*3+1]=lift*(i===0?22:26);
-            delta[j*3+2]=-lift*5;
-          }else if(i===1){
-            delta[j*3+1]=-9-.36*(y-45);
-            delta[j*3+2]=7-.07*z;
-          }else{
-            delta[j*3]=6+.37*(y-32);
-            delta[j*3+1]=-4;
-            delta[j*3+2]=10;
+    function points(key,i){
+      const [a,b,c,d]=knots(key,i),path=[];
+      for(let j=0;j<=14;j++){
+        const v=j<12?j/12:[.96,.99,1][j-12],u=1-v;
+        path.push(new V(...a.map((x,k)=>(k?1:s)*(u*u*u*x+3*u*u*v*b[k]+3*u*v*v*c[k]+v*v*v*d[k]))));
+      }
+      return path;
+    }
+    const flat=batch(hand,'Fingers • opposed thumb'),shapes={};
+    // Cache the five sweeps in a single mesh. Interpolate the already bent
+    // digits to keep transitions deterministic and avoid adding draw calls.
+    const count=12,profile=[.88,1.04,1.06,1.03,.99,.97,1,.947,.925,.903,.855,.764,.587,.317,.012];
+    const normal=new V(),tangent=new V(),across=new V(),ref=new V(1,0,0);
+    for(const key in poses){
+      const data=[];
+      for(let i=0;i<5;i++){
+        const curve=points(key,i);
+        function ring(j){
+          tangent.subVectors(curve[min(14,j+1)],curve[max(0,j-1)]).normalize();
+          normal.crossVectors(ref,tangent).normalize();
+          across.crossVectors(tangent,normal);
+        }
+        function point(u,j){
+          const a=TAU*u,r=radii[i]*profile[j],dx=sin(a)*r,dz=cos(a)*r*1.04;
+          const p=curve[j],x=p.x+dx*across.x+dz*normal.x,
+            y=p.y+dx*across.y+dz*normal.y,z=p.z+dx*across.z+dz*normal.z;
+          data.push(x,y,z);
+          if(key==='rest'){
+            const tint=j<3?0xfed3b3:j<10?skin:0xffddc0;
+            const light=.985-.33*pow(abs(sin(a)),3)+.025*cos(a)-.038*(j===6);
+            flat.vert(x,y,z,tint,light);
           }
         }
+        if(key==='rest')flat.grid(count,14,(u,v,k,j)=>{if(!k)ring(j);point(u,j)});
+        else for(let j=0;j<=14;j++){ring(j);for(let k=0;k<=count;k++)point(k/count,j)}
       }
-      let last=0;
-      peace=function(amount){
-        if(last===amount)return;
-        last=amount;
-        for(let i=knuckles[0]*3;i<rest.length;i++)attr.array[i]=rest[i]+amount*delta[i];
-        attr.needsUpdate=true;
-        palmMesh.geometry.boundingSphere=null;
-        palmMesh.geometry.boundingBox=null;
-      };
+      shapes[key]=new Float32Array(data);
     }
-    arms.push({side,s,top,elbow,hand,peace});
+    const mesh=flat.finish(),position=mesh.geometry.attributes.position;
+    let previous='rest';
+    function fingers(key,amt=1){
+      if(previous===key&&amt===1)return;
+      const target=shapes[key]||shapes.rest;
+      if(amt===1)position.array.set(target);
+      else for(let j=0;j<target.length;j++)position.array[j]+=amt*(target[j]-position.array[j]);
+      previous=amt===1?key:null;
+      position.needsUpdate=true;
+      mesh.geometry.boundingSphere=null;
+    }
+    arms.push({side,s,top,elbow,hand,fingers});
   }
   const tail=group(root,'Tail',0,183,-50),hair=batch(tail,'Layered tail');
   hair.loft([[-133,0,0,0x71334b,-11,-58],[-113,15,13,0x85344e,4,-61],
@@ -312,7 +349,7 @@ scope.makeMamboOutfit=function(parent,opts={}){
       tail.rotation.x-=.31*follow.air;
       sash.rotation.z-=.22*follow.air+.11*reveal.dip;
     }
-    for(const {s,side,top,elbow,hand,peace} of arms){
+    for(const {s,side,top,elbow,hand,fingers} of arms){
       const pulse=sin(t*7+s),reach=opts.handZ||0;
       // Joint targets in the same local space as the face. The right hand
       // rests slightly higher, in keeping with the tilted head in the source.
@@ -321,7 +358,9 @@ scope.makeMamboOutfit=function(parent,opts={}){
         d.set(...a);e.lerp(d,k);d.set(...b);w.lerp(d,k);d.set(...c);h.lerp(d,k);
       };
       side.position.y=277+(action==='smug'?shrug*accent*(s>0?1:.74):0);
-      peace?.(action==='wink'?k*smooth((u-.16)/.28)*smooth((3.93-u)/.37):0);
+      fingers(staged||action==='reference'?'fold':reveal||action==='cheer'?'wave':'rest');
+      if(action==='wave'&&s<0)fingers('wave',k);
+      if(action==='wink'&&s>0)fingers('peace',k*smooth((u-.16)/.28)*smooth((3.93-u)/.37));
       if(reveal){
         const f=reveal.stretch;
         move([s*(63+54*f),243+f*32,52],[s*(52+132*f),281+f*(14+s*11+18*reveal.air),108+f*16],
@@ -363,21 +402,87 @@ scope.makeMamboOutfit=function(parent,opts={}){
       else if(action==='work')move([s*64,232,37],[s*47,211+pulse*10,98],[s*.03,-.5+pulse*.24,1]);
       else if(action==='give')move([s*60,235,45],[s*49,218,106],[-s*.23,.09,1]);
       else if(action==='take')move([s*66,229,44],[s*53,236,107],[-s*.21,.4,1]);
-      else if(action==='wave'&&s<0)move([-104,270,53],[-131+12*beat,298,105],[-.22+.52*swing,1,.13]);
+      else if(action==='wave'&&s<0)move([-116,243,67],[-137+12*beat,276,143],[-.22+.34*swing,1,.17]);
       else if(action==='cheer')move([s*113,281,49],[s*(139+8*beat),315+11*beat,108],[s*(.51+.22*beat),.92,.13]);
       e.sub(side.position);w.sub(side.position);
       link(top,zero,e,56);link(elbow,e,w,64);
-      hand.position.copy(w);hand.quaternion.setFromUnitVectors(axis,h.normalize());
+      hand.position.copy(w);
+      const raised=reveal||action==='cheer'||action==='wave'&&s<0||action==='wink'&&s>0;
+      if(action==='idle'||action==='wave'){
+        turn(hand,orient.set(.2*s,-1,.17),aim.set(-s,.03,.16));
+        if(action==='wave'&&s<0)turn(hand,orient.set(-.22+.34*swing,1,.17),aim.set(-s*.08,0,1),k);
+      }
+      else turn(hand,h,raised?aim.set(-s*.08,0,1):aim.set(-s,.14,.18));
     }
   }
-  pose();
-  function reach(s,point,blend){
-    const {side,top,elbow,hand}=arms.find(arm=>arm.s===s);
-    w.copy(hand.position).lerp(d.copy(point).sub(side.position),blend);
-    e.copy(elbow.position).lerp(d.copy(w).multiplyScalar(.48).add(new V(s*11,-27,4)),blend);
-    link(top,zero,e,56);link(elbow,e,w,64);
-    hand.position.copy(w);hand.quaternion.setFromUnitVectors(axis,h.set(.06*s,.07,1).normalize());
+  // Build a wrist frame from a fingertip direction and a palm-facing
+  // direction. A single-vector quaternion loses pronation near a low wrist.
+  const basis=new T.Matrix4(),sideways=new V(),up=new V(),towards=new V(),targetTurn=new T.Quaternion();
+  function turn(hand,forward,palm,amount=1){
+    up.copy(forward).normalize();
+    sideways.crossVectors(up,palm).normalize();
+    towards.crossVectors(sideways,up);
+    basis.makeBasis(sideways,up,towards);
+    targetTurn.setFromRotationMatrix(basis);
+    hand.quaternion.slerp(targetTurn,amount);
   }
-  return {root,pose,legs,arms,reach};
+  const holder=arms[1],cardSocket=group(holder.hand,'Grip • 0518',-22,79,13.5);
+  cardSocket.rotation.z=PI*.5;
+  const local=new V(),orient=new V(),aim=new V(),current=new V();
+  const inverse=new T.Quaternion(),rotation=new T.Quaternion(),tilt=new T.Euler();
+  function gesture(s,style='rest',weight=1){
+    const arm=arms[s>0?1:0],{hand,fingers}=arm;
+    if(weight<=0)return;
+    const amount=min(1,weight);
+    fingers(style,amount);
+    if(style==='wave')turn(hand,orient.set(.21*s,1,.28),aim.set(-s*.19,-.07,1),amount);
+    else if(style==='take')turn(hand,orient.set(.11*s,.31,1),aim.set(-s,.09,-.05),amount);
+    else if(style==='rest')turn(hand,orient.set(s*.2,-1,.17),aim.set(-s,.03,.16),amount);
+    else if(style==='card')turn(hand,orient.set(s*.42,-.38,1),aim.set(-s,.05,.44),amount);
+  }
+  // Solve for the elbow before aligning the two sleeves. The radial pole
+  // keeps the elbow clear of the dress while the wrist approaches the reader.
+  function sleeves(arm,p,weight){
+    const {hand,elbow,top,s}=arm;
+    w.copy(hand.position).lerp(p,weight);
+    const length=w.length(),l=max(63,length*.51);
+    orient.copy(w).normalize();
+    aim.set(1.2*s,-1.16,.52).addScaledVector(orient,-aim.dot(orient)).normalize();
+    current.copy(w).multiplyScalar(.473)
+      .addScaledVector(aim,min(46,Math.sqrt(max(0,l*l-length*length*.25))));
+    e.copy(elbow.position).lerp(current,weight);
+    link(top,zero,e,56);link(elbow,e,w,64);
+    hand.position.copy(w);
+  }
+  function reach(s,point,blend){
+    if(blend<=0)return;
+    const arm=arms[s>0?1:0];
+    local.copy(point).sub(arm.side.position).applyQuaternion(inverse.copy(arm.side.quaternion).invert());
+    sleeves(arm,local,blend);
+    gesture(s,'take',blend);
+  }
+  const relRot=new T.Quaternion().setFromAxisAngle(new V(0,0,1),-PI*.5);
+  function presentCard(worldCenter,tap=0,showing=1){
+    const {hand,side,fingers}=holder;
+    const k=min(1,max(0,tap)),arc=4*k*(1-k);
+    fingers('card',showing);
+    // The long axis of the card follows the index finger. Slightly roll
+    // the wrist to present the face of the card above the reader bezel.
+    side.getWorldQuaternion(inverse).invert();
+    rotation.setFromEuler(tilt.set(-.25,.72,-.365,'YXZ')).multiply(relRot).premultiply(inverse);
+    turn(hand,orient.set(.41,-.42,1),aim.set(-1,.09,.42),showing);
+    hand.quaternion.slerp(rotation,smooth(k/.36));
+    local.copy(worldCenter);
+    side.worldToLocal(local);
+    local.sub(current.copy(cardSocket.position).applyQuaternion(rotation));
+    current.set(7,-63,67).lerp(local,k);
+    // Pick the badge up before bringing it over the reader rim. Reversing
+    // the trajectory clears the same corner as the character puts it away.
+    const lift=1-smooth((k-.24)/.37);
+    current.y+=arc*(59+70*lift);current.z-=arc*7;current.x-=arc*(9+17*lift);
+    sleeves(holder,current,showing);
+  }
+  pose();
+  return {root,pose,legs,arms,reach,gesture,cardSocket,presentCard};
 };
 })(typeof window==='undefined'?globalThis:window);

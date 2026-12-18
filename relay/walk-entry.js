@@ -141,17 +141,19 @@ scope.makeWalkEntry=function({T,root,group,box,cyl,sign,ease,merge}){
   },640);
   box(fixed,-.09,.95,-2.845,2.6,.045,.035,mint);
   for(let j=0;j<10;j++)box(fixed,-1.31+j*.274,.53,-2.84,.12,.53,.046,blue);
-  // Staff counter behind the intercom. Keep the security officer visible.
-  box(fixed,.31,.313,-1.2,1.68,.626,.39,indigo,.07);
-  box(fixed,.31,.66,-1.2,1.75,.085,.46,snow,.034);
-  box(fixed,.31,.566,-1,1.55,.038,.025,blue);
-  sign(set,'01   门岗    /    SECURITY',.31,.34,-.995,1.28,.19,'#164284');
-  box(fixed,-.26,.773,-1.2,.04,.15,.05,ink);
-  box(fixed,-.26,.91,-1.2,.389,.26,.052,ink,.024).rotation.x=.105;
-  box(fixed,-.26,.91,-1.17,.065,.065,.017,silver,.006);
-  box(fixed,-.02,.715,-1.17,.18,.016,.21,steel);
-  box(fixed,-.02,.727,-1.17,.152,.012,.173,paper);
-  for(let i=0;i<3;i++)box(fixed,-.045,.737,-1.12-.047*i,.073,.006,.012,steel);
+  // Lower the desk below the officer’s elbows. The end rail and screen
+  // leave a clear standing bay around (0.39, -2.07).
+  const counter=group(fixed,0,-.225,0);
+  box(fixed,.31,.201,-1.2,1.68,.402,.39,indigo,.07);
+  box(counter,.31,.66,-1.2,1.75,.085,.46,snow,.034);
+  box(counter,.31,.566,-1,1.55,.038,.025,blue);
+  sign(set,'01   门岗    /    SECURITY',.31,.189,-.995,1.28,.165,'#164284');
+  box(counter,-.26,.773,-1.2,.04,.15,.05,ink);
+  box(counter,-.26,.91,-1.2,.389,.26,.052,ink,.024).rotation.x=.105;
+  box(counter,-.26,.91,-1.17,.065,.065,.017,silver,.006);
+  box(counter,-.02,.715,-1.17,.18,.016,.21,steel);
+  box(counter,-.02,.727,-1.17,.152,.012,.173,paper);
+  for(let i=0;i<3;i++)box(counter,-.045,.737,-1.12-.047*i,.073,.006,.012,steel);
   for(const [z,w] of [[-1.97,1.73],[1.97,1.73]]){
     const p=z<0?fixed:front;
     box(p,1.25,.399,z,.055,.581,w,glass);
@@ -162,19 +164,20 @@ scope.makeWalkEntry=function({T,root,group,box,cyl,sign,ease,merge}){
   for(const side of [-1,1]){
     const p=fixed,z=.685*side;
     box(p,1.13,.08,z,1.19,.16,.27,ink,.036);
-    box(p,1.13,.49,z,1.24,.73,.246,paper,.078);
-    box(p,1.13,.82,z,1.28,.12,.265,indigo,.04);
-    box(p,1.16,.893,z,.92,.032,.095,grant,.015);
-    box(p,.535,.63,z,.07,.11,.156,grant,.025);
+    box(p,1.13,.4075,z,1.24,.565,.246,paper,.078);
+    box(p,1.13,.655,z,1.28,.12,.265,indigo,.04);
+    box(p,1.16,.728,z,.92,.032,.095,grant,.015);
+    box(p,.535,.465,z,.07,.11,.156,grant,.025);
     const wing=group(set,1.25,0,.557*side);
     box(wing,0,.516,-.265*side,.041,.528,.514,glass);
     for(const y of [.264,.763])box(wing,0,y,-.265*side,.044,.039,.532,blue,.013);
     box(wing,0,.515,-.502*side,.054,.54,.057,grant,.021);
     cyl(wing,0,.525,0,.061,.061,.687,steel);
-    merge(wing);paddles.push({wing,side});
+    merge(wing);wing.scale.y=.81;paddles.push({wing,side});
   }
-  sign(set,'员工通道   →',1.13,.48,.811,.8,.175,'#164284');
-  const tap=group(set,.62,.97,-.56);
+  sign(set,'员工通道   →',1.13,.391,.821,.8,.175,'#164284');
+  // Keep the reader above belt level and below the fringe of the operator.
+  const tap=group(set,.62,.805,-.596);
   box(tap,0,-.054,0,.329,.106,.28,ink,.031);
   box(tap,0,-.016,0,.291,.032,.252,grant,.016);
   print(tap,0,.001,0,.258,.212,(c,w,h)=>{
@@ -197,10 +200,12 @@ scope.makeWalkEntry=function({T,root,group,box,cyl,sign,ease,merge}){
   box(fixed,4.37,.079,-2.43,4.96,.158,1.19,indigo);
   box(fixed,4.37,2.89,-2.735,4.99,.53,.41,violet,.064);
   sign(set,'02    更衣区    /    GOWNING',4.37,2.89,-2.525,3.12,.312,'#7462cf');
+  // Offset sliding rails keep the panel and its handle outside the head path.
+  for(const y of [.128,2.48])box(fixed,4.402,y,-1.804,1.65,.051,.173,silver,.017);
   let hatch;
   for(let i=0;i<6;i++){
     const x=4.8+(i-3)*.801,chosen=i===3;
-    const door=group(chosen?set:fixed,x-.389,0,-1.905);
+    const door=group(chosen?set:fixed,x-.389,0,chosen?-1.77:-1.905);
     if(chosen){
       hatch=door;
       box(fixed,x,1.306,-1.952,.794,2.305,.036,ink);
@@ -238,6 +243,21 @@ scope.makeWalkEntry=function({T,root,group,box,cyl,sign,ease,merge}){
   box(suit,0,2.04,.009,.404,.202,.014,paper);
   box(suit,0,2.039,.021,.319,.104,.01,blue);
   merge(suit);
+  // The outfit printed on the back panel is a dressing guide. The folded
+  // set itself slides out between the hands and comes away with the wrists.
+  const slideTray=group(cubby,0,.689,0);
+  box(slideTray,0,0,0,.537,.035,.42,silver,.012);
+  for(const s of [-1,1])box(slideTray,.233*s,.02,0,.03,.031,.41,steel,.012);
+  merge(slideTray);
+  const uniform=group(set,4.8,.798,-1.93);
+  for(let i=0;i<2;i++){
+    box(uniform,0,.085*i-.044,0,.386,.09,.217,i?snow:paper,.032);
+    box(uniform,0,.085*i-.044,0,.041,.093,.221,blue,.014);
+  }
+  box(uniform,.105,.088,0,.076,.008,.069,blue,.003);
+  box(uniform,.105,.093,0,.04,.005,.036,paper);
+  box(uniform,0,.018,.11,.051,.031,.01,gold,.004);
+  merge(uniform);
   // Shoe bench and glove dispenser on the near wall.
   box(front,4.07,.464,2.53,3.18,.097,.54,0xffc67a,.036);
   for(const x of [2.64,4.07,5.5])box(front,x,.208,2.53,.103,.416,.45,steel);
@@ -369,8 +389,14 @@ scope.makeWalkEntry=function({T,root,group,box,cyl,sign,ease,merge}){
       const r=.102+.215*q;
       ring.scale.set(r,r,1);ring.position.y=.022+.25*q;
     }
-    hatch.rotation.y=-1.63*span(10,10.89,13.77,14.5);
-    suit.visible=t<12.3;
+    hatch.position.x=4.411-.801*span(10,10.58,13.77,14.5);
+    const outfit=WalkPlan.gown(t);
+    slideTray.position.z=-.21+.441*outfit.deliver*(1-ease(11.46,11.99,t));
+    uniform.visible=t>=10.55&&t<12.3;
+    if(uniform.visible){
+      uniform.position.set(outfit.x,outfit.y,outfit.z-.47*(1-outfit.deliver));
+      uniform.rotation.y=outfit.yaw-Math.PI;
+    }
     const air=span(21,21.32,24.76,25);
     airLED.color.set(air>.05?mint:0x286482);
     const state=t<20.45?0:t<21?1:t<25?2+Math.floor(t-21):6;

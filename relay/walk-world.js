@@ -30,18 +30,24 @@ scope.makeWalkWorld=function(canvas){
    function aim(i,a,b,c,d,e,f,l=48){shot=i;eye.set(a,b,c);look.set(d,e,f);fov=l}
    if(t<2.92){
      // Leave room for the title at left, or underneath her on narrow screens.
-     const k=ease(0,2.8,t),lead=Math.sin(k*Math.PI),phone=1-ease(.85,1.45,camera.aspect);
-     aim(1,x-1.43+3.53*k,1.63-.1*k,2.84-1.29*k+.34*lead,
+     const k=ease(0,2.8,t),face=ease(0,1.64,t),lead=Math.sin(k*Math.PI),phone=1-ease(.85,1.45,camera.aspect);
+     aim(1,x-1.43+3.53*face,1.63-.1*k,2.84-1.29*k+.34*lead,
        x-.34+.77*k+(.56-.22*phone)*lead+.64*phone*(1-k),.89+.135*lead-.27*phone*(1-k),-.31,48);
-   }else if(t<3.88)aim(2,2.71,1.64,.49,.46,1.03,-.79,49);
-   else if(t<4.95)aim(3,1.39,1.92,-1.24,.42,1.06,-.42,39);
-   else if(t<8.32){
-     const k=ease(5.5,8.32,t);
-     aim(4,x+2.73-1.19*k,1.29-.15*k,.36+1.2*k,x+.06,.89,-.48-.45*k,49);
+   }else if(t<3.88)aim(2,2.86,1.47,-.05,.39,.96,-.99,49);
+   else if(t<4.95)aim(3,1.68,1.57,.015,.35,.97,-.247,39);
+   else if(t<6.34){
+     const k=ease(4.95,6.34,t);
+     aim(4,x+2.34-.5*k,1.54-.14*k,.53+.22*k,.31,.87,-1.12,48);
+   }else if(t<8.32){
+     // Stay inside the clear lane until her trailing foot passes the pedestal.
+     const k=ease(7.05,8.32,t);
+     aim(4.5,x+2.68-1.7*k,1.55-.33*k,.15+1.87*k,x-.53+.56*k,.94-.02*k,-.96-.31*k,47);
    }
    else if(t<11.8){
-     const k=ease(8.32,10.74,t);
-     aim(5,x+1.54+.43*k,1.14+.31*k,1.56-1.38*k,x+.23,.94,-1.22,49);
+     // Follow her hands to the hanger without aligning the guard's raised
+     // arm with the rail in the sightline behind the locker.
+     const k=ease(8.32,10.66,t);
+     aim(5,x+.98+.9*k,1.22+.03*k,2.02-2.89*k,x+.03+.05*k,.92+.08*k,-1.27-.2*k,47);
    }else if(t<15.24)aim(6,5.45-.53*ease(11.8,15,t),1.01,2.05,4.8,.85,-.68,46);
    else if(t<19.92)aim(7,x-2.14,1.29,1.06-.29*ease(16,19,t),x+.46,.89,0,51);
    else if(t<25.61)aim(8,8.54+.88*ease(20,25.5,t),1.37,2.79,8.81,1,0,51);
@@ -49,8 +55,10 @@ scope.makeWalkWorld=function(canvas){
    // Reverse as she calls the warehouse. A trailing camera would be
    // trapped inside the airlock as the exit door closes behind her.
    else if(t<30.31)aim(9.5,14.42,1.43,2.62,12.22,1.08,-.23,51);
-   else if(t<34.4)aim(10,15.32,1.73,4.87,14.36,1.24,-.22,44);
-   else if(t<38.1)aim(11,12.61,1.74,1.17,14,1,-1.47*(1-slide),42);
+   else if(t<32.35)aim(10,15.34,1.72,5.27,14.87,1.24,-.22,44);
+   else if(t<34.4)aim(10.5,16.28,1.39,1.42,16.99,1.03,-1.33,47);
+   else if(t<38.1)aim(11,14.97,1.91,1.01,14,.9,-1.32+1.15*slide,44);
+   else if(t<40.33)aim(11.5,16.04,1.48,4.95,15.19,.91,.15,45);
    else if(t<46.92)aim(12,car+2.95,1.29+.66*ease(38,47,t),3.7,car-.04,.8,.48,41);
    else if(t<50)aim(13,21.11,2.18,4.2,23.51,1.05,-.14,45);
    else if(t<55)aim(14,21.68,1.94,1.24,X,.9,-.21-1.1*shift,44);
@@ -59,11 +67,11 @@ scope.makeWalkWorld=function(canvas){
    else if(t<65.13)aim(170,25.81,1.08,.26+.74*ease(64,65.13,t),24.33,1.03,1.7,47);
    else if(t<66.23)aim(17,26.72,1.29,3.16,24.64,1.17,.86,46);
    else if(t<69)aim(18,tech.x-2.5,1.29,3.01,tech.x-.44,.93,tech.z-.13,44);
-   else if(t<71)aim(19,24.47,1.13,.09-.414*ease(69,70.68,t),26.06,.997,-.42,41);
+   else if(t<71)aim(19,24.5,.935,-.47-.16*ease(69,70.68,t),26.06,.867,-.446,45);
    else if(t<74.1)aim(20,24.92,1.25,3.49,26.6,.96,.59,40);
    else if(t<76.49)aim(21,ee.x-2.37,1.36,3.52,ee.x-.52,.94,ee.z-.23,42);
    else if(t<78.39)aim(220,26.04,1.251,-.043,26.04,1.251,-.757,57);
-   else if(t<79.85)aim(22,23.99,1.1,-.574-.123*ease(78.39,79.68,t),26.07,1.029,-.31,36);
+   else if(t<79.85)aim(22,24.26,.98,-.55-.102*ease(78.39,79.68,t),26.07,.862,-.31,42);
    else if(t<84.94)aim(23,24.52+.51*ease(80.17,85,t),1.419,-.292,24.91,1.114+.18*(1-ease(79.91,80.63,t)),-1.26,40);
    else if(t<87.22)aim(24,24.57,1.21,2.98,25.77,.97,.3,42);
    else if(t<89.44){
@@ -72,11 +80,13 @@ scope.makeWalkWorld=function(canvas){
    }
    else if(t<92.25)aim(26,25.49,1.187,-.01-.158*ease(89.6,91.7,t),24.64,1.04,-.54,61);
    else if(t<96.8)aim(27,25.36,1.39,3.09,25.1,.89,.07,43);
-   else if(camera.aspect<.95)aim(28,25.58,1.35,6.05-.24*ease(97,102,t),25.23,.94,.46,46);
-   else aim(28,25.58,1.35,5.32-.44*ease(97,102,t),25.35,.98,.65,42);
+   else if(camera.aspect<.95)aim(28,25.65,1.75,5.8,25.65,.94,1.59,52);
+   else aim(28,25.58,1.35,5.74-.22*ease(97,102,t),25.52,.98,1.76,45);
    if(shot!==lastShot){pan=tilt=0;zoom=1;lastShot=shot}
    eye.sub(look).applyAxisAngle(camera.up,pan).multiplyScalar(zoom);
    eye.y+=tilt;eye.add(look);eye.y=Math.min(3.23,Math.max(.24,eye.y));
+   // Keep the end shot on the aisle side of the opposite bank of tools.
+   if(shot===28)eye.z=Math.min(5.8,eye.z);
    camera.position.copy(eye);camera.lookAt(look);
    camera.fov=Math.min(86,fov*Math.max(1,Math.pow(1.52/camera.aspect,.58)));
    camera.updateProjectionMatrix();camera.updateMatrixWorld();

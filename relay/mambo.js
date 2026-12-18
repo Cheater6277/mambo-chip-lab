@@ -58,6 +58,7 @@ function portrait(T,low,suit){
     old=expression;oldX=dx;oldY=dy;
     const [face,mouth]=expression.split('/'),grin=face==='smug',wink=face==='wink',glance=face==='glance',oops=face==='oops',
       excited=face==='cheer',blink=face==='blink',squint=face==='squeeze',sassy=grin||wink||glance;
+    const soft=face==='soft',focus=face==='focus',breeze=face==='breeze';
     const snuggle=face==='snuggle',spark=face==='spark',puzzled=face==='puzzled',firm=face==='firm',worried=face==='worried',
       search=face==='search',puff=face==='puff',dazzled=face==='dazzled';
     ctx.setTransform(s,0,0,s,-474*s,-35*s);
@@ -65,7 +66,7 @@ function portrait(T,low,suit){
     ctx.fillStyle=grad(104,280,[[0,'#e1a487'],[.33,'#fff1db'],[.68,'#ffe9d1'],[.97,'#ffe8cf'],[1,'#edb6a7']]);
     ctx.fillRect(470,30,376,370);
     for(const x of [582,732]){
-      const y=x===582?301:318;
+      const y=x===582?307:311;
       const z=ctx.createRadialGradient(x,y,0,x,y,38);
       z.addColorStop(0,snuggle?'#ff6d71e8':sassy||excited?'#ff7679af':'#ff967459');z.addColorStop(1,'#ffa89a00');
       if(snuggle)z.addColorStop(.56,'#ff868196');
@@ -76,13 +77,13 @@ function portrait(T,low,suit){
         oval(x-14,y-5,1.25,1.25,'#fff8f8da');
       }
     }
-    ctx.save();ctx.translate(663,275);ctx.rotate(.116);
+    ctx.save();ctx.translate(655,275);ctx.rotate(.024);
     for(const side of [-1,1]){
       ctx.save();ctx.translate(side*61,0);ctx.scale(side,1);
       if(helper)ctx.scale(1.09,1.085);
       if(grin)ctx.translate(0,side===1?-2.2:1.1);
       const ink='#371c29',rim='#29131f';
-      const closed=excited||snuggle||blink||squint||((wink||search)&&side>0);
+      const closed=excited||snuggle||blink||breeze||squint||((wink||search)&&side>0);
       const brow=firm||puff?'M-34 -40Q-6 -50 21 -67Q1 -47 -34 -34Z':
         worried||dazzled?'M-32 -74Q-10 -55 17 -59Q-17 -46 -32 -67Z':
         sassy||puzzled?side===1?'M-33 -63Q-13 -84 9 -69Q-15 -80 -33 -59Z':'M-29 -53Q-7 -50 13 -62Q-9 -55 -29 -57Z':
@@ -97,6 +98,8 @@ function portrait(T,low,suit){
       }else{
         const narrow=grin||glance||dazzled||puff||(puzzled&&side<0);
         if(narrow)ctx.rotate(side===1?-.09:.07);
+        if(soft)ctx.scale(1,.925);
+        if(focus)ctx.scale(.985,.93);
         path(narrow?'M-27 -14 Q-8 -11 18 -18Q-5 -9 -27 -11Z':'M-26 -39Q-12 -50 13 -39Q-13 -45 -26 -36Z','#aa6359');
         const socket=narrow?'M-28 -5Q-3 0 31 -9Q32 27 5 29Q-21 31 -28 -5Z':
           'M-28 -12 Q-13 -37 9 -28 Q39 -15 30 14 C27 26 16 31 -2 30 C-21 30 -27 16 -28 -12Z';
@@ -143,12 +146,20 @@ function portrait(T,low,suit){
       ctx.restore();
     }
     ctx.restore();
-    oval(662,312,1.55,1.27,'#c2665a96');
+    oval(655,311,1.48,1.13,'#c2665a96');
     if(oops||squint||puzzled){
       path('M570 232C565 243 554 252 557 261C560 272 572 271 576 263Q580 257 570 232Z','#a1e6ff','#6385a7',1.5);
       oval(563,258,2,4,'#fff',.38);
     }
-    if((puzzled||firm||puff||worried||dazzled||search)&&(!mouth||mouth==='rest')){
+    // Keep the small smile and neutral listening mouth within the cheek line.
+    // The large emote shapes below remain available on the theater stage.
+    if((soft||breeze||focus)&&(!mouth||mouth==='rest')){
+      if(focus)path('M642 340Q654 342 666 340',null,'#954b47',3.1);
+      else path('M635 337Q653 352 673 336',null,'#893e40',3.3);
+    }else if((soft||breeze||focus)&&mouth==='open'){
+      path('M637 335Q655 340 672 334Q670 356 654 355Q639 354 637 335Z','#843643','#743042',1.9);
+      path('M642 348Q655 340 668 347Q654 360 642 348Z','#ff9d99');
+    }else if((puzzled||firm||puff||worried||dazzled||search)&&(!mouth||mouth==='rest')){
       if(firm)path('M630 345Q651 333 677 345',null,'#7e363f',4.8);
       else if(puff){
         path('M637 338Q650 339 651 346Q653 339 667 339',null,'#8d3d48',4);
@@ -221,7 +232,13 @@ function makeMambo(parent,opts={}){
     for(let j=0;j<=m;j++)for(let i=0;i<=n;i++){
       const [x,y,z,c]=point(i/n,j/m),a=get(c);
       positions.push(x-644,692-y,z);rgb.push(a.r,a.g,a.b);
-      if(mat===style&&art)uv.push((x-474)/360,1-(y-35)/360);
+      if(mat===style&&art){
+        // A softly flattened facial plane keeps the far eye readable at
+        // three-quarter angles. Do not mirror the iris on the rear shell.
+        const frontness=cos((i/n-.5)*tau);
+        const faceX=frontness>0?x:655+(i/n<.5?-162:162);
+        uv.push((faceX-474)/360,1-(y-35)/360);
+      }
       if(j&&i){const w=n+1,k=j*w+i;faces.push(k-w-1,k-1,k,k-w-1,k,k-w)}
     }
     const g=new T.BufferGeometry();
@@ -238,7 +255,10 @@ function makeMambo(parent,opts={}){
   }
   const shell=(name,rows,color,mat,base=head,ns=64)=>skin(base,name,count(ns),count(rows.length*4),(u,t)=>{
     const [x,y,z,rx,rz]=profile(rows,t),a=(u-.5)*tau,front=cos(a);
-    return [x+rx*sin(a),y,z+rz*front,color(t,front,u)];
+    const plane=name==='Face • eyes and mouth'&&front>0?
+      .45*Math.min(1,Math.max(0,(y-159)/72),Math.max(0,(374-y)/69)):0;
+    const depth=front+plane*front*front*(1-front);
+    return [x+rx*sin(a),y,z+rz*depth,color(t,front,u)];
   },mat);
   shell('Face • eyes and mouth',[
     [653,74,-5,1,1],[654,94,-1,77,70],[655,146,-1,119,110],[655,204,-2,135,133],
@@ -414,7 +434,7 @@ function makeMambo(parent,opts={}){
   line(head,'Forelock • tip',[[514,186,101],[523,204,128],[554,215,147],[602,209,164],[631,194,167]],1.2,'#be8182');
   line(head,'Temple • part',[[726,89,105],[758,124,115],[778,168,118],[780,211,122],[767,264,105]],2.4,'#8a4854');
   for(let k=0;k<2;k++){
-    const x=752+k*5,y=221+k*24;
+    const x=755+k*5,y=213+k*21;
     const pts=[[x,y,126],[x+13,y-4,131],[x+28,y-7,126],[799+k,y-12+k*2,102]];
     line(head,'Red clip shadow',pts,4.95,'#94283c');
     line(head,'Red clip',pts.map(([x,y,z])=>[x,y-1,z+2]),3.52,'#c8434c');
@@ -426,8 +446,15 @@ function makeMambo(parent,opts={}){
     ears.push(base);
     const ear=group(base,'Auricle',644-x,y-692,20);
     const rows=side===1?[[766,151,-7,20,14],[783,125,-8,40,24],[791,98,-12,36,26],[798,70,-14,25,19],[808,36,-14,7,6],[810,32,-14,1,1]]:
-      [[585,117,-43,21,22],[579,86,-44,33,25],[573,44,-44,18,16],[565,13,-41,4,3],[563,11,-40,1,1]];
+      [[584,116,-43,21,22],[577,86,-45,34,26],[564,46,-44,25,21],[552,16,-41,10,8],[547,7,-40,1,1]];
     shell('Ear • velvet',rows,(t,f,u)=>tint('#4f2336','#c17b76',1-t*.97-.21*abs(sin(tau*u))),paint,ear,36);
+    if(side<0){
+      skin(ear,'Ear • inner left',count(24),count(26),(u,t)=>{
+        const [cx,cy,cz,rx,rz]=profile(rows,.28+t*.61);
+        const a=(u-.5)*1.79*Math.sin(t*P)**.59;
+        return [cx+rx*sin(a),cy,cz+cos(a)*rz+1.34,tint('#693745','#e9a6a0',.83-t*.69+sin(3*u)*.08)];
+      });
+    }
     if(side===1){
       skin(ear,'Ear • concha',count(24),count(26),(u,t)=>{
         const [cx,cy,cz,rx,rz]=profile(rows,.153+t*.722);

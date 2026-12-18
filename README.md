@@ -15,6 +15,8 @@
 
 选 **亲手操作**，在画面里刷卡、换装、确认风淋、呼叫送料车、确认移载、挂起批次、执行换嘴、签核首件。拖动画面可环看，滚轮可缩放，下一镜恢复跟拍。下方九个章节和进度条都能回看。
 
+**几个值得暂停的瞬间**　4 秒看手指怎样夹住工牌，12 秒看曼波抱着无尘服转身，32 秒看仓管用平板复核批号，70 秒看小芯按下蓝键挂起批次。拖回去时，工牌、拉链和按钮会回到对应的位置。
+
 ![复机后，曼波和技术员、EE、PE 当面交接](docs/walk-team.png)
 
 ## 再去看全厂
@@ -150,6 +152,7 @@ node deploy/check.mjs --serve
 npm ci --prefix tools/mambo-export
 node tools/test-mambo.cjs
 node tools/test-operator.cjs
+node tools/test-walk-rig.cjs
 ```
 
 - **改跟拍**　[时间与走位](relay/walk-plan.js)、[入口](relay/walk-entry.js)、[车间](relay/walk-line.js)、[角色](relay/walk-cast.js)、[分镜](relay/walk-world.js)、[交互](relay/walk.js) 和 [对白生成](tools/build-dialogue.py) 共用时间轴。

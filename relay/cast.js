@@ -361,6 +361,138 @@
       const item=mesh(parent,geo,0,0,0,fabric);
       item.name=name;return item;
     }
+    // Glove frame: -Y extends the fingers, -Z is the palm normal,
+    // -s X is the thumb edge. At rest, left and right palms face inward.
+    // The station's existing contact solver expects an unbent index at
+    // (-s*.0555, -.032-.088*1.08*scale, .016), in this same hand frame.
+    const nitrile=new T.MeshStandardMaterial({vertexColors:true,metalness:0,roughness:.69,side:T.DoubleSide});
+    const blueFabric=new T.Color(0x60c9ff),blueCrease=new T.Color(0x167cc9);
+    function gloveShape(parent,name,rows,n=12){
+      const coord=[],tint=[],tri=[],dye=new T.Color();
+      for(const [y,w,d,dark=0,x=0,z=0] of rows){
+        const start=coord.length/3;
+        for(let k=0;k<n;k++){
+          const a=k/n*TAU,sn=Math.sin(a),cs=Math.cos(a);
+          coord.push(x+sn*w,y,z+cs*d);
+          const edge=sn*sn*.19+Math.max(0,-cs)*.075;
+          dye.copy(blueFabric).lerp(blueCrease,Math.min(.96,dark+edge));
+          tint.push(dye.r,dye.g,dye.b);
+          if(start){
+            const l=start+k,r=start+(k+1)%n;
+            tri.push(l-n,l,r,r,r-n,l-n);
+          }
+        }
+      }
+      const geo=new T.BufferGeometry();
+      geo.setAttribute('position',new T.Float32BufferAttribute(coord,3));
+      geo.setAttribute('color',new T.Float32BufferAttribute(tint,3));
+      geo.setIndex(tri);geo.computeVertexNormals();
+      const o=mesh(parent,geo,0,0,0,nitrile,false);
+      o.name=name;return o;
+    }
+    // Two soft, overlapping phalanges per finger. The rounded bases keep
+    // the stretch fabric continuous through opposition and flexion.
+    function gloveDigit(root,stem,a,b,width){
+      const w=width;
+      gloveShape(root,stem+' • base',[
+        [w*.7,0,0,.45],[w*.45,w*.87,w*.82,.38],[0,w,w,.16],
+        [-a*.4,w*.97,w*.96,.05],[-a*.82,w*.92,w*.95,.09],
+        [-a*.96,w*.95,w*.93,.21],[-a-w*.16,w*.87,w*.88,.24],
+        [-a-w*.63,w*.67,w*.66,.28],[-a-w*.90,0,0,.37]
+      ]);
+      const knuckle=joint(root,0,-a,0);
+      gloveShape(knuckle,stem+' • tip',[
+        [w*.84,0,0,.45],[w*.57,w*.69,w*.68,.24],[0,w*.95,w*.94,.12],
+        [-w*.36,w*.92,w*.93,.06],[-b*.54,w*.87,w*.92,0],
+        [-b*.69,w*.82,w*.89,.025],[-b*.85,w*.72,w*.75,.062],
+        [-b*.964,w*.39,w*.42,.07],[-b,0,0,.14]
+      ]);
+      return {knuckle,tip:joint(knuckle,0,-b,0)};
+    }
+    function glove(elbow,s){
+      const hand=joint(elbow,0,-.224,0),digits=[],knuckles=[],tips=[];
+      hand.name=s<0?'Glove • R':'Glove • L';
+      // Elastic cuff vanishes into the sleeve. A narrow wrist widens toward
+      // the index and little-finger knuckles, with a raised thumb pad.
+      gloveShape(hand,'Glove • palm',[
+        [.085,0,0,.44],[.063,.046,.046,.31],[.054,.055,.049,.14],
+        [.044,.052,.043,.12],[.035,.055,.041,.14,-s*.002],
+        [.017,.066,.042,.05,-s*.001],[0,.073,.041,.01,0,.002],
+        [-.018,.075,.039,.025,0,.005],[-.033,.073,.034,.09,0,.008],
+        [-.042,.066,.027,.14,0,.011],[-.050,.046,.021,.17,0,.013],
+        [-.052,0,0,.21,0,.014]
+      ],20);
+      for(let k=0;k<4;k++){
+        const finger=joint(hand,s*(k-1.5)*.037,[-.032,-.037,-.034,-.024][k],[.016,.012,.009,.006][k]);
+        const len=[.088*1.08,.104,.092,.076][k],a=len*.485;
+        const {knuckle,tip}=gloveDigit(finger,['Index','Middle','Ring','Little'][k],a,len-a,[.0189,.0195,.0184,.0165][k]);
+        digits.push(finger);knuckles.push(knuckle);tips.push(tip);
+      }
+      const thumb=joint(hand,-s*.0555,-.002,-.026);
+      const {knuckle:thumbJoint}=gloveDigit(thumb,'Thumb',.049,.058,.0224);
+      // The contact lives on the pad, not on the end of the thumb bone.
+      const thumbTip=joint(thumbJoint,0,-.043,.018);
+      const pinchPoint=joint(hand,-s*.0555,-.083,-.0535);
+      return {hand,digits,thumb,knuckles,tips,thumbJoint,thumbTip,pinchPoint};
+    }
+    // Compute the fingertip and thumb flexion angles for the two sides of a
+    // 5 mm grip. The contact pads meet without turning the thumb backwards.
+    function foldAt(a,b,down,inside,side){
+      const d=Math.hypot(down,inside);
+      const turn=side*Math.acos((a*a+d*d-b*b)/(2*a*d));
+      const base=Math.atan2(inside,down)+turn;
+      return [base,Math.atan2(inside-a*Math.sin(base),down-a*Math.cos(base))-base];
+    }
+    const fingerPinch=foldAt(.088*1.08*.485,.088*1.08*.515,.051,.067,-1);
+    const thumbPinch=foldAt(.049,Math.hypot(.043,.018),.081,.03,1);
+    thumbPinch[1]+=Math.atan2(.018,.043);
+    // Articulation presets: four flexions, knuckle flexion ratio, spread,
+    // thumb root bend / abduction / second joint. All units are radians.
+    const gestures={
+      rest:[[.13,.205,.30,.39],.87,.058,.385,.245,-.17],
+      wave:[[.035,.066,.099,.14],.54,.15,.35,.68,-.22],
+      press:[[0,.86,.99,1.07],.88,.049,.78,.07,-.07],
+      point:[[0,1.07,1.13,1.18],.96,.052,.82,.09,-.28],
+      tablet:[[.086,.047,.026,.012],.40,.032,1.235,0,-1.185],
+      // The lower three fingers cradle the radio. Keep the keys clear.
+      radio:[[.086,.777,.886,1.002],.40,.032,1.405,0,-.707,[.0344,.9488,1.0204,1.0948]],
+      grip:[[.64,.73,.84,.91],1.09,.031,.99,.13,-.34],
+      pinch:[[0,.33,.49,.62],.87,.083,0,0,0],
+      cup:[[.18,.22,.28,.36],.82,.047,.42,.51,-.17],
+      victory:[[.007,.035,1.15,1.18],.95,.055,.91,.08,-.11]
+    };
+    function handPose(s,style='rest',weight=1,wrist){
+      const arm=arms[s<0?0:1],{shoulder,elbow,hand,digits,knuckles,thumb,thumbJoint}=arm;
+      const amount=Math.min(1,Math.max(0,weight)),mix=(a,b)=>amount===1?b:a+(b-a)*amount;
+      if(!amount)return arm;
+      const [bend,ratio,spread,oppose,side,end,fold]=gestures[style]||gestures.rest;
+      if(wrist===undefined){
+        if(style==='wave'){
+          handTarget.setFromEuler(roll.set(-PI+.09,-s*.08,-s*.32,'ZXY'));
+          wrist=handTarget;
+        }else{
+          const yaw=style==='rest'?.86:style==='grip'?.83:style==='pinch'?.64:0;
+          palmTurn.setFromEuler(roll.set(style==='rest'?.09:0,s*yaw,0,'YXZ'));
+          hand.quaternion.slerp(palmTurn,amount);
+        }
+      }
+      if(wrist){
+        palmTurn.copy(shoulder.quaternion).multiply(elbow.quaternion).invert().multiply(wrist);
+        hand.quaternion.slerp(palmTurn,amount);
+      }
+      for(let k=0;k<4;k++){
+        const finger=digits[k],mid=knuckles[k],pinch=k===0&&style==='pinch';
+        let fan=(k-1.5)*spread;
+        if(style==='victory'&&k<2)fan=k?+.134:-.254;
+        if(!k&&(pinch||style==='press'||style==='point'))fan=0;
+        finger.rotation.set(mix(finger.rotation.x,pinch?fingerPinch[0]:bend[k]),0,mix(finger.rotation.z,s*fan));
+        finger.scale.y=mix(finger.scale.y,!k&&style==='press'?1.22:1);
+        mid.rotation.x=mix(mid.rotation.x,pinch?fingerPinch[1]:fold?.[k]??bend[k]*ratio);
+      }
+      thumb.rotation.set(mix(thumb.rotation.x,style==='pinch'?thumbPinch[0]:oppose),0,mix(thumb.rotation.z,-s*side));
+      thumbJoint.rotation.x=mix(thumbJoint.rotation.x,style==='pinch'?thumbPinch[1]:end);
+      return arm;
+    }
     const root=joint(parent), body=joint(root), waist=joint(body,0,.388,0);
     root.name='crew-'+(i+1);
     const legs=[],arms=[],ears=[];
@@ -392,9 +524,10 @@
     pad(waist,0,.091,.201,.041,.066,.018,trim,.007);
     const collar=band(waist,0,.386,0,.203,.235,.073,accent);collar.scale.z=.88;
     pad(waist,0,.229,.193,.028,.242,.018,accent,.008);
-    pad(waist,0,.313,.206,.038,.07,.015,trim,.005).rotation.z=.12;
-    pad(waist,0,.313,.215,.026,.06,.009,bright,.004).rotation.z=.12;
-    pad(waist,.002,.302,.22,.012,.021,.004,trim,.002).rotation.z=.12;
+    const zipper=joint(waist);
+    pad(zipper,0,.313,.206,.038,.07,.015,trim,.005).rotation.z=.12;
+    pad(zipper,0,.313,.215,.026,.06,.009,bright,.004).rotation.z=.12;
+    pad(zipper,.002,.302,.22,.012,.021,.004,trim,.002).rotation.z=.12;
     // Contrast-stitched chip emblem, curved around the right chest. Keep the
     // four rows of leads in the same draw as the concentric center squares.
     const badge=[],threads=[];
@@ -441,21 +574,8 @@
       ],s,'arm');
       band(elbow,0,-.137,0,.087,.08,.065,accent);
       band(elbow,0,-.166,0,.079,.071,.022,0x368ada);
-      bubble(elbow,0,-.178,0,.069,.045,.068,0x4caff1,-1);
-      const hand=joint(elbow,0,-.224,0),digits=[];
-      hand.name=s<0?'Glove • L':'Glove • R';
-      bubble(hand,0,0,0,.083,.075,.061,0x54bafa,-1);
-      // Individually hinged fingers with a soft ridge under the knuckles.
-      for(let f=0;f<4;f++){
-        const length=[.088,.094,.08,.068][f],width=[.025,.025,.024,.022][f];
-        const finger=joint(hand,s*(f-1.5)*.037,-.032,.012);
-        bubble(finger,0,-length*.44,.004,width,length*.64,.027,0x71d0ff,-1);
-        bubble(finger,0,-.018,.027,width*.78,.006,.006,0x298bd8,-1);
-        digits.push(finger);
-      }
-      const thumb=joint(hand,-s*.058,.023,.029);
-      bubble(thumb,0,-.036,0,.032,.057,.032,0x61c6ff,-1);
-      arms.push({s,shoulder,elbow,hand,digits,thumb});
+      gloveShape(elbow,'Glove • cuff',[[-.14,.058,.058,.4],[-.173,.071,.069,.29],[-.18,.066,.062,.26],[-.19,.057,.053,.18],[-.216,.045,.043,.28],[-.234,0,0,.33]],16);
+      arms.push({s,shoulder,elbow,...glove(elbow,s)});
     }
     const head=joint(waist,0,.829,0);
     let portraitArt=null,actor=null;
@@ -574,10 +694,10 @@
           -s*(.188+.045*cos(phase*3.5+s)+.13*twitch+.12*cheer*beat+.33*oops));
         if(reveal)base.rotation.z-=s*(.06*reveal.air+.23*reveal.dip);
       }
-      for(const {s,shoulder,elbow,hand,digits,thumb} of arms){
+      for(const {s,shoulder,elbow,hand} of arms){
         const push=(1+sin(phase*7.1+s*PI/2))/2;
         // Both palms meet a tray at y ≈ .70, z ≈ .47. Handed tasks differ by station.
-        let reach=.13+.064*sin(phase*2.6+s),spread=.265+.036*beat,bend=.315,curl=0;
+        let reach=.046+.032*sin(phase*2.6+s),spread=.31+.023*beat,bend=.148+.053*sin(phase*3.2+s),curl=-.092;
         const mix=(amount,r,z,b,c=0)=>{
           reach+=amount*(r-reach);spread+=amount*(z-spread);
           bend+=amount*(b-bend);curl+=amount*(c-curl);
@@ -594,10 +714,10 @@
         mix(give,1.344,.036,.328);
         mix(take,1.285,.061,.504);
         mix(cheer,.32,1.79+.118*beat,.24,.251+.128*nod);
-        const point=s===1?wave:0,peace=s===1?wink:0,hip=s===-1?smug:0;
+        const greeting=s===1?wave:0,peace=s===1?wink:0,hip=s===-1?smug:0;
         const pat=cheeks+(s<0?wink:smug),cover=s>0?smug:0;
-        mix(point,.26,1.74+.04*nod,.23,.28+.085*beat);
-        if(s===-1)mix(wave,.64,.31,1.1,-.94);
+        mix(greeting,.44,1.01+.068*nod,.28,1.24+.20*beat);
+        if(s===-1)mix(wave,.14,.32,.16,-.085);
         mix(oops,.914,.545,1.255,-.52);
         mix(hip,.37,.93,.29,-1.92);
         mix(pat,1.345+.041*beat+.062*chuckle,.14-.20*cover,.91+.025*cover,-.097-.23*cover);
@@ -616,25 +736,27 @@
         shoulder.position.y=.323+.021*pat+.023*pinch;
         shoulder.rotation.set(-reach,0,s*spread);
         elbow.rotation.set(-bend,0,s*curl);
-        hand.rotation.set(0,s*(.27+carry*.72+wave*.26),0);
-        // The palm stays pointed toward the audience independent of elbow
-        // roll. Only the index and middle fingers open into the victory sign.
-        const lift=peace+point+pat;
-        if(lift>0){
-          const tilt=pat*(.37+.22*cover)-point*.70-peace*(.25+.09*sin(9*q));
-          roll.set(.54*pat-.09*peace,-s*.22*pat,s*(PI+tilt));
-          handTarget.setFromEuler(roll);
-          palmTurn.copy(shoulder.quaternion).multiply(elbow.quaternion).invert().multiply(handTarget);
-          hand.quaternion.slerp(palmTurn,lift);
+        handPose(s,'rest');
+        hand.rotation.y+=.065*sin(phase*2.6+s);
+        hand.rotation.z-=s*(.068+.048*nod);
+        if(carry)handPose(s,'grip',carry);
+        if(work)handPose(s,'cup',work);
+        if(oops)handPose(s,'wave',.76*oops);
+        if(cheer)handPose(s,'wave',.91*cheer);
+        if(greeting){
+          handTarget.setFromEuler(roll.set(-PI+.12+.082*nod,-s*.09,-s*(.26+.21*beat),'ZXY'));
+          handPose(s,'wave',greeting,handTarget);
         }
-        for(let f=0;f<4;f++){
-          const open=(f<2?peace:0)+(f===0?point:0);
-          const folded=peace+point-open;
-          digits[f].rotation.set(-.54*(1-lift)-.10*pat-1.47*folded,
-            0,s*((f-1.5)*.077*(1-peace-point)+(f===0?-.344:.344)*peace*(f<2?1:0)));
-          digits[f].scale.y=1+.36*open-.26*folded;
+        if(peace){
+          handTarget.setFromEuler(roll.set(-PI+.14,-s*.16,-s*(.31+.078*sin(9*q)),'ZXY'));
+          handPose(s,'victory',peace,handTarget);
         }
-        thumb.rotation.set(-.42-.32*(peace+point),0,s*(-.57+.78*(peace+point)));
+        if(pat){
+          // Fingertips up alongside the cheek, palm turned inwards.
+          handTarget.setFromEuler(roll.set(-PI+.33,s*(PI-.37),s*.19,'YXZ'));
+          handPose(s,'cup',pat,handTarget);
+        }
+        if(hip)handPose(s,'grip',hip);
       }
       const blink=(phase*(.26+.021*i))%1;
       const state=oops>.45?'oops':cheer>.45?'cheer':blink>.957?'blink':
@@ -646,7 +768,7 @@
       }else portraitArt?.set(speech?.mouth&&speech.mouth!=='rest'?'talk':state);
     }
     pose(0);
-    return {root,pose,expression:actor?.expression,rig:{body,waist,head,arms,legs,ears,tail}};
+    return {root,pose,expression:actor?.expression,rig:{body,waist,head,arms,legs,ears,tail,handPose,zipper,radio}};
   }
   scope.makeCrew=makeCrew;
 })(typeof window==='undefined'?globalThis:window);

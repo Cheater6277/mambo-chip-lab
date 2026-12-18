@@ -30,13 +30,18 @@ for(let i=0;i<=P.duration*60;i++){
     assert(d<.05&&Math.abs(Math.atan2(Math.sin(dy),Math.cos(dy)))<.139,JSON.stringify({t,id,p,prev}));
     if(t>=27&&t<65&&id!==5)assert(Math.abs(x-p.x)>1.18||Math.abs(p.z)>.8,'cart/actor collision '+t+' '+id);
     if(!id&&t>=20.5&&t<=25.5)assert(p.x===8.75&&p.z===0);
+    if(P.present(id,t))for(let j=0;j<id;j++){
+      if(!P.present(j,t))continue;
+      const other=P.at(j,t);
+      assert(Math.hypot(other.x-p.x,other.z-p.z)>1.04,`hood clearance ${id}/${j} at ${t}`);
+    }
     samples++;
   }
 }
 for(const [t,x] of [[31,14.43],[38,14.43],[47,23.2],[60,23.2],[64,30]]){
   assert(Math.abs(P.agv(t)-x)<1e-6);
 }
-for(const [id,t,x,z] of [[0,4.3,.22,-.07],[0,10,4.8,-1.1],[3,70,26.12,-.17],[4,78,26.05,-.17],[5,91,24.55,-.16]]){
+for(const [id,t,x,z] of [[0,4.3,.22,-.07],[0,10,4.8,-1.1],[1,6.8,.39,-2.07],[2,39,17.04,-1.4],[3,70,26.24,-.1],[4,78,26.24,-.1],[5,91,24.55,-.16]]){
   const pos=P.at(id,t);assert(Math.hypot(pos.x-x,pos.z-z)<.01);
 }
 console.log('PASS',samples,'poses, gate, interlock, two AGV stops, three on-site roles, 20 lines, 8 handoffs');
