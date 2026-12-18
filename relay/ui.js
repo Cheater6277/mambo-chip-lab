@@ -38,6 +38,7 @@ Object.assign(paths,{
   valve:'<path d="M3 9l18 10V9L3 19ZM12 14V5M8 5h8"/>',
   sensor:'<circle cx="12" cy="12" r="4"/><path d="M2 12h4m12 0h4M12 2v4m0 12v4"/><circle cx="12" cy="12" r="8"/>',
   drop:'<path d="M12 2C9 7 5 11 5 15a7 7 0 0 0 14 0c0-4-4-8-7-13Z"/>',
+  twin:'<path d="m12 2 9 5v10l-9 5-9-5V7Zm0 20V12L3 7m9 5 9-5M8 5l9 5m-9 0 9-5"/>',
   full:paths.expand
 });
 document.querySelectorAll('[data-i]').forEach(n=>n.insertAdjacentHTML('afterbegin',icon(n.dataset.i)));
@@ -73,6 +74,7 @@ const stationTerm=()=>data.id==='encap'?'包封保护':data.name;
 const score=makeScore(),home=()=>stationId==='campus';
 const factory=makeFactoryApp({score,enter,icon,panel});
 const walk=makeWalkApp({score,icon});
+const twin=makeTwinApp({score,icon,panel});
 const colors=['#2573ed','#059d83','#d77810','#814edd','#d94686'];
 const crew=['小芯','曼波','麦穗','紫苏','桃乐'];
 const onDuty=()=>window.dutyName||'曼波';
@@ -432,7 +434,7 @@ function drawStation(now){
   return true;
 }
 function frameLoop(now){
-  if(!walk.visible()&&!factory.visible()&&!$('panel').open&&document.visibilityState==='visible'){
+  if(!walk.visible()&&!factory.visible()&&!twin.visible()&&!$('panel').open&&document.visibilityState==='visible'){
     if(playing){
       const manual=bonding()&&handsOn,prior=t,goal=manual?BondCues.nextGate(t):home()&&race?correct*6:data.duration;
       const speed=Number($('speed').value);
@@ -454,7 +456,8 @@ function applyConfig(rebuild=true,second=0){
 }
 function enter(id,animate=true,writeHash=true){
   if($('panel').open)$('panel').close();
-  const fromFactory=factory.visible()||walk.visible();
+  const fromFactory=factory.visible()||walk.visible()||twin.visible();
+  if(twin.visible())twin.hide();
   if(walk.visible())walk.hide();
   if(factory.visible())factory.hide();
   if(stationId===id&&!fromFactory)return;
@@ -473,7 +476,7 @@ function enter(id,animate=true,writeHash=true){
   drawControls();world?.mount(data,cfg);changeView(bonding()?'shell':'work',animate?'arrival':true);
   setTime(celebrate?28.2:home()&&animate&&!fromFactory?6*routeIds.indexOf(lastStation):0,true);
   if(celebrate)start();
-  document.title=data.name+' · 曼波封测厂网页交互动画';
+  document.title=data.name+' · 曼波封测厂仿真和数字孪生';
   document.querySelector('.inspector').scrollTop=0;
   if(!bonding())$('speech').querySelector('strong').textContent='小芯';
   if(animate&&innerWidth<=980)$('player').scrollIntoView({block:'nearest',behavior:'smooth'});
@@ -603,10 +606,11 @@ $('sound').onclick=()=>{
   factory.sound(on);walk.sound(on);
   $('sound').title=on?'关闭声音':'开启声音';$('sound').setAttribute('aria-label',$('sound').title);
 };
+$('twinHome').onclick=()=>{location.hash='twin/'+twin.current()};
 $('walkHome').onclick=()=>{if(walk.visible())walk.restart();else location.hash='walk'};
 $('factoryHome').onclick=()=>{if(factory.visible()){factory.resetView();return}location.hash='factory'};
-$('lab').onclick=()=>factory.visible()||walk.visible()?enter('bonding'):home()?enter(lastStation):bonding()?$('cueCam').click():changeView('work');
-$('map').onclick=$('allStations').onclick=()=>factory.visible()||walk.visible()?enter('campus'):home()?newRace(false):enter('campus');
+$('lab').onclick=()=>factory.visible()||walk.visible()||twin.visible()?enter('bonding'):home()?enter(lastStation):bonding()?$('cueCam').click():changeView('work');
+$('map').onclick=$('allStations').onclick=()=>factory.visible()||walk.visible()||twin.visible()?enter('campus'):home()?newRace(false):enter('campus');
 function cleanup(){clean?.();clean=null;$('content').replaceChildren()}
 function panel(title,mini=false){
   if(walk.visible())walk.pause();
@@ -658,7 +662,7 @@ function visitTerm(id,key){
   if(innerWidth<=980)$('player').scrollIntoView({block:'start'});
 }
 function book(term=''){clean=makeHandbook(panel('术语手册'),term,visitTerm,demoLinks)}
-$('book').onclick=()=>book(walk.visible()?'agv':factory.visible()?'mes':home()?'cut':stationTerm());$('guide').onclick=()=>book(stationTerm());
+$('book').onclick=()=>book(walk.visible()?'agv':factory.visible()||twin.visible()?'mes':home()?'cut':stationTerm());$('guide').onclick=()=>book(stationTerm());
 $('dismiss').onclick=()=>$('panel').close();
 $('panel').onclose=()=>{if(!$('panel').open)cleanup()};
 $('panel').onclick=e=>{
@@ -721,6 +725,7 @@ $('primer').onclick=()=>{
 };
 $('help').onclick=()=>{
   panel('操作指南',true).innerHTML=`<div class="article">
+    <h3>仿真挑战</h3><p>选一张工程单，先测量，再用对照试验排查原因。联系研发室、设备商或物料商，调整试片并复验。点击「协作地图」查看各部门交接的内容，在「追溯记录」回看读数。数据与厂商回执均为教学模拟，不会发送真实工单。</p>
     <h3>跟曼波进厂</h3><p>点「跟曼波进厂」从门岗出发。默认连续跟拍，切换「亲手操作」后，点读卡器、衣柜或机台上的提示就能继续。拖动画面可以环看，切镜后恢复跟拍。进度条可回看对白，点击章节可直接去现场。报警处理为压缩演示，实际维护按厂内规程执行。</p>
     <h3>带一颗裸片跑完五站</h3><p>「看接力」让小队自动演示。切到「亲手接力」，把工件拖到正确的工位，或点设备和站牌。完成当前动作后再交给下一位。地图上的「交接班」会给出五份工位记录，试着找对接手的岗位和排查依据。</p>
     <h3>跟着机构看动作</h3><p>地图上点击工位可进入设备。用「动作跟拍」看微小动作，拖动旋转，滚轮或双指缩放。点标注查手册，点设备名对照实机和练习交接。空格播放或暂停，左右键切步骤。</p>
@@ -759,7 +764,7 @@ document.addEventListener('click',e=>{
   }
 });
 document.addEventListener('keydown',e=>{
-  if(walk.visible()||factory.visible()||$('panel').open||e.altKey||e.ctrlKey||e.metaKey||e.defaultPrevented)return;
+  if(walk.visible()||factory.visible()||twin.visible()||$('panel').open||e.altKey||e.ctrlKey||e.metaKey||e.defaultPrevented)return;
   if(e.key==='Escape'&&document.body.classList.contains('focused')){$('expand').click();return}
   if(e.target.closest('input,select'))return;
   if(e.code==='Space'&&!e.target.closest('button')){e.preventDefault();$('play').click()}
@@ -768,10 +773,17 @@ document.addEventListener('keydown',e=>{
 });
 function route(animate=true){
   const id=location.hash.slice(1);
-  if(!id||id==='walk'||id==='factory'||id.startsWith('factory/')){
+  const challenge=id==='twin'||id.startsWith('twin/');
+  if(!id||id==='walk'||id==='factory'||id.startsWith('factory/')||challenge){
     if($('panel').open)$('panel').close();
     if(playing)pause();
     if(document.body.classList.contains('focused'))$('expand').click();
+    if(challenge){
+      if(walk.visible())walk.hide();
+      if(factory.visible())factory.hide();
+      twin.show(...id.split('/').slice(1));return;
+    }
+    if(twin.visible())twin.hide();
     if(!id||id==='walk'){
       if(factory.visible())factory.hide();
       walk.show();return;

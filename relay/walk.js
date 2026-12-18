@@ -7,7 +7,7 @@ function makeWalkApp({score,icon}){
  '<div class="wkHud"><div class="wkStation"><i id="wkLight"></i><b id="wkPhase"></b><span id="wkState"></span></div>'+
  '<div class="wkTools">'+button('Mute','关闭声音',icon('sound'))+button('Reset','恢复跟拍视角',icon('center'))+button('Full','沉浸模式',icon('expand'))+'</div></div>'+
  '<div id="wkIntro"><small>早班现场　/　DB-02</small><h1>跟曼波进厂</h1><p>从第一声刷卡，到第一颗合格首件</p>'+
- button('Begin','跟曼波进厂',icon('play')+'开始跟拍')+'</div>'+
+ button('Begin','跟曼波进厂',icon('play')+'开始跟拍')+'<a class="twShortcut" href="#twin">首件保卫战 ↗</a></div>'+
  '<div id="wkSpeaker" hidden></div><div id="wkSpeech" hidden aria-live="polite"><b id="wkName"></b><span id="wkWords"></span></div>'+
  '<button id="wkTarget" hidden></button><div id="wkEnd" hidden><b>07 批已复机</b><span>真空恢复　·　首件合格　·　记录已交接</span>'+
  button('Again','重看早班',icon('reset')+'重看早班')+button('Deep','前往固晶工位','看固晶特写 '+icon('right'))+'</div>'+
@@ -133,7 +133,7 @@ function makeWalkApp({score,icon}){
    document.getElementById('walkHome').setAttribute('aria-current','page');
    for(const id of ['map','factoryHome','lab'])document.getElementById(id).removeAttribute('aria-current');
    document.getElementById('lab').innerHTML=icon('pulse')+'固晶工位';
-   document.title='跟班进厂 · 曼波封测厂网页交互动画';
+   document.title='跟班进厂 · 曼波封测厂仿真和数字孪生';
    window.scrollTo({top:0});label();
    if(!stage)try{stage=makeWalkWorld(canvas)}
    catch(e){get('Missing').hidden=false;console.error(e);return}

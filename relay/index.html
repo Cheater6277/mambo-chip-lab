@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>曼波封测厂网页交互动画</title>
+<title>曼波封测厂仿真和数字孪生</title>
 <link rel="icon" href="../assets/logo.svg">
 <link rel="stylesheet" href="lab.css">
 <link rel="stylesheet" href="relay.css">
@@ -14,14 +14,16 @@
 <link rel="stylesheet" href="operator.css">
 <link rel="stylesheet" href="factory.css">
 <link rel="stylesheet" href="walk.css">
+<link rel="stylesheet" href="twin.css">
 </head>
 <body>
 <header class="mast">
  <div class="page">
-  <div class="brand"><img alt="" src="../assets/logo.svg">曼波封测厂<span>网页交互动画</span></div>
+  <div class="brand"><img alt="" src="../assets/logo.svg">曼波封测厂<span>仿真和数字孪生</span></div>
   <nav aria-label="主导航">
    <button id="walkHome" data-i="video">跟班进厂</button>
    <button id="factoryHome" data-i="map">厂区总览</button>
+   <button id="twinHome" data-i="twin">仿真挑战</button>
    <button id="map" data-i="cube">五站演示</button>
    <button id="lab" data-i="pulse">固晶工位</button>
    <button id="book" data-i="book">术语手册</button>
@@ -30,6 +32,7 @@
  </div>
 </header>
 <main id="walk" class="page" hidden aria-label="跟曼波进厂"></main>
+<main id="twin" class="page" hidden aria-label="工程批仿真挑战"></main>
 <main id="factory" class="page" hidden></main>
 <main class="page layout" id="stationLayout">
 
@@ -198,6 +201,10 @@
 <script src="walk-cast.js"></script>
 <script src="walk-world.js"></script>
 <script src="walk.js"></script>
+<script src="twin-model.js"></script>
+<script src="twin-view.js"></script>
+<script src="twin-sites.js"></script>
+<script src="twin.js"></script>
 <script src="ui.js"></script>
 <script src="mambo-stage.js"></script>
 </body>

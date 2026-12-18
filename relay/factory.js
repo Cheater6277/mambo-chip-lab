@@ -23,6 +23,7 @@ function makeFactoryApp({score,enter,icon,panel}){
     ...lot.log.map(r=>r.time+'  '+name(r.id)+'  '+r.text+'  余 '+r.qty),
     lot.trial?'工程批 E09 方案 '+lot.trial+'，与量产批隔离，待可靠性验证。':'工程批 E09 未试跑。',
     '下班跟进 '+(lot.plan==='contact'?'TE 桃乐于 16:00 复核测试座 3。':'YE 星野于 16:00 对比分档分布。'),
+    ...twin.summary(),
     '本页数字、岗位与时间均为教学示例。'
   ].join('\n');
   root.innerHTML=`
@@ -58,7 +59,7 @@ function makeFactoryApp({score,enter,icon,panel}){
     score.stop();root.hidden=false;document.body.classList.add('inFactory');
     document.getElementById('factoryHome').setAttribute('aria-current','page');
     for(const b of ['lab','map'])document.getElementById(b).removeAttribute('aria-current');
-    document.title='曼波封测厂网页交互动画';document.getElementById('lab').innerHTML=icon('pulse')+'固晶工位';
+    document.title='曼波封测厂仿真和数字孪生';document.getElementById('lab').innerHTML=icon('pulse')+'固晶工位';
     if(!scene){
       try{scene=window.makeFactoryWorld({canvas:document.getElementById('factoryCanvas'),onSelect:k=>select(k),onLabel})}
       catch(e){console.warn('厂区三维视图未启动',e);$f('Missing').hidden=false;$f('Pins').hidden=true}
@@ -122,6 +123,7 @@ function makeFactoryApp({score,enter,icon,panel}){
     <div class="facEquip"><small>现场设备</small><b>${id==='agv'&&lot.mode==='manual'?'周转推车 / 扫码终端 / 缓存位':a[3]}</b>
     ${src?'<a target="_blank" rel="noopener noreferrer" href="'+src[1]+'">'+src[0]+' ↗</a>':''}</div>
     ${M.routes[id]?btn('deep',icon('cube')+({mold:'对照板上滴胶包封',test:'对照板级电测',bond:'看板上固晶特写',wire:'看板上焊线特写',dice:'看划片机特写'})[id]+' ↗','soft'):''}
+    ${twin.link(id)}
     <div id="facInstrument">${id==='agv'&&lot.mode==='manual'?'':instruments.draw(id)}</div>
     ${id==='lab'?trial():id==='test'?yieldData():id==='meeting'?meeting():id==='agv'?shippingMode():''}`;
   }
@@ -171,7 +173,7 @@ function makeFactoryApp({score,enter,icon,panel}){
   function logBook(){
     return '<div class="facKicker">'+lotId()+' / 值班记录 <small>模拟数据</small></div><h2>'+M.timestamp(lot)+'　'+(lot.hold?'暂停待处理':name(M.next(lot)))+'</h2>'+
     '<p>从 1,000 个晶圆位置开始，'+(lot.done.includes('ship')?'已出货':'当前剩余')+' '+lot.qty+' 颗，累计分离 '+(1000-lot.qty)+' 颗。'+(lot.done.includes('ship')?'总产出率 '+(lot.qty/10).toFixed(1)+'%。':'')+'</p>'+yieldData()+
-    dispatch()+'<h3>当班履历</h3>'+(lot.log.length?[...lot.log].reverse().map(r=>'<div class="facEntry"><b>'+r.time+'　'+name(r.id)+'</b><p>'+r.text+'</p></div>').join(''):'<p>通过当班任务生成记录。巡厂不会更改工单。</p>')+
+    dispatch()+twin.links()+'<h3>当班履历</h3>'+(lot.log.length?[...lot.log].reverse().map(r=>'<div class="facEntry"><b>'+r.time+'　'+name(r.id)+'</b><p>'+r.text+'</p></div>').join(''):'<p>通过当班任务生成记录。巡厂不会更改工单。</p>')+
     (setup?'<div class="facAlert">开新批会清空本页进度，建议先导出交接单。<div class="facChoices">'+btn('confirm','开新批')+btn('reset','取消')+'</div></div>':btn('reset','开始另一批','soft'));
   }
   function render(){

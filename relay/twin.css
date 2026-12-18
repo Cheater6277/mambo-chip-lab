@@ -1,0 +1,137 @@
+/* Shared masthead, including the new engineering desk. */
+.mast nav{gap:clamp(12px,1.55vw,26px)}
+.mast .brand,.mast .right-head{flex-shrink:0}
+.mast nav button{font-size:14px}
+@media(max-width:1290px){.mast .brand span{display:none}.mast nav{gap:14px}}
+@media(max-width:1110px){.mast nav button{font-size:13px;gap:4px}.mast nav{gap:12px}.mast nav .ico{width:16px}.mast #help span{display:none}.mast .right-head{gap:8px}}
+@media(max-width:985px){.mast nav button .ico{display:none}.mast nav{gap:11px}.mast .brand{font-size:17px}}
+@media(max-width:879px){
+ .mast .page{height:auto;padding-top:8px;flex-wrap:wrap}
+ .mast nav{order:4;width:100%;height:39px;justify-content:space-between;gap:0}
+ .mast .brand span{display:inline;font-size:12px}
+}
+@media(max-width:540px){
+ .mast nav button{font-size:clamp(10px,3.05vw,13px)}
+ .mast .brand span{display:none}
+ .mast .right-head{gap:3px}
+}
+@media(max-height:510px) and (min-width:600px){
+ .walking:not(.wkFull) .mast nav{width:auto;gap:9px}
+ .walking .mast nav button{font-size:11px}
+}
+.inTwin #stationLayout{display:none!important}
+.twLink{display:flex;align-items:center;gap:7px;margin:12px 0 0;border-radius:11px;background:#eff4ff;color:#194fc3;font-size:14px;padding:11px;text-decoration:none;font-weight:650}
+.twLink:hover{background:#e1ebff}.twLink span{margin-left:auto;font-size:12px}
+#twin{max-width:1424px;color:#173454;--accent:#2156dd;--mint:#087970;--faint:#56718f;--edge:#d7e4f4;padding-bottom:18px;font-variant-numeric:tabular-nums}
+#twin a{text-decoration:none;color:var(--accent);font-size:14px;font-weight:650}
+#twin a:hover{text-decoration:underline;text-underline-offset:4px}
+#twin small{color:var(--faint);font-size:13px;line-height:1.5}
+.twHead,.twJobs,.twTabs,.twKicker,.twBottom,.twStars,.twDiff,.twRecordHead,.twFoot,.twCount,.twConfirm{display:flex;align-items:center}
+.twHead{gap:19px;padding:20px 0 16px}
+#twin h1{font-size:clamp(23px,1.95vw,32px);letter-spacing:.015em;margin-bottom:3px}
+.twCount{gap:6px;font-weight:650;font-size:13px;color:var(--mint);background:#d6f3ed;padding:7px 13px;border-radius:18px}
+.twJobs{margin-left:auto;gap:10px}
+#twin .twJobs a{min-width:clamp(145px,14vw,200px);font-size:16px;display:flex;align-items:center;gap:11px;background:white;padding:10px 15px;border:1px solid var(--edge);border-radius:15px;color:#2f4e70;line-height:1.4}
+#twin .twJobs a:hover,#twin .twTabs a:hover{text-decoration:none;color:var(--accent);background:#ebf2ff}
+#twin .twJobs a[aria-current]{color:white;background:#2256cf;border-color:#1f51ca;box-shadow:0 4px 12px #2657c522}
+#twin .twJobs small{display:block;font-size:12px;font-weight:500}
+#twin .twJobs a[aria-current] small{color:#e1ebff}
+.twJobs .ico{width:26px;height:26px}
+.twGrid{display:grid;grid-template-columns:minmax(0,1fr) clamp(342px,30vw,410px);gap:18px;align-items:start}
+.twControl,.twMain{background:white;border:1px solid var(--edge);border-radius:20px;box-shadow:0 7px 23px #19468508;overflow:hidden;min-width:0}
+.twTabs{gap:clamp(16px,2vw,30px);padding:0 24px;border-bottom:1px solid var(--edge)}
+#twin .twTabs a{padding:17px 0;color:var(--faint);border-bottom:3px solid transparent}
+#twin .twTabs a[aria-current]{color:var(--accent);border-bottom-color:currentColor}
+.twTabs span{margin-left:auto;font-size:13px;color:var(--faint);font-weight:600}
+.twScope{background:#f6faff}
+.twScope>svg{display:block;max-height:54dvh;min-height:260px}
+.twMeter{padding:15px 23px 18px;border-top:1px solid var(--edge)}
+.twMeter div,.twSetting span{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.twMeter div span{font-size:13px;color:var(--mint);font-weight:650}
+.twMeter p,.twDesk p,.twSpeech p{font-size:15px;line-height:1.7;margin-top:7px;color:#465f7e}
+.twMeter>svg{display:block;width:100%;max-height:100px;margin-top:5px}
+.twControl{padding:22px}
+.twKicker{font-weight:750;justify-content:space-between}
+.twKicker em{font-style:normal;font-size:13px;border-radius:9px;color:#ab451a;background:#fff1e6;padding:5px 10px}
+.twKicker em.done{color:#047469;background:#dff7f0}.twKicker em.inspect{color:#2156cc;background:#edf3ff}
+.twControl ol{list-style:none;padding:0;display:flex;justify-content:space-between;margin:19px 0;position:relative;isolation:isolate}
+.twControl ol:before{content:"";position:absolute;z-index:-1;left:6%;width:88%;height:2px;background:#e3ebf6;top:14px}
+.twControl li{display:grid;place-items:center;gap:6px;font-size:13px;color:#57708c;font-weight:600}
+.twControl li i{display:grid;place-items:center;font-size:14px;border-radius:50%;width:29px;height:29px;box-shadow:0 0 0 5px white;background:#edf3fa}
+.twControl .past i{background:#d5f4eb;color:var(--mint)}
+.twControl .now{color:var(--accent)}.twControl .now i{background:var(--accent);color:white}
+.twSpeech{padding:16px 17px;border-radius:14px;background:#eef4ff;margin-bottom:17px}
+.twSpeech strong{color:#2357b9;font-size:14px}
+.twSpeech p{color:#214361;font-size:16px}
+.twControl h4{font-size:14px;margin:15px 0 6px}
+.twBtn{width:100%;font-weight:650;border-radius:12px;white-space:normal;font-size:15px;line-height:1.4;padding:13px 9px}
+.twBtn.primary{background:var(--accent);color:white;box-shadow:0 3px 7px #245cd721}
+.twBtn.primary:hover:enabled{background:#1744bb;color:white}
+.twBtn.quiet{background:#eaf1ff;color:#2356bb;font-size:14px;width:auto;padding:9px 15px;margin-top:10px}
+.twBtn.plain{color:var(--faint);width:auto;font-size:13px;padding:0}.twBtn.plain .ico{width:16px}
+.twBottom{border-top:1px solid #e5edf6;margin-top:18px;justify-content:space-between;padding-top:15px;color:var(--faint);font-size:13px}
+.twConfirm{justify-content:space-between;font-size:13px;margin-top:14px}.twConfirm .quiet{margin:0}
+.twBtn.routeBtn{padding:10px 12px;border:1px solid var(--edge);margin-top:6px;text-align:left;justify-content:space-between}
+.twBtn.routeBtn:hover{border-color:var(--accent)}
+.twBtn.routeBtn small{display:block;font-weight:500}
+.twControl[aria-busy=true]{opacity:.75}
+.twStars,.twDiff{justify-content:space-between;gap:6px;font-size:13px;color:var(--faint);margin:8px 0}
+.twStars b{color:#de870a;font-size:24px;letter-spacing:2px}
+.twDiff b{color:#243e61;font-weight:700}
+.twSetting{font-size:14px;font-weight:650;margin-top:12px;display:block}
+.twSetting output{color:var(--accent);font-size:18px}
+.twSetting input{width:100%;accent-color:var(--accent);margin:12px 0}
+.twHint{font-size:14px;color:var(--faint);line-height:1.6;margin-bottom:14px}
+.twFoot{flex-wrap:wrap;gap:15px;padding:16px 6px;color:var(--faint);font-size:13px}
+.twFoot span{margin-right:auto}
+.twChain,.twRecords{padding:20px 23px}
+.twChain>p{color:var(--faint);font-size:14px}
+.twSites{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:10px;margin:10px 0 16px}
+.twSites button{grid-column:span 3;white-space:normal;border:1px solid #dbe7f8;background:#f3f8ff;flex-direction:column;gap:3px;min-width:0;padding:9px 3px;border-radius:13px;font-size:15px}
+.twSites button.outside{grid-column:span 4;background:#f1fbfa}
+.twSites button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);color:var(--accent);background:#edf3ff}
+.twSites svg{width:112px;max-width:89%;transition:transform .25s}.twSites button:hover svg{transform:translateY(-3px)}
+.twBoundary{grid-area:2 / 1 / 3 / -1;padding:7px 0;color:#3164a5;text-align:center;font-size:13px;border-block:1px dashed #c7d9f1}
+.twDesk{background:#f4f8ff;padding:15px 18px;border-radius:13px}
+.twDesk>a{float:right}.twDesk p{margin-bottom:7px}
+.twNote{margin-top:10px;line-height:1.6}
+.twDesk .twDeskState{color:#0a766d;margin:7px 0 0;font-size:14px;border-top:1px solid #d9e8f6;padding-top:8px}
+.twRecordHead{justify-content:space-between;margin-bottom:12px}.twRecordHead .twBtn{margin:0}
+.twRecords>button{width:100%;white-space:normal;text-align:left;justify-content:start;align-items:start;font-size:14px;gap:16px;padding:13px 4px;border-top:1px solid #e5edf8}
+.twRecords time{color:#607ea3}
+.twRecords button span{flex:1}
+.twRecords>button[aria-pressed=true]{color:var(--accent);background:#f5f8ff}
+.twRecords>button small{display:block;margin-top:6px}
+.twRecords>p{padding:30px 0;color:var(--faint)}
+.twReplay{padding:12px 0;border-top:1px solid var(--edge)}
+.twReplay b{display:block;font-size:14px;margin-bottom:12px}
+.twTraceNote,.twTrace p{font-size:14px;color:var(--faint);line-height:1.6;margin:0 0 9px}
+.twTrace div{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 16px}
+.twTrace span{background:#f0f6ff;border-radius:9px;padding:9px 12px;flex:auto}
+.twTrace strong{display:block;margin-top:4px;font-size:16px}
+@media(max-width:1000px){.twControl{padding:16px}.twGrid{gap:12px}.twTabs{padding:0 16px}.twHead{gap:10px}.twJobs{gap:6px}.twScope>svg{min-height:0}.twCount{padding:6px 10px}}
+@media(max-width:850px){
+ #twin{max-width:720px}.twHead{flex-wrap:wrap;justify-content:space-between;padding:12px 0}
+ .twJobs{width:100%}#twin .twJobs a{flex:1;min-width:0;padding:8px 5px;font-size:14px;justify-content:center}
+ .twGrid{display:flex;flex-direction:column;gap:10px}.twMain,.twControl{width:100%}
+ .twTabs{gap:20px}#twin .twTabs a{padding:12px 0}.twControl ol{margin:12px 0}
+ .twSpeech{padding:11px 14px;margin-bottom:12px}.twSpeech p,.twMeter p,.twDesk p{font-size:14px}
+ .twMeter{padding:12px 15px}.twFoot span{width:100%}.twFoot{gap:10px}.twChain,.twRecords{padding:12px}
+}
+@media(max-width:540px){
+ .twJobs .ico,.twTabs span{display:none}#twin .twJobs small{font-size:10px}#twin .twJobs a{font-size:13px}
+ .twTabs{justify-content:space-between;gap:0}#twin .twTabs a{font-size:13px}
+ .twSites{gap:5px}.twSites button{font-size:12px}#twin .twSites small{display:none}
+ .twDesk strong{display:block;clear:both;font-size:14px}.twDesk{padding:10px}.twDesk>a{float:none;display:block;margin-bottom:6px}
+ .twMeter div{flex-wrap:wrap;gap:4px;font-size:14px}.twMeter div span{font-size:12px}
+ .twMeter p{font-size:13px}.twBoundary{font-size:12px}.twRecords>button{gap:7px}
+ .twStars b{font-size:18px}.twControl{padding:13px}
+}
+.twSpeech{display:flow-root;min-height:109px}
+.twPortrait{float:left;width:77px;height:77px;background:url("../assets/twin-crew.png") no-repeat;background-size:600% 100%;margin:-5px 10px 0 -8px}
+.twControl button.twBtn:active{transform:translateY(1px)}
+.twSites button[aria-pressed=true] small{color:#2c62b1}
+@media(max-width:850px){.twSpeech{min-height:89px}.twPortrait{width:68px;height:68px}}
+#wkIntro .twShortcut{display:inline-block;margin-left:16px;font-size:14px;font-weight:650;color:#214fbe;text-decoration:none}
+#wkIntro .twShortcut:hover{text-decoration:underline}
+@media(max-width:540px){#wkIntro .twShortcut{font-size:12px;margin-left:10px}}

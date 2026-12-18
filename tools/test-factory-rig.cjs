@@ -1,6 +1,6 @@
 'use strict';
 // node tools/test-factory-rig.cjs
-// Drive the real factory clock, including LOD swaps, with a CPU-only renderer.
+// Drive the real factory clock, including background instances, with a CPU-only renderer.
 // No browser, audio player or network access is needed.
 const assert=require('node:assert/strict');
 require('./export-mambo.cjs').makeModel();
@@ -38,7 +38,7 @@ function inspect(actor,y,dt){
     }
   }
 }
-for(const id of ['gate','clean','store','meeting','bond','wire','service','ship']){
+for(const id of ['gate','clean','store','meeting','probe','dice','bond','wire','mold','finish','test','burn','lab','service','ship']){
   world.focus(id);previous.clear();
   // Start and stop a line and enter/leave the hold state mid-gesture.
   for(let j=0;j<324;j++){
@@ -48,6 +48,22 @@ for(const id of ['gate','clean','store','meeting','bond','wire','service','ship'
     const crew=actors.filter(actor=>actor.root.visible);
     assert(crew.length>0);
     for(const actor of crew)inspect(actor,id==='clean'?.097:.077,delta);
+    if(id==='store'){
+      const reader=scene.getObjectByName('IQC / Scanner');
+      const hand=crew[0].rig.arms[0].hand;
+      const grip=hand.localToWorld(sample.copy(bar));
+      assert(grip.distanceTo(reader.getWorldPosition(new V()))<1e-6,'Reader slipped out of the IQC glove');
+      const inv=reader.matrixWorld.clone().invert();
+      hand.traverseVisible(mesh=>{
+        if(!mesh.isMesh)return;
+        const p=mesh.geometry.attributes.position,m=inv.clone().multiply(mesh.matrixWorld);
+        for(let i=0;i<p.count;i++){
+          const v=sample.fromBufferAttribute(p,i).applyMatrix4(m);
+          assert(Math.hypot(v.x,v.z)>.020,'Glove through scanner handle');
+          assert(Math.abs(v.x)>.0525||Math.abs(v.y-.139)>.0385||Math.abs(v.z-.031)>.0805,'Thumb in scanner housing');
+        }
+      });
+    }
     if(id!=='bond')continue;
     const bay=scene.getObjectByName('Bay / bond');
     const inv=bay.matrixWorld.clone().invert();
@@ -67,8 +83,33 @@ for(const id of ['gate','clean','store','meeting','bond','wire','service','ship'
   }
 }
 assert(contact>3,'Index finger did not reach the green switch');
-console.log('PASS  '+n+' station poses, speech, alert, stable wrist angles and switch contact');
-world.setState({mode:'manual',active:'agv'});world.focus('agv');previous.clear();
+console.log('PASS  '+n+' station poses, IQC scanner grip, speech, alert, stable wrists and switch contact');
+// Automatic delivery has no driver. The adjacent IQC station still needs
+// the complete eyes, hair, visor and both five-finger gloves.
+function checkInstances(minimum){
+  const base=new Map(),positions=new Set();
+  let faces=0,palms=0;
+  for(const actor of actors)actor.root.traverse(o=>{if(o.isMesh)base.set(o.geometry,o)});
+  scene.traverseVisible(o=>{
+    if(!o.isInstancedMesh)return;
+    const part=base.get(o.geometry);
+    assert(part&&o.count>0,'Background worker must share the detailed geometry');
+    if(part.name==='Glove • palm')palms+=o.count;
+    if(!part.material.map)return;
+    faces+=o.count;
+    assert.notEqual(part.material.map.image,o.material.map.image,'A speaker should not animate every colleague');
+    for(let i=0;i<o.count;i++){
+      const m=new T.Matrix4();o.getMatrixAt(i,m);
+      assert(m.elements.every(Number.isFinite));
+      positions.add(m.elements.slice(12,15).join('/'));
+    }
+  });
+  assert(faces>=minimum&&positions.size===faces,'Missing or overlapping background workers');
+  assert.equal(palms,2*faces,'Each background worker needs both articulated gloves');
+}
+world.setState({mode:'agv',active:'agv'});world.focus('agv');tick();
+assert(!actors.some(a=>a.root.visible));checkInstances(1);
+world.setState({mode:'manual',active:'agv'});previous.clear();
 let last=null;
 for(let i=0;i<940;i++){
   tick(1/30);
@@ -84,8 +125,9 @@ for(let i=0;i<940;i++){
   if(actor.rig.legs.some(l=>l.ankle.localToWorld(sample.set(0,-.12,0)).y>.047))walking++;
 }
 assert(walking>200,'Pushcart operator did not step');
-world.reset();tick();assert(!actors.some(a=>a.root.visible));
+world.reset();tick();assert(!actors.some(a=>a.root.visible));checkInstances(19);
+assert.equal(actors.length,6,'Only six rig templates should have been built');
 world.focus('service');tick();previous.clear();
 for(const a of actors)if(a.root.visible)inspect(a,.077,delta);
 world.dispose();
-console.log('PASS  940 cart frames, steering, feet, both grips, wide view and suit reuse');
+console.log('PASS  940 cart frames, steering, feet, both grips, 19 workers and six shared suits');

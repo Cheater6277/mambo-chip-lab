@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 
 const entry = new URL('../relay/index.html', import.meta.url);
 const published = process.argv.includes('--public');
-const output = new URL(published?'../dist/index.html':'../曼波封测厂网页交互动画.html', import.meta.url);
+const output = new URL(published?'../dist/index.html':'../曼波封测厂仿真和数字孪生.html', import.meta.url);
 const readSource=file=>readFileSync(file,'utf8').replace(/\r\n?/g,'\n');
 const license = readSource(new URL('vendor/LICENSE-three.txt', entry)).trim();
 const markup = readSource(entry);
@@ -71,7 +71,9 @@ const html=markup
 const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)];
 assert(scripts.length===scriptFiles.length && scripts.length>0,'Unexpected script count');
 for(let i=0;i<scripts.length;i++)new Script(scripts[i][1],{filename:scriptFiles[i]});
-assert((html.match(/<style>/gi)??[]).length===styleFiles.length && styleFiles.length>0,'Unexpected stylesheet count');
+// SVG animation styles inside script templates are not document stylesheets.
+const staticMarkup=html.replace(/<script>[\s\S]*?<\/script>/gi,'');
+assert((staticMarkup.match(/<style>/gi)??[]).length===styleFiles.length && styleFiles.length>0,'Unexpected stylesheet count');
 assert(!/<script[^>]+\bsrc=|<link[^>]+rel="stylesheet"|<img\b[^>]*?\bsrc="(?!data:)|\.\.\/assets\/|\uFFFD/i.test(html),'Unresolved resource or invalid text in output');
 assert(html.includes(license),'Missing Three.js license');
 assert(html.slice(0,1024).includes('<meta charset="utf-8">'),'Charset must be in the first kilobyte');
@@ -94,4 +96,6 @@ if(published){
 }
 assert(!/(?:mambo|bond)-voice\/\w+\.wav|voice\/reference\.mp3|试听样本/.test(html),'Check speech assets before release');
 writeFileSync(output,html,'utf8');
-console.log((published?'dist/index.html':'曼波封测厂网页交互动画.html')+' · '+Buffer.byteLength(html)+' bytes · '+scripts.length+' scripts parsed · '+styleFiles.length+' styles · '+images.size+' images · '+count+' guide + '+voices.length+' dialogue + 7 MP3 · MIT license included');
+// Existing desktop shortcuts point to the previous offline build.
+if(!published)writeFileSync(new URL('../曼波封测厂网页交互动画.html',import.meta.url),html,'utf8');
+console.log((published?'dist/index.html':'曼波封测厂仿真和数字孪生.html')+' · '+Buffer.byteLength(html)+' bytes · '+scripts.length+' scripts parsed · '+styleFiles.length+' styles · '+images.size+' images · '+count+' guide + '+voices.length+' dialogue + 7 MP3 · MIT license included');

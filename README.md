@@ -1,4 +1,4 @@
-# 曼波封测厂网页交互动画
+# 曼波封测厂仿真和数字孪生
 
 > “曼波，设备厂商到了，谁去门岗接？”
 > “找栗毛！还有，上一班的老化板别忘了下板复测。”
@@ -8,6 +8,22 @@
 **[在线体验](https://cheater6277.github.io/mambo-chip-lab/)** · [直达固晶机](https://cheater6277.github.io/mambo-chip-lab/#bonding) · [曼波剧场](https://cheater6277.github.io/mambo-chip-lab/#mambo) · **[下载单文件版](https://raw.githubusercontent.com/Cheater6277/mambo-chip-lab/main/dist/index.html)** · [服务器部署](deploy/README.md) · [标定与术语](relay/标定与术语依据.md) · [设备资料](relay/设备依据-四站.md)
 
 ![跟曼波进厂，早班门禁](docs/walk.png)
+
+## 首件保卫战
+
+「曼波，三片的胶量都对了，为什么还不能签？」
+
+打开 [DB-02 点胶](https://cheater6277.github.io/mambo-chip-lab/#twin/glue)，扫描胶路，再换 A06 留样做对照。根据读数派单，拿到回执后把点胶时长调到 **94%**，点 **试跑三片**。三次读数都落在示例范围内，放大十字胶路却会发现末端断胶。再试试 **100%**，对比胶量与胶形，看看这次是否可以交给 QA。
+
+![E31 三片胶量合格，模拟点胶图上的断点仍然阻止签核](docs/twin-challenge.png)
+
+另外两张工程单各有一组对照。在 [WB-04 引线键合](https://cheater6277.github.io/mambo-chip-lab/#twin/wire) 换回基准程序，找出弧高变化来自程序还是焊头零位。在 [FT-03 成品测试](https://cheater6277.github.io/mambo-chip-lab/#twin/test) 对调参考件，判断接触异常跟着参考件走，还是留在测试座。派错单会占用模拟工时，完成后可以回看记录、再试其他故障。
+
+去 [协作地图](https://cheater6277.github.io/mambo-chip-lab/#twin/glue/chain/office) 看办公室如何安排工程试验，研发室怎样保留对照，设备商和胶材厂商各需要哪些记录。打开 **追溯记录** 点选测量事件，核对试片或接触轮次编号、当时的胶筒与针头、程序版本或参考件，再导出三张工程单的 JSON。派单和回执各有时间戳，不会生成额外读数。
+
+![办公室、研发室、封测车间、质量办公室及三家厂外伙伴的协作地图](docs/twin-offices.png)
+
+**当前范围**　工程单使用模拟数据，浏览器允许时按标签页保存。它们与厂区生产批独立，签核只结束本次工程试验。页面不接入生产系统，也不向客户或厂商发送消息。参见 [项目路线图与资料出处](docs/twin-roadmap.md)。
 
 ## 一起上早班
 
@@ -35,7 +51,7 @@
 
 1. 在 **厂区总览** 点 **跟班巡厂**，听曼波带你逛 16 处现场。也可以拖动厂区、点击建筑，切换自动引导车和人工推车。
 2. 点 **当班任务**，选择常规或指定老化订单。把 DB-02 的换线问题交给设备工程师，复核首件后再生产。别忘了查看上一班留下的 R18 复测任务。
-3. 去 **研发室**，给独立工程批选试验胶。去 **成品测试**，比较接触复核前后样本。用 **组织分工** 找责任人，最后从 **值班簿** 导出交接单。刷新页面会重置模拟进度。
+3. 去 **研发室**，给独立工程批选试验胶。去 **成品测试**，比较接触复核前后样本。用 **组织分工** 找责任人，最后从 **值班簿** 导出交接单。刷新页面会重置厂区值班簿。
 
 ![曼波在交接看板前和两位值班员对照分站损失，右侧可导出交接记录](docs/shift.png)
 
@@ -128,7 +144,7 @@ node deploy/check.mjs
 node tools/pack-relay.mjs
 ```
 
-第一条命令生成 [内置声库](relay/voice-pack.js)，包含 MP3 数据和驱动口型的音量信息。带 `--public` 时输出 `dist/index.html`，不带参数时输出 `曼波封测厂网页交互动画.html`。两种构建使用同一份声库。常规构建直接读取仓库中的声库，无需 FFmpeg 或原始 MP3 文件。
+第一条命令生成 [内置声库](relay/voice-pack.js)，包含 MP3 数据和驱动口型的音量信息。带 `--public` 时输出 `dist/index.html`，不带参数时输出 `曼波封测厂仿真和数字孪生.html`。离线版同时写入旧文件名，便于继续使用原有书签。两种构建使用同一份声库。常规构建直接读取仓库中的声库，无需 FFmpeg 或原始 MP3 文件。
 </details>
 
 ## 部署与开发
@@ -141,6 +157,7 @@ node tools/pack-relay.mjs
 node tools/pack-relay.mjs --public
 node deploy/check.mjs
 node tools/test-walk.cjs
+node tools/test-twin.cjs
 node tools/test-factory.cjs
 node tools/test-mambo-reveal.cjs
 node tools/test-relay.cjs

@@ -70,3 +70,9 @@ node_modules/
 !/docs/walk-team.png
 !/tools/test-factory.cjs
 !/tools/test-mambo-reveal.cjs
+!/tools/test-twin.cjs
+!/tools/test-factory-rig.cjs
+!/assets/twin-crew.png
+!/docs/twin-roadmap.md
+!/docs/twin-challenge.png
+!/docs/twin-offices.png
