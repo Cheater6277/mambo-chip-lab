@@ -19,15 +19,19 @@ function makeWalkApp({score,icon}){
  const canvas=get('View'),slider=get('Seek'),target=get('Target'),scenes=[...root.querySelectorAll('[data-chapter]')];
  const visible=()=>!root.hidden;
  let stage,run=false,manual=false,waiting=null,t=0,frame=0,last=0,started=false,spoken=null,at=-1,drag=null,dragSeek=false;
+ const voiceTrack=P.voices.map(([start,index,id,recorded])=>{
+   const key=recorded?id:'walk_'+id;
+   const clip=recorded?{duration:MAMBO_BANK.lengths[id],levels:MAMBO_BANK.levels[id],text:MAMBO_BANK.labels[id]}:window.WALK_LINES[id];
+   return [start,index,id,recorded,clip,key];
+ });
  function voiceAt(){
-   const l=P.latest(P.lines,t);if(!l)return;
-   const clip=window.WALK_LINES[l[2]];
-   if(clip&&t-l[0]<clip.duration)return l;
+   const l=P.latest(voiceTrack,t);
+   if(l&&t-l[0]<l[4].duration)return l;
  }
  function syncAudio(){
    const line=voiceAt();
    if(!run||line===spoken)return;
-   if(line)score.dialogue(line[2],line[1],t-line[0]);
+   if(line)score.dialogue(line[2],line[1],t-line[0],line[3]);
    spoken=line;
  }
  function place(el,pt,margin,lo,hi){
@@ -38,15 +42,16 @@ function makeWalkApp({score,icon}){
  }
  function draw(){
    if(!visible()||!stage)return;
-   const line=P.latest(P.lines,t),clip=line&&window.WALK_LINES[line[2]];
+   const line=P.latest(voiceTrack,t),clip=line?.[4];
    const speaking=clip&&t-line[0]<clip.duration+.39&&!waiting,who=speaking?line[1]:-1;
    const signal=run?window.mamboSpeech?.():null;
-   const actual=signal&&signal.key==='walk_'+line?.[2]?signal:null;
+   const actual=signal&&signal.key===line?.[5]?signal:null;
    let lip=actual;
    if(!lip&&speaking&&t-line[0]<clip.duration){
      const level=(clip.levels[Math.floor((t-line[0])*30)]||0)*.01;
      lip={level,mouth:level<.078?'rest':level<.32?'small':level<.65?'vowel':'open'};
    }
+   if(lip&&line[3])lip={...lip,reaction:line[2]};
    stage.render(t,who,lip);
    const speech=get('Speech'),name=get('Name'),bubble=get('Speaker');
    speech.hidden=!speaking;bubble.hidden=true;
@@ -94,8 +99,7 @@ function makeWalkApp({score,icon}){
    if(t>=P.duration||waiting)pause();
    else{
      for(const [s,key] of P.cues)if(s>old&&s<=t)score.fx(key);
-     const foot=q=>Math.floor(P.at(0,q).distance/.38);
-     if(foot(t)>foot(old)&&P.at(0,t).walk>.3)score.fx('step');
+     if(P.footfalls.some(s=>old<s&&s<=t))score.fx('step');
      syncAudio();frame=requestAnimationFrame(tick);
    }
    draw();

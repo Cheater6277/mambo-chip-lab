@@ -88,6 +88,11 @@ checkBank(bank,'mpeg');
 assert.equal(bank.source,'MamboAudio');
 doc.hidden=false;
 for(const key of bank.keys){
+  score.dialogue(key,0,.16,true);
+  assert.equal(speaking.currentTime,bank.starts[key]+.16);
+  assert.equal(win.mamboSpeech().key,key);
+  assert.equal(win.mamboSpeech().index,0);
+  score.stop();
   score.speak(key,1,true);
   assert.equal(speaking.currentTime,bank.starts[key]);
   assert.equal(win.mamboSpeech().time,0);

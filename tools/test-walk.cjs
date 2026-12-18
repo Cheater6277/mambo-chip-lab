@@ -8,6 +8,17 @@ const P=globalThis.WalkPlan;
 const clips=JSON.parse(read('dialogue-pack').trim().slice('window.WALK_LINES='.length,-1));
 assert.equal(P.lines.length,20);
 assert.equal(P.actions.length,8);
+const bank=new Function(read('voice-data')+'\n'+read('voice-pack')+'\nreturn MAMBO_BANK;')();
+assert.equal(P.voices.length,27);
+assert.deepEqual(new Set(P.reactions.map(r=>r[2])),new Set(bank.keys));
+for(const [i,[start,actor,key,recorded]] of P.voices.entries()){
+  const end=start+(recorded?bank.lengths[key]:clips[key].duration);
+  assert(!recorded||actor===0);
+  assert(end<=(P.voices[i+1]?.[0]??P.duration),key+' overlaps next cue');
+  assert(P.actions.every(([t])=>t<start||t>=end),key+' cut by manual pause');
+}
+assert(P.footfalls.length>70);
+assert(P.footfalls.every((t,i)=>i===0||t>P.footfalls[i-1]));
 assert.deepEqual(new Set(P.lines.map(x=>x[1])),new Set([0,1,2,3,4,5]));
 assert.equal(Object.keys(clips).length,P.lines.length);
 for(const [i,[s,actor,k]] of P.lines.entries()){
@@ -41,7 +52,7 @@ for(let i=0;i<=P.duration*60;i++){
 for(const [t,x] of [[31,14.43],[38,14.43],[47,23.2],[60,23.2],[64,30]]){
   assert(Math.abs(P.agv(t)-x)<1e-6);
 }
-for(const [id,t,x,z] of [[0,4.3,.22,-.07],[0,10,4.8,-1.1],[1,6.8,.39,-2.07],[2,39,17.04,-1.4],[3,70,26.24,-.1],[4,78,26.24,-.1],[5,91,24.55,-.16]]){
+for(const [id,t,x,z] of [[0,4.3,.336,-.13],[0,10,4.8,-1.1],[1,6.8,.39,-2.07],[2,39,17.04,-1.4],[3,70,26.24,-.1],[4,78,26.24,-.1],[5,91,24.55,-.16]]){
   const pos=P.at(id,t);assert(Math.hypot(pos.x-x,pos.z-z)<.01);
 }
-console.log('PASS',samples,'poses, gate, interlock, two AGV stops, three on-site roles, 20 lines, 8 handoffs');
+console.log('PASS',samples,'poses, gate, interlock, two AGV stops, three on-site roles, 20 lines, 7 original reactions, 8 handoffs');

@@ -20,13 +20,54 @@ function vertices(obj,frame,visit){
   });
 }
 const previous=new Map(),key=P.panelKey;
-let wrists=0,contacts=0,maxDelta=0;
+let wrists=0,contacts=0,maxDelta=0,planted=0;
+const supports=new Map();
+// Project the actual rotated soles on the four separating axes. A height
+// check alone misses a boot sliding through its neighbour on a turn.
+function checkSoles(rig,id,t){
+  const boxes=rig.legs.map(({sole})=>{
+    const foot=[];
+    for(const x of [-.112,.112])for(const z of [-.1515,.1515]){
+      foot.push(sole.localToWorld(new V(x,0,z)));
+    }
+    return foot;
+  });
+  const clear=boxes.some(rect=>[1,2].some(i=>{
+    const axis=rect[i].clone().sub(rect[0]);
+    axis.y=0;axis.normalize();
+    const [a,b]=boxes.map(points=>points.map(p=>p.dot(axis)));
+    return Math.max(...a)<=Math.min(...b)+.001||Math.max(...b)<=Math.min(...a)+.001;
+  }));
+  assert(clear,`boots intersect at ${t} / ${id}`);
+}
+function checkFoot(rig,id,t){
+  if(rig.legs[0].sole)checkSoles(rig,id,t);
+  const step=P.footprint(id,t);
+  if(!step)return;
+  const leg=rig.legs.find(l=>l.s===step.stance);
+  const shoe=leg.sole||leg.hip.children[0];
+  const positions=shoe.geometry.attributes.position;
+  let entry=supports.get(shoe);
+  if(entry?.mark!==step.fixed){
+    // Follow one material point on the supporting toe, not the moving hip.
+    let toe=0;
+    for(let i=1;i<positions.count;i++)if(positions.getY(i)<positions.getY(toe))toe=i;
+    entry={toe,mark:step.fixed,pt:shoe.localToWorld(new V().fromBufferAttribute(positions,toe))};
+    supports.set(shoe,entry);
+  }else{
+    const pt=shoe.localToWorld(v.fromBufferAttribute(positions,entry.toe));
+    const slip=Math.hypot(pt.x-entry.pt.x,pt.z-entry.pt.z);
+    assert(slip<.001,`support slid by ${slip} at ${t} / ${id}`);
+    planted++;
+  }
+}
 for(let i=0;i<=P.duration*60;i++){
   const t=i/60;
   view.update(t,-1,null);
   for(let id=0;id<6;id++){
     if(!P.present(id,t))continue;
     const rig=id===0&&t<12.3?view.casual.outfit:view.people[id].rig;
+    checkFoot(rig,id,t);
     for(const {hand} of rig.arms){
       const rotation=hand.getWorldQuaternion(new T.Quaternion());
       const last=previous.get(hand);
@@ -49,13 +90,13 @@ for(let i=0;i<=P.duration*60;i++){
         else assert(p.x>16.24&&p.z<-.80,`hand in rack or AGV lane at ${t}`);
       });
     }
-    if(id===0&&t>1.48&&t<5.77){
+    if(id===0&&t<8.32){
       assert(view.badge.visible&&point(rig.cardSocket).distanceTo(view.badge.position)<1e-6);
       for(const obj of [rig.arms[1].side,view.badge])vertices(obj,null,p=>{
-        if(p.x>.4555&&p.x<.7845&&p.z>-.736&&p.z<-.456)
-          assert(p.y>.805||p.y<.698,`reader collision at ${t}`);
+        if(p.x>.55&&p.x<.82&&p.z>-.739&&p.z<-.529)
+          assert(p.y>.759||p.y<.712,`reader collision at ${t}`);
       });
-      if(t>=4.12&&t<=4.52)assert(view.badge.position.distanceTo(new V(.59,.872,-.514))<.001);
+      if(t>=4.12&&t<=4.57)assert(view.badge.position.distanceTo(new V(.642,.786,-.551))<.001);
     }
     if(id===0&&t>=10.98&&t<12.3){
       const g=P.gown(t);
@@ -103,5 +144,5 @@ function shot(t){
 const times=[.47,3.73,4.33,11.75,13.14,28.9,32.5,38.15,69.75,72,77.2,93.31,99];
 const poses=times.map(shot);
 for(let i=times.length-1;i>=0;i--)assert.deepEqual(shot(times[i]),poses[i]);
-assert(contacts>150);
-console.log('PASS',wrists,'wrist poses, max step',Math.round(maxDelta*180/Math.PI)+'°,',contacts,'key contacts, feet, props and rewind');
+assert(contacts>150&&planted>3400);
+console.log('PASS',wrists,'wrist poses, max step',Math.round(maxDelta*180/Math.PI)+'°,',contacts,'key contacts,',planted,'planted toe samples, props and rewind');

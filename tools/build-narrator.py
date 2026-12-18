@@ -122,13 +122,95 @@ def analyze(path):
     return (len(samples)/24000, max(map(abs, samples))/32768,
             sqrt(sum(f*f for f in active)/len(active)), frames)
 
+# Semitone envelopes at the start, first emphasis, comma, reply and tail.
+# Vary a phrase smoothly rather than snapping pitch at syllable boundaries.
+# The MP3 reactions bypass this pass entirely.
+ACTING = {
+    'hello': (1.1, 2.9, -.4, 1.4, .1),
+    'card': (1.3, .1, -.9, .7, -1.3),
+    'pass': (.4, 2.3, -.5, .4, 1.6),
+    'gown': (1.5, -.6, 1.3, -.5, 2.3),
+    'shower': (1.1, .4, -1.3, .8, -1.5),
+    'wind': (3.1, 1.3, -.2, 2.4, 1.3),
+    'call': (.3, 1.1, -1.4, .8, 2.4),
+    'send': (1.4, -.9, .9, .2, -1.6),
+    'loaded': (1.2, -.6, .2, 1.1, 2.5),
+    'dock': (1.1, -.9, 1.2, .2, -1.2),
+    'in': (.4, 1.2, -.4, .7, -1.4),
+    'out': (1.2, .4, -1.1, .6, 1.7),
+    'fault': (2.8, 1.4, -.6, 1.1, -2.3),
+    'hold': (.2, -1.5, .3, 1.3, -.8),
+    'check': (1.5, -.6, .9, -.3, -1.4),
+    'fix': (.7, -.4, -1.4, 1.2, -1.2),
+    'ok': (1.4, -.1, -1.2, 1.1, -.8),
+    'first': (1, -.1, -.7, .8, -1.5),
+    'release': (.6, -1.1, .5, 1.3, -.2),
+    'done': (2.6, .1, -.9, 1.3, 1.7),
+}
+
+
+def inflect(src, curve):
+    """Render a continuously varying tape speed and light stress at 48 kHz.
+
+    Normalize integrated travel so the last sample is reached on time. Pitch
+    changes also speed up and slow down syllables within the phrase. The
+    result is decoded again after encoding for lip and slot verification.
+    """
+    pcm = array('h', ffmpeg(src, '-ac', '1', '-ar', '48000', '-f', 's16le', '-'))
+    if sys.byteorder != 'little':
+        pcm.byteswap()
+    n = len(pcm)
+    # Five-millisecond control points. Smooth at each prosodic landmark.
+    count = max(2, round(n / 240))
+    pitch = []
+    for i in range(count + 1):
+        u = i / count * (len(curve) - 1)
+        j = min(int(u), len(curve) - 2)
+        v = u - j
+        pitch.append(curve[j] + (curve[j+1] - curve[j]) * (v*v*(3-2*v)))
+    rate = [2**(p/12) for p in pitch]
+    mean = (sum(rate) - (rate[0]+rate[-1])*.5) / count
+    out = array('h')
+    pcm.extend([0, 0])
+    x = 0.0
+    for i in range(n):
+        r = i*count/n
+        j = int(r)
+        step = (rate[j]+(rate[j+1]-rate[j])*(r-j))/mean
+        k = min(int(x), n-1)
+        f = x-k
+        # Four-point cubic interpolation before the final low-pass/decimation.
+        a,b,c,d = pcm[k-1],pcm[k],pcm[k+1],pcm[k+2]
+        y = b + .5*f*(c-a+f*(2*a-5*b+4*c-d+f*(3*(b-c)+d-a)))
+        out.append(max(-32768, min(32767, round(y*(1+.73*(step-1))))))
+        x += step
+    if sys.byteorder != 'little':
+        out.byteswap()
+    return out.tobytes()
+
+
+def render_take(src, curve, *args):
+    subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-f', 's16le',
+                    '-ar', '48000', '-ac', '1', '-i', 'pipe:0', *args],
+                   input=inflect(src, curve), check=True)
+
+
+def tour_curve(key):
+    if key in ('gate', 'clean', 'agv', 'store', 'relay0', 'relay3'):
+        return (1.25, -.65, 1, .2, -1.1)
+    if key in ('alarm', 'force', 'height', 'probe', 'inspect'):
+        return (.4, .9, -1.05, .5, -1.45)
+    if SCRIPT[key].endswith('！'):
+        return (.75, -.4, .8, -.65, 1.4)
+    return (.4, 1.15, -.6, .55, -1.2)
+
 def encode(key):
     src = path_for(key)
     dest = src.with_suffix('.mp3')
     # Match the active RMS of the original seven cues, leaving room for FX.
     _, peak, rms, _ = analyze(src)
     gain = min(.78/peak, .091/rms)
-    ffmpeg(src, '-af', f'volume={gain:.6f}', '-ac', '1', '-ar', '24000',
+    render_take(src, tour_curve(key), '-af', f'volume={gain:.6f}', '-ac', '1', '-ar', '24000',
            '-c:a', 'libmp3lame', '-b:a', '64k', '-map_metadata', '-1',
            '-write_id3v1', '0', '-id3v2_version', '0', '-write_xing', '1', dest)
     duration, peak, rms, frames = analyze(dest)

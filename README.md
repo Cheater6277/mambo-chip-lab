@@ -15,7 +15,9 @@
 
 选 **亲手操作**，在画面里刷卡、换装、确认风淋、呼叫送料车、确认移载、挂起批次、执行换嘴、签核首件。拖动画面可环看，滚轮可缩放，下一镜恢复跟拍。下方九个章节和进度条都能回看。
 
-**几个值得暂停的瞬间**　4 秒看手指怎样夹住工牌，12 秒看曼波抱着无尘服转身，32 秒看仓管用平板复核批号，70 秒看小芯按下蓝键挂起批次。拖回去时，工牌、拉链和按钮会回到对应的位置。
+**几个值得暂停的瞬间**　1 秒看曼波转身起步，4.3 秒看拇指和食指夹着工牌，读卡器亮绿灯。12 秒看曼波抱着无尘服转身，32 秒看仓管用平板复核批号，70 秒看小芯按下蓝键挂起批次。拖回去时，鞋底、工牌、拉链和按钮都会回到对应的位置。
+
+**听听曼波的反应**　刚见面先来一声「曼波」，闸门打开接上「Duang」。换好衣服偷笑，风淋转圈喊「啊米诺斯」，跟上小车时来一声「哇」。听见「我嘞个豆」就看看 DB-02 的灯，等首件签核、交接完再一起喊「欧耶」。这七段原声都穿插在对白之间。
 
 ![复机后，曼波和技术员、EE、PE 当面交接](docs/walk-team.png)
 
@@ -108,7 +110,7 @@
 <details>
 <summary>维护者如何更新内置录音</summary>
 
-更新中文解说时，先启动本地 MamboTTS 服务，按环境替换路径和端口。生成需要 MamboTTS 自带的 Python 运行时与 FFmpeg。脚本按台词缓存音频，可用 `--verify` 在无声环境下逐段核验。脚本和配音表见 [build-narrator.py](tools/build-narrator.py)。
+更新中文解说时，先启动本地 MamboTTS 服务，按环境替换路径和端口。生成需要 MamboTTS 自带的 Python 运行时与 FFmpeg。脚本按台词缓存音频。早班对白按角色设置声区和语速，再按句子里的重音和收尾调整音高。厂区解说按讲解内容调整语调，七段录音保留原来的音高。可用 `--verify` 在无声环境下逐段核验。脚本和配音表见 [build-narrator.py](tools/build-narrator.py)。
 
 ```sh
 python -B -X utf8 tools/build-narrator.py --home E:/Tool/MamboTTS --port 9880
@@ -153,6 +155,7 @@ npm ci --prefix tools/mambo-export
 node tools/test-mambo.cjs
 node tools/test-operator.cjs
 node tools/test-walk-rig.cjs
+node tools/test-factory-rig.cjs
 ```
 
 - **改跟拍**　[时间与走位](relay/walk-plan.js)、[入口](relay/walk-entry.js)、[车间](relay/walk-line.js)、[角色](relay/walk-cast.js)、[分镜](relay/walk-world.js)、[交互](relay/walk.js) 和 [对白生成](tools/build-dialogue.py) 共用时间轴。

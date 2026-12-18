@@ -177,16 +177,16 @@ scope.makeWalkEntry=function({T,root,group,box,cyl,sign,ease,merge}){
   }
   sign(set,'员工通道   →',1.13,.391,.821,.8,.175,'#164284');
   // Keep the reader above belt level and below the fringe of the operator.
-  const tap=group(set,.62,.805,-.596);
-  box(tap,0,-.054,0,.329,.106,.28,ink,.031);
-  box(tap,0,-.016,0,.291,.032,.252,grant,.016);
-  print(tap,0,.001,0,.258,.212,(c,w,h)=>{
+  const tap=group(set,.685,.759,-.634);
+  box(tap,0,-.024,0,.27,.045,.21,ink,.016);
+  box(tap,0,-.009,0,.249,.018,.19,grant,.009);
+  print(tap,0,.001,0,.234,.175,(c,w,h)=>{
     rect(c,0,0,w,h,'#192f50');
     for(let i=1;i<=3;i++){
       c.strokeStyle='white';c.lineWidth=.007;c.beginPath();
-      c.arc(.128,.113,i*.021,-2.29,-.85);c.stroke();
+      c.arc(.119,.108,i*.019,-2.29,-.85);c.stroke();
     }
-    text(c,'刷 卡',.129,.159,.052,'#95edff',.16);
+    text(c,'刷 卡',.118,.138,.044,'#95edff',.16);
   },144).rotation.x=-PI/2;
   const pulses=[0,.5].map(k=>{
     const material=basic(mint,.62);
@@ -386,8 +386,8 @@ scope.makeWalkEntry=function({T,root,group,box,cyl,sign,ease,merge}){
       const q=((t-4.3)*1.6+k+1)%1;
       ring.visible=t>=4.3&&t<5.6;
       material.opacity=.72*span(4.3,4.4,5.2,5.6)*(1-q);
-      const r=.102+.215*q;
-      ring.scale.set(r,r,1);ring.position.y=.022+.25*q;
+      const r=.042+.082*q;
+      ring.scale.set(r,r*.8,1);ring.position.y=.003+.009*q;
     }
     hatch.position.x=4.411-.801*span(10,10.58,13.77,14.5);
     const outfit=WalkPlan.gown(t);

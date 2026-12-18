@@ -12,15 +12,32 @@ scope.makeWalkCast=function(kit){
  const casual=makeMambo(root,{low:true});casual.root.scale.setScalar(.82);
  for(let id=0;id<6;id++){
    const cast=makeCrew(root,[5,3,4,0,2,1][id],true);
-   cast.root.scale.setScalar([.82,.86,.81,.795,.865,.83][id]);
+   cast.root.scale.setScalar(P.scales[id]);
    people.push(cast);
    const disc=new T.Mesh(new T.PlaneGeometry(1.23,.86),shade);
    root.add(disc);disc.rotation.x=-PI/2;shadows.push(disc);
  }
  const badge=group(root);
  box(badge,0,0,0,.153,.009,.099,0xfafcff,.004);
- box(badge,-.055,.005,0,.031,.003,.096,0x4c56dc);
- sign(badge,'0518',.019,.007,.001,.092,.051,'#e5eeff','#14346e').rotation.x=-PI/2;
+ // Keep the rigid, full-size pass in the same pinch throughout the walk.
+ // A single printed face avoids floating numerals above the plastic.
+ const label=document.createElement('canvas');
+ label.width=435;label.height=273;
+ const ink=label.getContext('2d');
+ ink.fillStyle='#f7fbff';ink.fillRect(0,0,435,273);
+ ink.fillStyle='#5147be';ink.fillRect(0,0,86,273);
+ ink.fillStyle='#18caba';ink.fillRect(86,0,10,273);
+ ink.fillStyle='#dce9ff';ink.fillRect(113,62,305,147);
+ ink.fillStyle='#173966';ink.font='bold 124px sans-serif';ink.textBaseline='middle';
+ ink.textAlign='center';ink.fillText('0518',265,141,287);
+ ink.fillStyle='#41659e';ink.font='bold 32px sans-serif';
+ ink.fillText('MAMBO    /    FAB 01',265,33,281);
+ ink.fillStyle='#385982';
+ for(let i=0;i<27;i++)ink.fillRect(125+i*10.57,227,i%4===1?7:3,28);
+ ink.fillStyle='#ffce60';ink.fillRect(18,220,50,27);
+ const passMap=new T.CanvasTexture(label);passMap.colorSpace=T.SRGBColorSpace;passMap.anisotropy=4;
+ const badgeFace=new T.Mesh(new T.PlaneGeometry(.145,.091),new T.MeshBasicMaterial({map:passMap}));
+ badge.add(badgeFace);badgeFace.position.y=.005;badgeFace.rotation.x=-PI/2;
  const wand=group(root),sparks=[];
  // Soften the costume swap locally, without flashing the entire frame.
  const glint=document.createElement('canvas');glint.width=glint.height=128;
@@ -46,62 +63,88 @@ scope.makeWalkCast=function(kit){
    box(tablet,-.15,.043-.04*n,.028,.018,.018,.008,0x12bd97);
  }
  sign(tablet,'DB-02    OK',0,.083,.029,.34,.045,0x1c688a);
- // Distance is integrated once so seeking and reverse scrubbing keep the same
- // foot on the ground. Include the arc swept by the feet during the air shower.
- const hz=60,arc=people.map((_,id)=>{
-   const data=new Float32Array(Math.ceil(P.duration*hz)+2);
-   let prev=P.at(id,0);
-   for(let i=1;i<data.length;i++){
-     const b=P.at(id,i/hz),dy=b.yaw-prev.yaw;
-     data[i]=data[i-1]+Math.hypot(b.x-prev.x,b.z-prev.z,.112*Math.atan2(sin(dy),cos(dy)));
-     prev=b;
-   }
-   return data;
- });
- const down=new V(0,-1,0),vec=new V(),q=new T.Quaternion(),euler=new T.Euler();
+ // Foot anchors are in metres, independent of the camera, the actor's
+ // stride and the way the root turns. In particular the planted boot must
+ // not follow the hip while its partner is in flight.
+ const down=new V(0,-1,0),euler=new T.Euler();
  const mix=(a,b,u)=>a+(b-a)*u;
- const saturate=x=>Math.max(0,Math.min(1,x));
  const rot=(x,y,z)=>new T.Quaternion().setFromEuler(euler.set(x,y,z,'YXZ'));
  const active=(t,a,b,c,d)=>ease(a,b,t)*(1-ease(c,d,t));
  const peak=(t,a,width)=>Math.exp(-(((a-t)/width)**2));
- function gait(a,p,t,id,suit){
-   const h=t*hz,j=Math.floor(h),data=arc[id];
-   const distance=mix(data[j],data[j+1],h-j);
-   const speed=(data[Math.min(data.length-1,j+9)]-data[Math.max(0,j-9)])/.30;
-   const amount=ease(.02,.59,speed),cycle=distance/(id>=3?.71:.63);
-   const stride=cos(2*PI*cycle)*amount,shift=sin(2*PI*cycle)*amount;
-   const legs=suit?a.rig.legs:a.outfit.legs;
-   const before=P.at(id,Math.max(0,t-.13)),after=P.at(id,Math.min(P.duration,t+.13));
-   const dx=after.x-before.x,dz=after.z-before.z;
-   const dir=saturate((dx*sin(p.yaw)+dz*cos(p.yaw))/(Math.hypot(dx,dz)||1));
-   const turn=ease(.12,.44,Math.abs(sin(after.yaw-before.yaw)));
-   const u=vec;
-   if(suit){
-     const {body,waist}=a.rig;
-     body.position.y=-.033*stride*stride+.003*amount;
-     body.position.x=.013*shift;
-     waist.rotation.y+=.117*stride;waist.rotation.z+=.037*shift;
-     waist.rotation.x+=amount*.041;
+ const shortest=(a,b)=>Math.atan2(sin(b-a),cos(b-a));
+ const solePoint=new V();
+ const clothCache=new WeakMap();
+ function legMesh(mesh){
+   if(!clothCache.has(mesh)){
+     const pos=mesh.geometry.attributes.position;
+     clothCache.set(mesh,{pos,base:pos.array.slice()});
    }
-   for(const {hip,s,ankle,trouser} of legs){
-     const step=(cycle+(s>0?.5:0))%1;
-     const lift=Math.max(0,-sin(step*PI*2))*amount;
-     const advance=(step<=.5?1-step*4:2*ease(.5,1,step)-1)*amount;
-     const forward=advance*mix(.056,id>=3?.181:.16,dir)*(1-.65*turn);
+   return clothCache.get(mesh);
+ }
+ // The embroidered boots are one continuous loft. Keep the leather foot
+ // rigid, flex the stocking at the knee and leave the top under the skirt.
+ function bendStocking(leg,end,yaw,lift){
+   const {hip,s}=leg,mesh=hip.children[0],{base,pos}=legMesh(mesh);
+   const x=end.x-hip.position.x,y=end.y-hip.position.y+117,z=end.z;
+   const c=cos(yaw+.055*s),sn=sin(yaw+.055*s);
+   const flex=lift*22;
+   for(let i=0,k=0;i<base.length;i+=3,k++){
+     const X=base[i],Y=base[i+1],Z=base[i+2];
+     const weight=Math.min(1,Math.max(0,-Y/100));
+     const knee=4*weight*(1-weight);
+     pos.setXYZ(k,X*c+Z*sn+weight*x,Y+weight*y,Z*c-X*sn+weight*z+knee*flex);
+   }
+   pos.needsUpdate=true;mesh.geometry.boundingSphere=null;
+ }
+ function gait(a,p,t,id,suit){
+   const step=P.footprint(id,t),legs=suit?a.rig.legs:a.outfit.legs;
+   const body=suit?a.rig.body:a.outfit.root.parent;
+   const scale=a.root.scale.x,unit=scale/(suit?1:346);
+   const amount=step?.strength||0,u=step?.u||0,stance=step?.stance||1;
+   const stride=stance*cos(PI*u)*amount,shift=stance*sin(PI*u)*amount;
+   const bob=(.003*amount-.025*stride*stride)/unit;
+   body.position.set(.019*shift/unit,bob,0);
+   if(suit){
+     const {waist}=a.rig;
+     waist.rotation.y+=.089*stride;waist.rotation.z+=.024*shift;
+     waist.rotation.x+=amount*.034;
+   }else body.rotation.y=.063*stride;
+   for(const leg of legs){
+     const {hip,s,ankle,trouser}=leg,swing=step&&s!==stance;
+     // Smooth toe-off and heel strike, with a short double-support interval.
+     const w=swing?ease(.036,.964,u):0;
+     const lift=swing?sin(PI*w)*Math.min(1,step.step/.24):0;
+     const left=swing?step.from:step?.fixed||p,right=swing?step.to:left;
+     const toe=left.yaw+shortest(left.yaw,right.yaw)*w;
+     const arc={x:mix(left.x,right.x,w),z:mix(left.z,right.z,w),yaw:toe};
+     let wide=mix(left.wide||0,right.wide||0,w);
+     if(swing&&suit){
+       // Travel around the loaded foot instead of cutting through its toe.
+       wide=Math.max(wide,P.clearance(step.fixed,arc,s,unit)-(step.fixed.wide||0));
+     }
+     const side=hip.position.x*unit+s*wide;
+     const x=arc.x+side*cos(toe),z=arc.z-side*sin(toe);
+     const yaw=toe-p.yaw-body.rotation.y;
+     const y=a.root.position.y+.052*lift;
+     const end=hip.parent.worldToLocal(solePoint.set(x,y,z));
      if(ankle){
-       const angle=lift*.18*sin((step-.5)*PI*4);
-       const y=.12+.064*lift+Math.max(.182*angle,-.115*angle);
-       u.set(.006*s*lift,y-hip.position.y-a.rig.body.position.y,forward);
-       const d=u.length(),k=d/.268;
-       hip.quaternion.setFromUnitVectors(down,u.normalize());
-       ankle.position.y=-d;
-       ankle.quaternion.copy(hip.quaternion).invert().multiply(q.setFromEuler(euler.set(angle,.077*s,0,'YXZ')));
-       trouser.position.y=-.117*k;trouser.scale.y=.208*k;
+       const pitch=.21*lift*(1-1.78*w);
+       end.y+=.12+.19*Math.abs(pitch);
+       end.sub(hip.position);
+       const length=end.length(),ratio=length/.268;
+       hip.quaternion.setFromUnitVectors(down,end.normalize());
+       ankle.position.y=-length;
+       ankle.quaternion.copy(hip.quaternion).invert().multiply(rot(pitch,yaw+.077*s,0));
+       trouser.position.y=-.117*ratio;trouser.scale.y=.208*ratio;
+       const {pos,base}=legMesh(trouser);
+       for(let i=0;i<base.length;i+=3){
+         const f=Math.max(0,1-((base[i+1]-.02)*1.72)**2);
+         pos.array[i+2]=base[i+2]+.51*lift*f;
+       }
+       pos.needsUpdate=true;
      }else{
-       const theta=-forward*2.66;
-       hip.rotation.x=theta;
-       // The little boots have an integral heel. Correct for the offset toe.
-       hip.position.y=117*cos(theta)+10*sin(theta)+19*lift+Math.abs(sin(theta))*15.6;
+       hip.rotation.set(0,0,0);
+       bendStocking(leg,end,yaw,lift);
      }
    }
    return {stride,shift,amount};
@@ -141,13 +184,23 @@ scope.makeWalkCast=function(kit){
    if(id===0){
      const card=span(2,2.89,4.53,5.15),zip=span(12.16,12.59,13.46,14.06);
      const look=span(28.4,29.9,30.56,31.65);
+     const chuckle=span(13.55,13.84,14.62,15.01),admire=span(40.58,40.96,41.45,42.08);
+     const gust=span(23.66,23.91,24.56,24.96),cheer=span(100.50,100.83,101.45,101.98);
      yaw=-.32*span(.71,1.27,1.64,2.27)+.27*card+.27*span(5.07,5.55,6.21,7.13)
        +.28*look+.23*span(38.2,39.12,45.22,46.2)-.28*span(46.7,48.27,49.47,50.94)
        +.18*span(55,56,60.1,61.3)-.36*span(65.26,66,67,68)+.16*watch;
      pitch=.125*card+.122*span(9.71,10.47,11.55,12.32)+.174*zip+.091*span(27.5,28.15,29.65,30.03)+.057*span(34,35.1,37.74,39.35)-.082*startle;
      roll=.063*span(-1,-.8,.45,1.2)+.058*span(13.77,14.12,14.4,14.92)+air*.066*sin(9*t)-startle*.096;
      nod=.104*peak(t,5.22,.17)+.084*peak(t,13.82,.21)+.116*peak(t,98.39,.18)+.066*peak(t,98.87,.19);
-     if(startle>.35)face='oops';
+     // Anticipate the sound with the head; the actual syllables drive the jaw.
+     yaw+=.17*admire;
+     roll-=.129*peak(t,.30,.22)+.124*chuckle+.102*admire+.10*cheer;
+     nod+=.061*sin(15*t)*chuckle+.113*gust-.079*admire+.096*peak(t,100.98,.16);
+     if(line?.reaction==='mambo')nod-=.026*line.level;
+     if(chuckle>.59&&t<14.18||cheer>.52&&t<101.29)face='cheer';
+     else if(gust>.67)face='breeze';
+     else if(admire>.55)face='spark';
+     else if(startle>.35)face='oops';
      else if(watch>.4)face='worried';
      else if(air>.6&&t<22.39)face='breeze';
      else if(t<.78||t>97.6||t>13.66&&t<14.83)face='soft';
@@ -188,10 +241,11 @@ scope.makeWalkCast=function(kit){
  function casualArms(t,step){
    const {outfit}=casual,span=(...v)=>active(t,...v);
    const hi=1-ease(.43,1.29,t),lift=ease(10.14,10.98,t),gown=lift?P.gown(t):null;
-   const tap=span(2.51,4.12,4.52,5.25);
-   const showing=span(1.48,1.94,5.34,5.77);
+   const raise=span(2.83,3.59,4.94,5.66);
+   const tap=span(3.47,4.12,4.57,4.97);
+   const grip=1-ease(8.32,8.86,t),stow=ease(7.43,8.23,t);
    for(const {s,side} of outfit.arms){
-     side.rotation.x=-s*.322*step.stride*(1-lift)*(s>0?1-showing:1-hi);
+     side.rotation.x=s*.4*step.stride*(1-lift)*(s>0?1-grip*(.72+.28*(raise+stow)):1-hi);
      if(s>0||hi<=0)outfit.gesture(s,'rest',1);
      if(lift){
        const world=new V(.232*s,-.028,-.129).applyAxisAngle(outfit.root.up,gown.yaw);
@@ -199,12 +253,11 @@ scope.makeWalkCast=function(kit){
        outfit.reach(s,outfit.root.worldToLocal(world),lift);
      }
    }
-   badge.visible=showing>0;
-   if(badge.visible){
-     outfit.presentCard(new V(.59,.872,-.514),tap,showing);
+   badge.visible=t<8.32;
+   if(grip){
+     outfit.presentCard(new V(.642,.786,-.551),tap,raise,grip,stow);
      outfit.cardSocket.getWorldPosition(badge.position);
      outfit.cardSocket.getWorldQuaternion(badge.quaternion);
-     badge.scale.setScalar(.001+.999*showing);
    }
  }
  // The tablet, radio and zipper tab use the same local coordinates as the
@@ -247,7 +300,7 @@ scope.makeWalkCast=function(kit){
    }
    for(const s of [-1,1]){
      const swing=s*step.stride;
-     const arm=new V(s*(.341+.014*step.amount+.007*sin(2*t+id)), -.056+.056*Math.abs(swing),.092-.132*swing);
+     const arm=new V(s*(.341+.009*step.amount+.007*sin(2*t+id)), -.051+.038*Math.abs(swing),.085-.115*swing);
      const palm=rot(-.065+.242*swing,s*.95,s*.043);
      let shape='rest',weight=0;
      function go(position,orientation,style,w){
@@ -300,7 +353,8 @@ scope.makeWalkCast=function(kit){
      if(id===0){
        const gasp=span(63.97,64.27,64.61,65.32);
        go(new V(.37*s,.196,.342),rot(-2.15,-.15*s,-.2*s),'wave',gasp);
-       if(s>0)wave(span(98.22,98.93,100.59,101.5),98.9);
+       if(s>0)wave(span(98.22,98.93,101.23,101.96),98.9);
+       if(s<0)go(new V(-.24,.181,.286),rot(-1.69,.47,.44),'cup',span(100.32,100.87,101.32,101.87));
      }
      if(id===2||id===5){
        const tap=id===2?span(31.85,32.45,32.55,33.15):span(92.78,93.29,93.42,93.96);
@@ -375,7 +429,10 @@ scope.makeWalkCast=function(kit){
        if(id===0){
          waist.rotation.x+=.059*span(12.3,12.58,13.47,13.95);
          waist.rotation.z+=.039*sin(t*8)*blow-.078*span(64,64.25,64.55,65.24);
-         for(const {base,s} of ears)base.rotation.z+=s*(.092*sin(t*13+s)*blow+.12*span(64,64.17,64.5,65.11));
+         const chuckle=span(13.55,13.84,14.62,15.01),cheer=span(100.50,100.83,101.45,101.98);
+         waist.rotation.x+=.038*sin(15*t-.65)*chuckle-.038*cheer;
+         for(const {base,s} of ears)base.rotation.z+=s*(.092*sin(t*13+s)*blow+.12*span(64,64.17,64.5,65.11)
+           +.083*cos(t*12+s*.42)*(chuckle+cheer)-.081*peak(t,41.08,.29));
        }
        if(id===3||id===4)waist.rotation.x+=.032*(id===3?span(68.97,69.54,70.41,70.95):span(76.12,76.8,79.34,79.84));
        suitedArms(a,id,t,step,blow);

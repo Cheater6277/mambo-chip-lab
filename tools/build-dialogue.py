@@ -43,15 +43,14 @@ SCRIPT = {
 }
 guide.SCRIPT = {key: row[2] for key, row in SCRIPT.items()}
 
-# Keep Mambo's original pitch. Use small pitch and cadence changes so listeners
-# can also hear the change of speaker on the radio or in an off-camera reply.
+# Each actor has a register and tempo beneath the phrase-level performance.
 PROFILES = {
-    'mambo': (1.000, 1.00),
-    'guard': (0.945, 0.96),
-    'store': (1.045, 1.02),
-    'tech':  (1.075, 1.05),
-    'ee':    (0.915, 0.98),
-    'pe':    (1.025, 0.94),
+    'mambo': (1.035, 1.00),
+    'guard': (0.928, 0.99),
+    'store': (1.075, 1.03),
+    'tech':  (1.006, 1.04),
+    'ee':    (0.891, 0.965),
+    'pe':    (0.975, 0.94),
 }
 
 
@@ -79,7 +78,7 @@ def encode(key):
         filters.append(f'atempo={pace / pitch:.6f}')
     filters.extend(['afade=t=in:d=0.003', 'areverse', 'afade=t=in:d=0.016', 'areverse',
                     f'volume={min(.77 / peak, .092 / rms):.6f}'])
-    guide.ffmpeg(src, '-af', ','.join(filters), '-ac', '1', '-ar', '24000',
+    guide.render_take(src, guide.ACTING[key], '-af', ','.join(filters), '-ac', '1', '-ar', '24000',
                  '-c:a', 'libmp3lame', '-b:a', '64k', '-map_metadata', '-1',
                  '-write_id3v1', '0', '-id3v2_version', '0', '-write_xing', '1', dest)
     duration, _, _, frames = guide.analyze(dest)

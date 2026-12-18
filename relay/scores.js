@@ -187,12 +187,13 @@ function makeScore(){
     document.getElementById('shout').classList.remove('shouting');
     hit(659,659,221);hit(988,988,318,.045,'sine',.094);
   }
-  function dialogue(id,index,offset=0){
-    const key='walk_'+id;
+  function dialogue(id,index,offset=0,recorded=false){
+    const key=recorded?id:'walk_'+id;
     if(!enabled||!bank.urls[key]||offset>=bank.lengths[key])return;
     if(!clips.has(key))register(key);
     speak(key,index,true).catch(()=>{});
-    if(offset>.04)voice.currentTime=offset;
+    // Seek relative to the audible start, including each MP3's lead silence.
+    if(offset>.04)voice.currentTime=bank.starts[key]+offset;
   }
   function fx(k){
     if(k==='trip'){hit(1040,948,188,.038,'triangle');hit(1040,948,180,.031,'triangle',.28)}

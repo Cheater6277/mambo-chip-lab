@@ -220,7 +220,7 @@ scope.makeMamboOutfit=function(parent,opts={}){
       rest:[[-16,61,9],[-5,63,14],[6,59,17],[16,51,17],[-22,36,15]],
       take:[[-16,61,12],[-4,64,15],[8,59,16],[19,51,16],[-25,36,21]],
       wave:[[-22,64,3],[-6,69,4],[10,65,5],[24,55,6],[-32,36,8]],
-      card:[[-15.39,64,6],[-5.1,54,19],[4.5,45,21],[12.8,39,19],[-29.0,59,9]],
+      card:[[-15.65,65,9],[-4.8,58,13],[5.3,54,14],[15.5,46,14],[-29.73,63,11]],
       peace:[[-24,69,0],[2,74,0],[3,37,17],[13,32,17],[-8,36,24]],
       fold:[[-13,43,23],[-3,45,24],[6,42,23],[14,38,20],[-13,35,23]]
     };
@@ -229,16 +229,16 @@ scope.makeMamboOutfit=function(parent,opts={}){
       const tip=poses[key][i],thumb=i===4,holding=key==='card';
       if(thumb){
         const base=[-11.3,11,2.8];
-        if(holding)return [base,[-25.5,24,5],[-29.25,39,8],tip];
+        if(holding)return [base,[-25.5,24,6],[-30.15,44,11],tip];
         if(key==='peace'||key==='fold')return [base,[-23,20,12],[-20,32,21],tip];
         return [base,[-18.5,18,6],[tip[0]*.94,27,tip[2]*.83],tip];
       }
       const base=[[-14.1,24,.3],[-4.5,27,0],[5,25,.6],[14.4,22,1.1]][i];
       const [x,y,z]=tip,knuckle=[.8*base[0]+.2*x,base[1]+11,1.3];
-      if(holding&&!i)return [base,[-14.7,35,1],[-15.6,50,5],tip];
-      if(holding&&i===3)return [base,[15.2,34,1.2],[15.9,44,8],tip];
+      if(holding&&!i)return [base,[-14.5,37,3],[-15.35,53,9],tip];
+      if(holding)return [base,knuckle,[x,y-3,z*.44],tip];
       if(key==='fold'||key==='peace'&&i>=2)return [base,knuckle,[x,y+11,10],tip];
-      return [base,knuckle,[x,y-(holding?3:10),z*.3],tip];
+      return [base,knuckle,[x,y-10,z*.3],tip];
     }
     function points(key,i){
       const [a,b,c,d]=knots(key,i),path=[];
@@ -251,7 +251,7 @@ scope.makeMamboOutfit=function(parent,opts={}){
     const flat=batch(hand,'Fingers • opposed thumb'),shapes={};
     // Cache the five sweeps in a single mesh. Interpolate the already bent
     // digits to keep transitions deterministic and avoid adding draw calls.
-    const count=12,profile=[.88,1.04,1.06,1.03,.99,.97,1,.947,.925,.903,.855,.764,.587,.317,.012];
+    const count=12,profile=[.88,1.04,1.06,1.03,.99,.97,1,.947,.925,.903,.855,.764,.587,.317,0];
     const normal=new V(),tangent=new V(),across=new V(),ref=new V(1,0,0);
     for(const key in poses){
       const data=[];
@@ -426,7 +426,7 @@ scope.makeMamboOutfit=function(parent,opts={}){
     targetTurn.setFromRotationMatrix(basis);
     hand.quaternion.slerp(targetTurn,amount);
   }
-  const holder=arms[1],cardSocket=group(holder.hand,'Grip • 0518',-22,79,13.5);
+  const holder=arms[1],cardSocket=group(holder.hand,'Grip • 0518',-22,84,11.5);
   cardSocket.rotation.z=PI*.5;
   const local=new V(),orient=new V(),aim=new V(),current=new V();
   const inverse=new T.Quaternion(),rotation=new T.Quaternion(),tilt=new T.Euler();
@@ -461,27 +461,45 @@ scope.makeMamboOutfit=function(parent,opts={}){
     sleeves(arm,local,blend);
     gesture(s,'take',blend);
   }
+  // A short two-link solve keeps the cuff at the wrist throughout the
+  // approach. The elbow pole moves with the upper arm, not with the camera.
   const relRot=new T.Quaternion().setFromAxisAngle(new V(0,0,1),-PI*.5);
-  function presentCard(worldCenter,tap=0,showing=1){
-    const {hand,side,fingers}=holder;
-    const k=min(1,max(0,tap)),arc=4*k*(1-k);
-    fingers('card',showing);
-    // The long axis of the card follows the index finger. Slightly roll
-    // the wrist to present the face of the card above the reader bezel.
+  function cardTurn(yaw,roll,pitch){
+    return rotation.setFromEuler(tilt.set(pitch,yaw,roll,'YXZ')).multiply(relRot).premultiply(inverse);
+  }
+  function presentCard(worldCenter,tap=0,lift=0,grip=1,stow=0){
+    const {hand,side,fingers,top,elbow}=holder;
+    fingers('card',grip);
+    turn(hand,orient.set(.23,-.66,.74),aim.set(-1,.13,.27),grip);
+    if(stow)turn(hand,orient.set(.2,-.93,.28),aim.set(-1,-.1,.22),stow*grip);
     side.getWorldQuaternion(inverse).invert();
-    rotation.setFromEuler(tilt.set(-.25,.72,-.365,'YXZ')).multiply(relRot).premultiply(inverse);
-    turn(hand,orient.set(.41,-.42,1),aim.set(-1,.09,.42),showing);
-    hand.quaternion.slerp(rotation,smooth(k/.36));
+    // The badge starts already pinched between the pads. Clear the near
+    // edge first, level the card, then trace a shallow arc over the coil.
+    hand.quaternion.slerp(cardTurn(-.025,.405,-.04),lift);
+    hand.quaternion.slerp(cardTurn(.746,-.035,-.026),tap);
     local.copy(worldCenter);
     side.worldToLocal(local);
     local.sub(current.copy(cardSocket.position).applyQuaternion(rotation));
-    current.set(7,-63,67).lerp(local,k);
-    // Pick the badge up before bringing it over the reader rim. Reversing
-    // the trajectory clears the same corner as the character puts it away.
-    const lift=1-smooth((k-.24)/.37);
-    current.y+=arc*(59+70*lift);current.z-=arc*7;current.x-=arc*(9+17*lift);
-    sleeves(holder,current,showing);
+    w.set(30,-88,56).lerp(current.set(6,0,100),lift).lerp(local,tap);
+    w.z+=12*4*lift*(1-lift);
+    w.y+=6*4*tap*(1-tap);
+    if(stow)w.lerp(current.set(81,-76,-13),stow);
+    w.lerp(hand.position,1-grip);
+    // Ease into the original sleeve lengths on release. Blending an
+    // already-bent elbow directly would shorten the forearm mid-gesture.
+    const upper=56*grip+elbow.position.length()*(1-grip);
+    const lower=64*grip+hand.position.distanceTo(elbow.position)*(1-grip);
+    const distance=w.length(),along=(distance*distance+upper*upper-lower*lower)/(2*distance);
+    orient.copy(w).normalize();
+    aim.set(1,-.54+.14*lift+.2*tap,-1.58+.75*lift-.05*tap);
+    aim.normalize().lerp(current.copy(elbow.position).normalize(),1-grip);
+    aim.addScaledVector(orient,-aim.dot(orient)).normalize();
+    e.copy(orient).multiplyScalar(along)
+      .addScaledVector(aim,Math.sqrt(max(0,upper*upper-along*along)));
+    link(top,zero,e,56);link(elbow,e,w,64);
+    hand.position.copy(w);
   }
+
   pose();
   return {root,pose,legs,arms,reach,gesture,cardSocket,presentCard};
 };

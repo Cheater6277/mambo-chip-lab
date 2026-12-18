@@ -227,9 +227,13 @@ scope.makeFactoryWorld=function({canvas,onSelect,onLabel}){
   }
   // Two levels of detail. The wide scene keeps all staff on the floor.
   // Close shots use the same articulated character and mouth as the theatre.
+  const scale=.821;
   const seams=[ocean,teal,apricot,orchid,rose,0x7567bd];
   function person(parent,index,x,z,heading=0,action='work',second=false){
-    const a=group(parent,x,.082,z),skin=group(a),head=group(skin,0,.778,0),body=group(skin),color=seams[index];
+    const a=group(parent,x,.077,z),skin=group(a),pivot=group(skin),waist=group(pivot,0,.388,0);
+    const head=group(waist,0,.829,0),body=group(waist,0,-.383,0),color=seams[index];
+    skin.scale.setScalar(scale);head.scale.setScalar(1.48);body.scale.set(1.23,1.52,1.22);
+    if(parent===zones.clean?.p)a.position.y=.097;
     const hair=[0x984938,0x354366,0xad5741,0x61436b,0x763444,0xa25c57][index];
     const arms=[],legs=[];
     shadow(a,0,0,1.01,.66,.009);
@@ -241,10 +245,23 @@ scope.makeFactoryWorld=function({canvas,onSelect,onLabel}){
     orb(head,0,-.016,.168,.316,.29,.223,hair);
     orb(head,0,-.062,.245,.273,.22,.17,0xffd3aa);
     for(const s of [-1,1]){
-      const leg=group(skin,s*.087,.289,0),arm=group(skin,s*.145,.459,0);
-      arms.push(arm);legs.push(leg);
-      orb(leg,0,-.11,0,.083,.146,.087,paper);box(leg,0,-.211,.025,.149,.123,.19,color,.037);
-      orb(arm,.077*s,-.066,0,.077,.143,.08,snow);orb(arm,.1*s,-.19,.03,.07,.089,.074,color);
+      // Wide and close characters share the same joints and local axes.
+      const hip=group(pivot,s*.13,.388,0),ankle=group(hip,0,-.268,0);
+      const trouser=orb(hip,0,-.117,0,.112,.208,.109,paper);
+      box(ankle,0,-.028,.031,.218,.154,.295,snow,.045);
+      box(ankle,0,-.097,.036,.222,.046,.3,color,.021);
+      legs.push({s,hip,ankle,trouser});
+      const shoulder=group(waist,s*.22,.323,.037),elbow=group(shoulder,0,-.2,0),hand=group(elbow,0,-.224,0);
+      arms.push({s,shoulder,elbow,hand});
+      orb(shoulder,0,-.099,0,.103,.175,.105,snow);
+      orb(elbow,0,-.06,0,.097,.151,.096,snow);
+      disc(elbow,0,-.144,0,.09,.064,color);
+      orb(hand,0,0,0,.076,.069,.048,0x43b8ff);
+      orb(hand,-s*.061,-.036,-.052,.026,.046,.023,0x43b8ff);
+      for(let k=0;k<4;k++){
+        const n=[.047,.052,.045,.038][k],bent=action==='push';
+        orb(hand,(k-1.5)*s*.036,-(bent?.065:.04+n),bent?-.025:.004,.019,n,.018,0x43b8ff).rotation.x=bent?.98:.18;
+      }
       orb(head,s*.179,.328,-.018,.083,.165,.069,snow).rotation.z=-.245*s;
       orb(head,s*.181,.341,.024,.049,.106,.033,0xfe99a6).rotation.z=-.245*s;
       orb(head,s*.106,-.066,.402,.041,.062,.022,ink);
@@ -252,13 +269,14 @@ scope.makeFactoryWorld=function({canvas,onSelect,onLabel}){
       orb(head,s*.142,.179,.266,.141,.075,.063,0x50ceff);
       orb(head,s*.17,.212,.316,.054,.015,.012,snow);
       orb(head,s*.158,-.126,.378,.038,.019,.018,0xff7388);
-      batch(arm);batch(leg);
+      batch(elbow);batch(hand);batch(ankle);
     }
     orb(head,0,-.156,.402,.034,.022,.019,0xa63c52);
     box(head,0,.17,.268,.144,.059,.05,color);
     box(head,-.301,.096,.196,.093,.093,.054,gold).rotation.z=PI/4;
     batch(body);batch(head);
-    const item={a,skin,index,head,arms,legs,heading,action,phase:crew.length*1.07};
+    const rig={body:pivot,waist,head,arms,legs};
+    const item={a,skin,index,rig,heading,action,phase:crew.length*1.07};
     crew.push(item);
     if(!second)zones[parent.userData.bay].staff=item;
     return item;
@@ -332,7 +350,7 @@ scope.makeFactoryWorld=function({canvas,onSelect,onLabel}){
     });batch(p);
   }
   {
-    const p=room('store',-2,-1,gold,'仓储 · IQC',2,1.76,1.21,-.7,'take');
+    const p=room('store',-2,-1,gold,'仓储 · IQC',2,1.76,1.064,-.7,'take');
     for(let i=0;i<=5;i++)for(const z of [-1.41,-.52])box(p,-2.24+.9*i,1.06,z,.083,2.02,.091,slate);
     for(let j=0;j<3;j++){
       box(p,0,.18+j*.643,-.973,4.72,.111,1.02,gold);
@@ -348,7 +366,8 @@ scope.makeFactoryWorld=function({canvas,onSelect,onLabel}){
     kinetic.push(t=>{const q=t%8;mast.position.x=-1.84+2.73*pulse(q,2,3.9,6.1,7.95);lift.position.y=.363+1.19*pulse(q,.32,1.8,4,5.56)});
   }
   function tool(id,col,row,c,txt,idx){
-    const p=room(id,col,row,c,txt,idx,-1.771,.869,1.03);
+    const p=room(id,col,row,c,txt,idx,-1.757,.788,1.31);
+    zones[id].staff.button=new V(-1.348,.663,1.051);
     const m=group(p,.51,0,-.31);shadow(p,.46,-.017,4.85,3.09);
     box(m,0,.47,0,3.4,.749,2.1,paper,.093);
     box(m,0,.176,0,3.49,.166,2.17,slate,.054);
@@ -664,17 +683,19 @@ scope.makeFactoryWorld=function({canvas,onSelect,onLabel}){
     for(const x of [-.364,.364]){
       disc(body,x,.164,.373*s,.12,.09,navy,true);
       disc(body,x,.164,.429*s,.059,.032,steel,true);
-      disc(trolley,x,.154,.373*s,.107,.075,slate,true);
+      disc(trolley,x,.134,.373*s,.107,.075,slate,true);
     }
-    box(trolley,-.506,.471,.306*s,.042,.557,.043,steel);
+    box(trolley,-.506,.468,.306*s,.042,.26,.043,steel);
   }
   disc(body,.496,.451,.231,.097,.089,ink);
   disc(body,.496,.498,.231,.086,.017,aqua);
   box(body,0,.321,.39,.75,.124,.031,navy);
   box(body,0,.321,.41,.66,.049,.014,aqua);
-  box(trolley,-.502,.767,0,.056,.06,.677,ink);
+  const handle=new V(-.502,.594,0);
+  disc(trolley,handle.x,handle.y,0,.021,.677,ink,true);
   box(trolley,0,.335,0,1.161,.146,.772,teal,.036);
-  const walker=person(shuttle,1,-.853,0,PI/2,'give',true);
+  const walker=person(shuttle,1,-.883,0,PI/2,'push',true);
+  walker.a.position.y=.021;
   pack(carrier,0,.424,0,gold,1.138);
   for(let i=0;i<7;i++)box(carrier,.029*i-.089,.644,.29,.013,.089,.012,ink);
   batch(body);batch(carrier);batch(trolley);
@@ -693,12 +714,17 @@ scope.makeFactoryWorld=function({canvas,onSelect,onLabel}){
     const u=time-stop-drop/step,d=step*(time-min(stop,time)-clip(u,0,stop));
     const dist=(first+d)%length,sec=track.find(o=>dist<o.from+o.len)||track.at(-1);
     shuttle.position.set(sec.x+(dist-sec.from)*cos(sec.a),0,sec.z+(dist-sec.from)*sin(sec.a));
-    shuttle.rotation.y=-sec.a;
+    // The route is a rounded rectangle. Interpolate tangent directions on
+    // the small corner segments so the operator and handle turn together.
+    const turn=sec.len<1?PI/24*((dist-sec.from)/sec.len-.5):0;
+    shuttle.rotation.y=-sec.a-turn;
     zones.agv.x=shuttle.position.x;zones.agv.z=shuttle.position.z;
     carrier.visible=u<stop;
     arrived.visible=u>=stop&&u<stop+6;
     carrier.position.z=-1.022*(1-ramp(time,.21,stop-.147))-1.035*ramp(u,.23,stop-.123);
-    walker.moving=time>stop&&(u<0||u>=stop);
+    walker.distance=d;
+    const remaining=min(d,abs(d-drop),length-d);
+    walker.walk=ramp(remaining,0,.194);
   }
   let W=1,H=1,clock=0,travelTime=0,last=0,frame,disposed=false,near='',follow='',drag=null;
   let lastShadow=-Infinity,pressHold=false;
@@ -736,39 +762,152 @@ scope.makeFactoryWorld=function({canvas,onSelect,onLabel}){
     if(!scope.makeCrew)return;
     if(!cast.has(item.index)){
       const actor=scope.makeCrew(plant,item.index,true);
-      actor.root.scale.setScalar(.821);cast.set(item.index,actor);
+      actor.root.scale.setScalar(scale);cast.set(item.index,actor);
     }
     return cast.get(item.index);
   }
-  function animateStaff(t,inClose){
+  // The factory has a single camera and a small pool of detailed actors.
+  // Keep transitions on staff slots, not shared rigs: the same suit can
+  // appear at the gate, in the air shower and again in the meeting room.
+  const down=new V(0,-1,0);
+  function attitude(fingers,back){
+    const y=fingers.normalize().negate(),x=y.clone().cross(back).normalize();
+    return new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(x,y,x.clone().cross(y)));
+  }
+  const rot=(x,y,z)=>new T.Quaternion().setFromEuler(new T.Euler(x,y,z,'YXZ'));
+  // Solve in the jacket frame. The elbow pole bends out of the torso and
+  // a palm frame sets wrist roll independently of the forearm orientation.
+  function reach(arm,destination,palm,pole){
+    const {shoulder,elbow,hand}=arm;
+    const axis=destination.sub(shoulder.position),d=clip(axis.length(),.111,.459);
+    axis.normalize();
+    const stretch=max(0,d-.402),upper=.20+stretch*.62,lower=.224+stretch*.38;
+    const along=(upper*upper-lower*lower+d*d)/(2*d);
+    pole.addScaledVector(axis,-axis.dot(pole)).normalize();
+    const upperDir=axis.clone().multiplyScalar(along).addScaledVector(pole,Math.sqrt(max(0,upper*upper-along*along)));
+    const lowerDir=axis.multiplyScalar(d).sub(upperDir).normalize();
+    const forearm=new T.Quaternion().setFromUnitVectors(down,lowerDir);
+    shoulder.quaternion.setFromUnitVectors(down,upperDir.normalize());
+    elbow.position.y=-upper;elbow.quaternion.copy(shoulder.quaternion).invert().multiply(forearm);
+    hand.position.y=-lower;
+    hand.quaternion.copy(forearm).invert().multiply(palm);
+  }
+  function pushCart(rig){
+    // Use distance, not time. During stance the shoe travels exactly as
+    // far backwards in the jacket frame as the cart travels forwards.
+    const stride=.18,walk=walker.walk,cycle=walker.distance/(4*stride*scale);
+    const {body,waist,legs}=rig;
+    body.position.y=-.04*cos(tau*cycle)**2*walk;
+    body.position.x=.018*sin(tau*cycle)*walk;
+    waist.rotation.x=.067+.018*walk;waist.rotation.z*=.32;
+    for(const {s,hip,ankle,trouser} of legs){
+      const u=(cycle+(s>0?.5:0))%1;
+      const z=stride*walk*(u<=.5?1-4*u:2*ss(2*u-1)-1);
+      const drop=hip.position.y+body.position.y-.12-.066*walk*max(0,-sin(tau*u))**2;
+      hip.rotation.x=-atan2(z,drop);
+      ankle.position.y=-hypot(z,drop);
+      ankle.quaternion.copy(hip.quaternion).invert().multiply(rot(0,s*.082,0));
+      const k=-ankle.position.y/.268;
+      trouser.position.y=-.117*k;trouser.scale.y=.208*k;
+    }
+  }
+  function factoryPose(actor,item,t,speech){
+    // Never jump to the narration clock or a theatre pose on speech edges.
+    actor.pose?.(t,'idle',1,speech,true);
+    const rig=actor.rig,{head,waist,arms,handPose}=rig,{action,button}=item;
+    const q=t+item.phase,bob=sin(q*2.27),talk=ss(item.talk),alarm=ss(item.alarm);
+    const onCart=item===walker,sign=action==='take'?-1:1;
+    const wave=action==='wave',meet=item.a.parent===zones.meeting.p;
+    const checking=button?pulse(q%4.2,.26,1.06,2.83,3.61)*(1-alarm)*(1-talk):0;
+    const push=pulse(q%4.2,1.17,1.52,1.92,2.27)*checking;
+    waist.position.y=.388+.008*sin(q*2.8);
+    waist.rotation.set(0,0,.014*sin(q*3.7));
+    if(onCart)pushCart(rig);
+    else {
+      // The cart operator's suit is also reused by a stationary engineer.
+      for(const {ankle,trouser} of rig.legs){
+        ankle.position.y=-.268;trouser.position.y=-.117;trouser.scale.y=.208;
+      }
+      waist.rotation.x=.038+.059*checking-.074*alarm;
+      waist.rotation.y=-.134*item.heading*talk;
+      waist.rotation.z+=.018*bob;
+    }
+    const facing=.63*sin(now.yaw-item.heading);
+    head.rotation.x=-.107+.028*bob+.061*checking+.047*talk*sin(5.6*q)+.039*alarm;
+    head.rotation.y=(onCart?0:.06*sin(1.91*q)+facing*(.21+.52*talk));
+    head.rotation.z=.033*bob-.078*alarm;
+    const blink=(t+item.phase)%3.53<.111;
+    const face=blink?'blink':alarm>.25?'worried':checking>.5?'focus':wave?'soft':'idle';
+    actor.expression?.(face+(speech?.mouth?'/'+speech.mouth:''),head.rotation.y,checking*.35);
+    for(const arm of arms){
+      const {s}=arm;
+      const position=new V(s*(.363+.012*bob),-.049,.092+.023*sin(q*2.6+s));
+      const palm=rot(-.17,s*1.32,.094*s);
+      const pole=new V(.72*s,-1,-.26);
+      handPose?.(s,'rest',1,null);
+      function gesture(to,rotation,style,w=1){
+        if(w<=0)return;
+        position.lerp(to,w);palm.slerp(rotation,w);handPose?.(s,style,w,null);
+      }
+      if(onCart){
+        const handlePoint=shuttle.localToWorld(handle.clone().setZ(-s*.197));
+        const grip=waist.worldToLocal(handlePoint);
+        const wrist=rot(-PI/2,0,0);
+        gesture(grip.sub(new V(0,-.046,-.051).applyQuaternion(wrist)),wrist,'rail');
+      }else{
+        const guide=sign===s;
+        if(wave&&guide){
+          // Keep the greeting below the ears and outboard of the hood.
+          const swing=sin(q*6.45);
+          gesture(new V(s*(.574+.029*swing),.369+.024*bob,.18),
+            attitude(new V(s*(.29+.33*swing),1,.35),new V(0,0,-1)),'wave');
+        }else if(button&&s<0){
+          // Approach over the near edge. Keep the finger above the bezel
+          // until the palm is aligned with the green enable switch.
+          const target=item.a.parent.localToWorld(button.clone());
+          const tip=waist.worldToLocal(target);
+          tip.y+=.006+.065*(1-push);
+          const finger=rot(-1.21+.26*push,.208-.074*push,0);
+          const centre=tip.sub(new V(.0555,-.148,.016).applyQuaternion(finger));
+          gesture(new V(-.404,.343,.226),rot(-1.78,-.49,0),'cup');
+          gesture(centre,finger,'press',checking);
+          pole.y=.049;
+        }else if(!button&&guide&&!wave){
+          const point=action==='work'&&!meet;
+          const sweep=.5+.5*sin(q*2.15);
+          gesture(new V(s*(.361+.081*sweep),.158+.077*sweep,.291),
+            attitude(new V(s*.36,.24+.21*sweep,.86),new V(s*.92,-.41,0)),point?'point':'cup',
+            .65+.35*sweep);
+        }
+        if(guide&&!wave){
+          gesture(new V(s*(.414+.039*bob),.218+.037*sin(4.6*q),.342),
+            attitude(new V(s*.42,.26+.16*bob,1),new V(s*.79,-.76,0)),'cup',talk);
+        }
+        if(alarm)gesture(new V(s*.446,.316+.017*bob,.239),
+          attitude(new V(s*.178,.741,.755),new V(s*.44,0,-1)),'wave',alarm);
+      }
+      reach(arm,position,palm,pole);
+    }
+  }
+  function animateStaff(t,inClose,dt){
     const active=zones[near]?.staff, speech=inClose?scope.factorySpeech?.():null;
     for(const actor of cast.values())actor.root.visible=false;
     for(const item of crew){
-      const {a,skin,phase,head,heading,arms,legs,action}=item;
-      const q=t+phase,bob=sin(3*q),selected=item===active&&inClose;
-      const speaking=selected&&!!speech,alarm=state.hold&&selected&&near==='bond';
-      const colleague=inClose&&near&&a.parent===zones[near].p&&a.visible;
+      const {a,skin,heading}=item;
+      if(!a.visible||!a.parent.visible){item.talk=item.alarm=0;continue}
+      const selected=item===active&&inClose;
+      const speaking=selected&&!!speech,alarm=state.hold&&item===zones.bond.staff;
+      const colleague=inClose&&near&&a.parent===zones[near].p;
       const actor=(selected||colleague)&&getCast(item);
       skin.visible=!actor;
-      const yaw=heading+.099*sin(2.13*q);
-      a.rotation.y=yaw;
+      item.talk=clip((item.talk||0)+(speaking&&!alarm?1:-1)*dt*2.46);
+      item.alarm=clip((item.alarm||0)+(alarm?1:-1)*dt*2.95);
+      a.rotation.y=heading;
       if(actor){
-        const presenting=speaking&&!alarm;
-        const act=alarm?'oops':item===walker&&item.moving?'push':
-          presenting?(near==='meeting'?'wave':near==='gate'?'wink':near==='clean'?'wave':near==='lab'?'take':'give'):action;
         actor.root.visible=true;actor.root.position.copy(a.getWorldPosition(point));
-        actor.root.rotation.y=item===walker?shuttle.rotation.y+heading:speaking?now.yaw+.093*bob:yaw;
-        actor.pose(presenting?speech.time:t,act,1,speaking?speech:null);
-        continue;
+        actor.root.rotation.y=item===walker?shuttle.rotation.y+heading:heading;
       }
-      skin.position.y=.015*bob;head.rotation.z=.062*sin(2.43*q);
-      head.rotation.x=-.17+.058*cos(3.06*q);
-      arms[0].rotation.x=-.838+.194*bob;
-      arms[1].rotation.x=-1.022+.213*sin(5*q);
-      arms[1].rotation.z=action==='wave'?1.466+.234*bob:.064;
-      if(item===walker){
-        legs[0].rotation.x=item.moving?.573*sin(q*9):0;legs[1].rotation.x=-legs[0].rotation.x;
-      }
+      factoryPose(actor||item,item,t,speaking?speech:null);
     }
   }
   function selection(x,y){
@@ -843,7 +982,7 @@ scope.makeFactoryWorld=function({canvas,onSelect,onLabel}){
       if(b.status)b.status.visible=b.id===state.active||state.done?.includes(b.id);
       if(b.light)b.light.emissiveIntensity=b.id===state.active?.41+.28*sin(4.1*clock):.08;
     }
-    animateStaff(clock,close);
+    animateStaff(clock,close,state.paused?0:dt);
     if(ms-lastShadow>108||state.hold!==pressHold){
       renderer.shadowMap.needsUpdate=true;
       lastShadow=ms;pressHold=state.hold;

@@ -28,16 +28,23 @@ scope.makeWalkWorld=function(canvas){
    const tech=P.at(3,t),ee=P.at(4,t),pe=P.at(5,t);
    let shot=0,fov=48;
    function aim(i,a,b,c,d,e,f,l=48){shot=i;eye.set(a,b,c);look.set(d,e,f);fov=l}
-   if(t<2.92){
+   if(t<2.14){
      // Leave room for the title at left, or underneath her on narrow screens.
-     const k=ease(0,2.8,t),face=ease(0,1.64,t),lead=Math.sin(k*Math.PI),phone=1-ease(.85,1.45,camera.aspect);
-     aim(1,x-1.43+3.53*face,1.63-.1*k,2.84-1.29*k+.34*lead,
-       x-.34+.77*k+(.56-.22*phone)*lead+.64*phone*(1-k),.89+.135*lead-.27*phone*(1-k),-.31,48);
-   }else if(t<3.88)aim(2,2.86,1.47,-.05,.39,.96,-.99,49);
-   else if(t<4.95)aim(3,1.68,1.57,.015,.35,.97,-.247,39);
-   else if(t<6.34){
-     const k=ease(4.95,6.34,t);
-     aim(4,x+2.34-.5*k,1.54-.14*k,.53+.22*k,.31,.87,-1.12,48);
+     const k=ease(.21,2.62,t),phone=1-ease(.85,1.45,camera.aspect);
+     // Pan ahead of her first steps, leaving the floor visible under the boots.
+     aim(1,-.55+1.45*k,1.31-.12*k,2.95-.14*k,
+       x-.46+.84*k+.52*phone*(1-k),.685-.18*phone*(1-k),-.25,46);
+   }else if(t<3.61){
+     const k=ease(2.14,3.7,t);
+     aim(2,2.76-.31*k,1.43+.14*k,-.18-.29*k,x+.08,.73+.16*k,-.71-.165*k,49);
+   }else if(t<4.86){
+     // Same side of the gate. Track the hand across the near rim so both
+     // the printed pass and its green confirmation remain above subtitles.
+     const k=ease(3.61,4.13,t)-ease(4.57,4.97,t);
+     aim(3,1.39-.055*k,1.24+.02*k,-.392-.041*k,.555,.762+.028*k,-.421-.046*k,37);
+   }else if(t<6.34){
+     const k=ease(4.86,6.34,t);
+     aim(4,x+2.27-.43*k,1.57-.17*k,.095+.64*k,.39,.877,-.935-.185*k,49);
    }else if(t<8.32){
      // Stay inside the clear lane until her trailing foot passes the pedestal.
      const k=ease(7.05,8.32,t);
