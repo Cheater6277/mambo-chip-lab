@@ -15504,7 +15504,11 @@ scope.makeWalkWorld=function(canvas){
    }
    else if(t<50){
      const near=ease(46.92,49.96,t);
-     aim(13,21.14+.46*near,2.01-.84*near,4.06-2.86*near,23.42,.944,.14+.38*near,45+9*near);
+     // On a phone leave room either side of the aisle for both the C17
+     // label and Mambo's pointing hand during the transfer prompt.
+     const narrow=1-ease(.62,1.19,camera.aspect);
+     aim(13,21.14+.46*near-1.02*narrow,2.01-.84*near+.23*narrow,4.06-2.86*near+.21*narrow,
+       23.42,.944,.14+.38*near+.24*narrow,45+9*near);
    }
    else if(t<55)aim(14,21.68,1.94,1.24,X,.9,-.21-1.1*shift,44);
    else if(t<60)aim(15,24.87,1.78,1.35,23.63,.89,-1.29+1.14*ease(55.2,59.55,t),43);
